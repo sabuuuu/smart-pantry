@@ -260,17 +260,57 @@ system dark mode flips it.
 
 ## 9. shadcn/ui
 
+Install utilities needed by shadcn components:
+
 ```bash
-pnpm dlx shadcn@latest init
+pnpm add clsx tailwind-merge
+```
+
+`src/shared/lib/utils.ts`:
+
+```ts
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+Create `components.json` directly (avoids interactive prompt defaults looking for Next.js `app/globals.css`):
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "default",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/app.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "~/shared/ui",
+    "utils": "~/shared/lib/utils",
+    "ui": "~/shared/ui",
+    "lib": "~/shared/lib",
+    "hooks": "~/shared/hooks"
+  },
+  "iconLibrary": "lucide"
+}
+```
+
+Add your first component:
+
+```bash
 pnpm dlx shadcn@latest add button
 ```
 
 Then open `src/shared/ui/button.tsx` and **replace every default-palette class**
-(`bg-primary`, `text-slate-…`) with your tokens. shadcn generates against its own
-variables; ours are the source of truth. Do this on the first component so the
-pattern is set.
-
-Point `components.json` at `src/shared/ui`.
+(`bg-primary`, `text-slate-…`) with your tokens from `docs/DESIGN-SYSTEM.md` (`bg-brand`, `border-line`, etc.). shadcn generates against its own variables; ours are the source of truth. Do this on the first component so the pattern is set.
 
 ## 10. Biome
 
@@ -278,19 +318,33 @@ Point `components.json` at `src/shared/ui`.
 pnpm dlx @biomejs/biome init
 ```
 
-`biome.json` — add the import-boundary guard:
+`biome.json` — add Tailwind v4 directive parsing and import-boundary guards, ignoring generated files:
 
 ```jsonc
 {
+  "$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "vite.config.ts",
+      "!src/routeTree.gen.ts",
+      "!src/db/migrations/**"
+    ]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "linter": {
+    "enabled": true,
     "rules": {
       "recommended": true,
       "style": { "noNonNullAssertion": "error" },
       "suspicious": { "noExplicitAny": "error" },
       "correctness": { "noUnusedImports": "error" }
     }
-  },
-  "files": { "includes": ["src/**"] }
+  }
 }
 ```
 
