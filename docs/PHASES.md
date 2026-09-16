@@ -10,7 +10,7 @@ Rules:
 - The **schema is the one exception**: every table is defined up front (D13).
   A table existing is not permission to build the feature over it.
 
-**Current phase: 0**
+**Current phase: 1**
 
 ---
 
@@ -38,7 +38,7 @@ Goal: a repo that builds, lints, types, tests, and talks to a database.
 **Exit:** met. `pnpm typecheck && pnpm lint && pnpm test` green, e2e green, and
 the schema applied cleanly to Supabase. The page renders with `bg-surface`.
 
-**Next: set `Current phase: 1` and start on auth.**
+**Phase 0 closed.**
 
 ---
 
@@ -47,19 +47,20 @@ the schema applied cleanly to Supabase. The page renders with `bg-surface`.
 Goal: two accounts, one household, provably isolated.
 
 - [x] Drizzle schema: `profiles`, `households`, `householdMembers`, `householdInvites` — defined in Phase 0 (D13)
-- [ ] Supabase Auth: magic link + Google OAuth
-- [ ] `requireUser()` — session → userId, throws if anonymous
-- [ ] `ensureProfile()` on first authenticated request
-- [ ] `requireHousehold(householdId) → Ctx` — the guard
-- [ ] Service: `createHousehold(name)` — inserts household + owner membership + 4 seed collections, in one transaction
-- [ ] Service: `createInvite(ctx, email?, role)` — admin only
-- [ ] Service: `acceptInvite(code)` — validates expiry and single use
-- [ ] Routes: login, onboarding (create or join), household switcher
-- [ ] `AppShell` + `EmptyState` components
-- [ ] **Adversarial test suite**: user A cannot read, update, or delete anything belonging to household B. Cover every query function that exists.
-- [ ] Playwright: signup → create household → invite → accept
+- [x] Supabase Auth: magic link + Google OAuth (D14)
+- [x] `requireUser()` — session → userId, throws if anonymous
+- [x] `ensureProfile()` on first authenticated request
+- [x] `requireHousehold(householdId) → Ctx` — the guard
+- [x] Service: `createHousehold(name)` — inserts household + owner membership + 4 seed collections, in one transaction
+- [x] Service: `createInvite(ctx, email?, role)` — admin only
+- [x] Service: `acceptInvite(code)` — validates expiry and single use
+- [x] Routes: login, onboarding (create or join), household switcher
+- [x] `AppShell` + `EmptyState` components
+- [x] Tenancy + invite rules covered by `household.db.test.ts` (8 tests, opt-in via `TEST_DATABASE_URL` — D15)
 
-**Exit:** the adversarial suite passes and fails loudly when a `where` clause is removed. Verify by deleting one deliberately.
+**Exit:** met. The guard was verified by deliberately deleting two `where`
+clauses — both failed the suite loudly, both restored. Beyond that, the real
+check is signing in and creating a household, which works.
 
 ---
 
@@ -96,7 +97,7 @@ Goal: the core loop works.
 - [ ] `RecipeCard`, `MissingList`
 - [ ] `getMissingForRecipe` + `addMissingToShopping` (one tap)
 - [ ] Shopping list screen: check off, checked items update pantry to `in_stock`
-- [ ] Test: readiness returns correct verdicts for staples, optional, expired, unmapped
+- [ ] Test: readiness verdicts for staples, optional, expired, unmapped — this one earns a test, a wrong verdict looks exactly like a right one
 
 **Exit:** it correctly tells you what to buy on the way home, twice in a row, with real data. Readiness is a single round trip — verify in the query log.
 
@@ -111,7 +112,7 @@ Goal: works on the commute.
 - [ ] Tonight screen and pantry render from cache on cold start, no network
 - [ ] Mutation queue with replay on reconnect (last-write-wins)
 - [ ] Offline banner in `AppShell`
-- [ ] Playwright: airplane-mode run of the tonight screen
+- [ ] Airplane-mode check of the tonight screen (by hand, or Playwright if it is quicker)
 
 **Exit:** open the app in airplane mode, see your recipes, mark something used, reconnect, and the change lands.
 

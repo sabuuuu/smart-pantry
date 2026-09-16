@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The authenticated flow needs the same Supabase config the app uses.
+process.loadEnvFile?.(".env");
+
 const PORT = 3000;
 const baseURL = `http://localhost:${PORT}`;
 

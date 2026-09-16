@@ -93,8 +93,9 @@ export function findPantryItems(ctx: Ctx) {
 
 Never `findPantryItems(householdId: string)`. The type is the guardrail.
 
-**Test it adversarially.** Two users, two households, attempt cross-reads. This
-test suite is not optional — it replaces what RLS would have given you for free.
+The `Ctx` type is the guardrail; the tests are a thin backstop, not a regime.
+`household.db.test.ts` keeps one cross-household check because the day a partner
+joins the household, a missing `where` stops being a private mistake.
 
 ## State ownership
 

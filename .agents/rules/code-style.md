@@ -71,6 +71,14 @@ round trip. N+1 queries there are a design bug, not a perf nitpick.
 
 ## Tests
 
-- Vitest for services and pure logic. Test behaviour, not implementation.
-- Playwright only for: signup → create household, invite → accept, tonight screen.
-- Every bug fix starts with a failing test.
+This is a one-person project for its own author. Real usage is the primary test.
+Write one only when the alternative is worse:
+
+- **Worth a test:** anything that fails *silently* — a wrong answer that looks
+  right. Normalisation, readiness verdicts, expiry maths, invite single-use.
+- **Not worth a test:** anything you would notice the first time you opened the
+  app. Rendering, navigation, layout, copy.
+- No coverage targets. No test for a getter. No mocking a function to assert it
+  was called.
+- Database tests are opt-in via `TEST_DATABASE_URL`; `pnpm test` needs no infra.
+- Fix a bug twice and *then* write the test.

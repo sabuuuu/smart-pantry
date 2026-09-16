@@ -11,6 +11,8 @@ export default defineConfig({
 	test: {
 		environment: "node",
 		// Playwright owns `e2e/`; Vitest must not try to run those specs.
-		include: ["src/**/*.{test,spec}.{ts,tsx}"],
+		include: ["src/**/*.test.{ts,tsx}"],
+		// One shared database when TEST_DATABASE_URL is set — files must not race.
+		fileParallelism: false,
 	},
 });

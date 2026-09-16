@@ -1,9 +1,29 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { env } from "~/env";
+import { getEnv } from "~/env";
 import * as schema from "./schema";
 
-const client = postgres(env.DATABASE_URL, { prepare: false });
+export function createDb(url: string) {
+	// `prepare: false` is required for Supabase's transaction pooler.
+	return drizzle(postgres(url, { prepare: false }), {
+		schema,
+		casing: "snake_case",
+	});
+}
 
-export const db = drizzle(client, { schema, casing: "snake_case" });
-export type Db = typeof db;
+export type Db = ReturnType<typeof createDb>;
+
+type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/**
+ * Anything a query can run against. Query functions take one so they compose
+ * inside a transaction without knowing they are in one.
+ */
+export type Executor = Db | Transaction;
+
+let instance: Db | undefined;
+
+export function getDb(): Db {
+	instance ??= createDb(getEnv().DATABASE_URL);
+	return instance;
+}

@@ -54,9 +54,21 @@ feature's internals.
 
 If feature A needs something from feature B, either:
 - promote it to `shared/`, or
-- expose it from B's `index.ts` as a deliberate public surface.
+- expose it from B's public surface.
 
 Never reach into `features/recipes/db/queries.ts` from `features/pantry/`.
+
+Each feature has **two** public surfaces (D16):
+
+| File | Holds | Safe to import from |
+|---|---|---|
+| `index.ts` | types, and server *functions* (`createServerFn`) | anywhere, including routes and components |
+| `server.ts` | plain server-side functions — guards, services | server and db layers only |
+
+`createServerFn` handlers are stripped from the client bundle; a plain exported
+async function is not. Putting `requireHousehold` in `index.ts` pulls the
+Supabase server client into the browser through any route that imports the
+barrel.
 
 ## Tenancy guard — non-negotiable
 

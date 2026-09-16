@@ -32,8 +32,9 @@ Follows from D3: Drizzle connects over a direct connection that bypasses RLS, so
 policies would be dead code giving false confidence. Tenancy is enforced by the
 `Ctx` guard.
 **Cost:** a forgotten `where` clause is a cross-tenant leak with no backstop.
-**Mitigation:** query functions take `Ctx`, never a raw id; adversarial tests are
-mandatory. Revisit if a second client (mobile native, public API) ever appears.
+**Mitigation:** query functions take `Ctx`, never a raw id, so forgetting the
+check is a compile error rather than a leak. Revisit if a second client (mobile
+native, public API) ever appears. See D15 on how far the tests go.
 
 ### D5 — Status over quantity
 `in_stock` / `low` / `out`, with quantity optional. Precise quantity tracking is
@@ -101,3 +102,45 @@ just created, and a schema that reads as a diff history rather than a model.
 The schema is declarative and costs nothing until a feature queries it.
 **Cost:** `src/db/schema/` describes more than the current phase uses. Read
 `docs/PHASES.md`, not the schema, to know what to build.
+
+### D14 — Supabase Auth through `@supabase/ssr`, sessions server-side only
+Magic link and Google OAuth run entirely on the server: `createServerClient` is
+bound to the request's cookies, the PKCE code is exchanged in a server function,
+and tokens land in httpOnly cookies. No Supabase key or client ever reaches the
+browser bundle, so there is no `VITE_`-prefixed auth config.
+Sessions are read with `getUser()`, never `getSession()` — the latter trusts a
+cookie the client could have written, and every tenancy decision hangs off that
+user id (D4). D3 still holds: this client is touched for auth and nothing else,
+and there is not one `.from()` call in the codebase.
+**Cost:** every auth check is a round trip to the auth server rather than a local
+JWT decode. Correct beats fast here.
+
+### D15 — Tests are a backstop, not a regime; database tests are opt-in
+This is a one-person project for its own author, and real usage is the primary
+test. Tests are written for logic that fails *silently* — a wrong answer that
+looks right — and for nothing else. `norm()` mangling every product name, an
+invite accepted twice, an expiry off by a day: those are invisible until they
+have done damage. A button that does not render is not.
+
+`pnpm test` runs in about a second and needs no infrastructure. The database
+tests live in `*.db.test.ts` and `describe.skipIf` themselves unless
+`TEST_DATABASE_URL` points at a throwaway Postgres, so there is no Docker, no
+container lifecycle and nothing to start before working.
+
+An earlier version of this decision mandated Testcontainers and a 26-test
+adversarial matrix over every query function. That was insurance against
+cross-tenant leaks in a product with exactly one tenant, and the setup cost more
+than the risk. Eight tests remain, including one cross-household check kept
+because `PRODUCT.md` expects a second person eventually.
+**Cost:** the tenancy guard is only verified when you opt in. The `Ctx` type,
+not the suite, is what actually prevents the leak.
+
+### D16 — Features expose two surfaces: `index.ts` and `server.ts`
+`index.ts` is client-safe — server *functions* (whose handlers the bundler
+strips) and types. `server.ts` holds plain server-side functions like
+`requireHousehold`, which the bundler cannot strip and which would otherwise drag
+`@tanstack/react-start/server` into the browser bundle through a barrel import.
+Vite's import-protection catches this, but only at build time and only once
+something imports it.
+**Cost:** two entry points per feature instead of one. The rule stays the same —
+never reach into another feature's internals; now there are two doors, not one.

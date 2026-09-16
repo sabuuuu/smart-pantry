@@ -1,13 +1,13 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { bootstrapDatabase } from "../src/db/bootstrap.ts";
-import { env } from "../src/env.ts";
+import { getEnv } from "../src/env.ts";
 
 /**
  * DDL runs over the direct (session) connection, never the transaction pooler —
  * same rule as migrations.
  */
-const client = postgres(env.DIRECT_URL, { max: 1 });
+const client = postgres(getEnv().DIRECT_URL, { max: 1 });
 
 try {
 	await bootstrapDatabase(drizzle(client));

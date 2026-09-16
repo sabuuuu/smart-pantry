@@ -7,6 +7,9 @@ export const common = {
 	delete: "Delete",
 	search: "Search",
 	retry: "Try again",
+	offline: "You're offline. Showing the last saved view.",
+	loading: "Loading…",
+	goHome: "Back to start",
 } satisfies MessageTree;
 
 export type Common = typeof common;

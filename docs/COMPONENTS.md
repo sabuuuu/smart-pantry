@@ -21,15 +21,23 @@ that isn't listed here does not exist, as far as reuse is concerned.
 |---|---|---|---|
 | `Button` | The only button. Base UI primitive + `cva` variants, all on theme tokens. | `variant`: default \| outline \| secondary \| ghost \| destructive \| link · `size`: default \| xs \| sm \| lg \| xl \| icon\* · `className` | `routes/index` |
 
-> `size="xl"` (h-11 / 44px) is the **only** size that meets the tap-target floor
-> in `design-system.md` — use it for anything a thumb presses. `lg` and below are
-> for dense desktop rows.
+| `Input` | Bare text input on theme tokens. `h-11` by default. | native `input` props · `className` | `Field` |
+| `Field` | Label + input + error, wired by a generated id. | `label` · `error` · native `input` props | sign-in, onboarding |
+
+> `size="xl"` (h-11 / 44px) is the **only** `Button` size that meets the
+> tap-target floor in `design-system.md` — use it for anything a thumb presses.
+> `lg` and below are for dense desktop rows.
 
 ## `shared/ui/` — app-level composites
 
 | Component | Purpose | Key props | Used by |
 |---|---|---|---|
-| _(empty)_ | | | |
+| `AppShell` | Page frame: safe-area padding, sticky header slot, banner slot. | `header` · `banner` · `className` | login, onboarding, household |
+| `EmptyState` | Icon + title + body + optional action. Receives resolved strings, never keys. | `icon` · `title` · `body` · `action` | onboarding |
+| `NotFound` | The router's `defaultNotFoundComponent`. `EmptyState` + link home. | — | `router.tsx` |
+
+> `AppShell` has **no bottom navigation yet** (Phase 2, when there is more than
+> one destination) and nothing fills its `banner` slot yet (Phase 4, offline).
 
 ---
 
@@ -37,8 +45,6 @@ that isn't listed here does not exist, as far as reuse is concerned.
 
 | Component | Phase | Notes |
 |---|---|---|
-| `AppShell` | 1 | Bottom nav, safe-area padding, offline banner |
-| `EmptyState` | 1 | Icon + title + optional action |
 | `StatusBadge` | 2 | Maps verdict → token + icon + `status.*` message key. **Single source of truth for status colour.** |
 | `ProductRow` | 2 | Name, status badge, expiry hint, swipe actions |
 | `QuickAddSheet` | 2 | Bottom sheet, search + recents. The anti-friction component. |

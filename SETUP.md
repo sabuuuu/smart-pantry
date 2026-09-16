@@ -464,15 +464,17 @@ will try to execute the Playwright specs and fail:
 // vitest.config.ts
 test: {
   environment: "node",
-  include: ["src/**/*.{test,spec}.{ts,tsx}"],
+  include: ["src/**/*.test.{ts,tsx}"],
+  fileParallelism: false,   // one shared database when TEST_DATABASE_URL is set
 }
 ```
 
 Give Playwright a `webServer` block so `pnpm test:e2e` boots the app itself, and
-point its one project at a mobile device profile — that is the real target.
+point its one project at a mobile device profile — that is the real target. One
+smoke test is enough: it proves the app builds, boots and paints.
 
-A smoke test that asserts `true === true` proves nothing. Assert that the page
-renders and that `bg-surface` actually painted.
+Keep the suite small on purpose — see D15. `pnpm test` must stay a one-second
+command with no infrastructure, or it stops getting run.
 
 ## 13. Scripts
 

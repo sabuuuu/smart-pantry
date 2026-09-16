@@ -1,0 +1,9 @@
+import { type Executor, getDb } from "~/db/client";
+import { households } from "~/db/schema";
+
+export function insertHousehold(
+	values: { name: string; createdBy: string },
+	exec: Executor = getDb(),
+) {
+	return exec.insert(households).values(values).returning();
+}

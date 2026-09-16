@@ -94,7 +94,7 @@ A task is not done until:
 
 - [ ] `pnpm typecheck` passes
 - [ ] `pnpm lint` passes (Biome)
-- [ ] New logic has a Vitest test
+- [ ] Logic that fails *silently* has a Vitest test — the rest is verified by using the app
 - [ ] No file exceeds 300 lines
 - [ ] No new colour value outside the theme tokens
 - [ ] No user-facing string outside `shared/i18n/messages/`

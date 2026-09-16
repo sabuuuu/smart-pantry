@@ -1,24 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useTranslation } from "~/shared/i18n";
-import { Button } from "~/shared/ui/button";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { getSessionOrNull } from "~/features/household";
 
-export const Route = createFileRoute("/")({ component: Home });
+/** Pure router: signed out to login, no household to onboarding, else home. */
+export const Route = createFileRoute("/")({
+	loader: async () => {
+		const session = await getSessionOrNull();
+		if (!session) throw redirect({ to: "/login" });
 
-function Home() {
-	const { t } = useTranslation();
+		const target = session.households[0];
+		if (!target) throw redirect({ to: "/onboarding" });
 
-	return (
-		<main className="min-h-screen bg-surface p-8 text-content">
-			<div className="mx-auto max-w-xl space-y-4">
-				<h1 className="text-2xl font-bold">{t("app.name")}</h1>
-				<p className="text-content-muted">{t("app.tagline")}</p>
-				<div className="flex gap-2">
-					<Button size="xl">{t("common.add")}</Button>
-					<Button size="xl" variant="outline">
-						{t("common.search")}
-					</Button>
-				</div>
-			</div>
-		</main>
-	);
-}
+		throw redirect({
+			to: "/h/$householdId",
+			params: { householdId: target.id },
+		});
+	},
+});

@@ -7,4 +7,7 @@ export const common: Common = {
 	delete: "Supprimer",
 	search: "Rechercher",
 	retry: "Réessayer",
+	offline: "Vous êtes hors ligne. Affichage de la dernière vue enregistrée.",
+	loading: "Chargement…",
+	goHome: "Retour à l'accueil",
 };
