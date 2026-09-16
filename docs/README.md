@@ -13,6 +13,7 @@
 | `COMPONENTS.md` | on demand | Shared component registry — read before creating |
 | `PHASES.md` | on demand | What to build next. Contains the current phase. |
 | `DECISIONS.md` | on demand | Why things are the way they are |
+| `../SETUP.md` | on demand | Phase 0 runbook — scaffold to green CI |
 
 ## Keeping these honest
 

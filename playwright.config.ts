@@ -1,16 +1,23 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const PORT = 3000;
+const baseURL = `http://localhost:${PORT}`;
+
 export default defineConfig({
 	testDir: "./e2e",
 	fullyParallel: true,
+	forbidOnly: !!process.env.CI,
+	retries: process.env.CI ? 2 : 0,
 	reporter: "list",
-	use: {
-		baseURL: "http://localhost:3000",
+	use: { baseURL, trace: "on-first-retry" },
+	webServer: {
+		command: `pnpm dev --port ${PORT}`,
+		url: baseURL,
+		reuseExistingServer: !process.env.CI,
+		timeout: 120_000,
 	},
 	projects: [
-		{
-			name: "chromium",
-			use: { ...devices["Desktop Chrome"] },
-		},
+		// The app is used one-handed in a shop; mobile is the primary target.
+		{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } },
 	],
 });

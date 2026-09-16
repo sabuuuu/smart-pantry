@@ -58,4 +58,10 @@ with a one-tap fix.
 
 ## Language
 
-UI copy is **French**. Code, comments, commits, and docs are **English**.
+UI copy is **English**. Code, comments, commits, and docs are **English** too.
+
+Every user-facing string lives in a message catalog and is read through `t()` —
+never a literal in JSX. Catalogs are split by locale, then by functionality:
+`src/shared/i18n/messages/<locale>/<namespace>.ts`. English and French are both
+complete and key-for-key identical, enforced by a test; English is what renders.
+`profiles.locale` carries the per-user choice. See D11.

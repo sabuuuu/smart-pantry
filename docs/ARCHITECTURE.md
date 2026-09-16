@@ -116,13 +116,16 @@ network. Mutations queue and replay; last-write-wins is acceptable for v1.
 
 ## Migrations
 
-Drizzle owns the schema end to end.
+Drizzle owns the schema end to end. **No SQL is ever written or edited by hand.**
 
-1. Edit `db/schema/*.ts`
+1. Edit `db/schema/*.ts` — one file per domain group
 2. `pnpm db:generate`
-3. Review the generated SQL
+3. Review the generated SQL (read it; do not edit it)
 4. `pnpm db:migrate`
 
-Never hand-write a migration. The one exception is the custom migration that
-installs `pg_trgm`/`unaccent` and the immutable `norm()` function — written once,
-never touched.
+Extensions and functions are not expressible in Drizzle's schema language, so
+they are not faked with a hand-written migration. `src/db/bootstrap.ts` declares
+them as `sql` statements and `pnpm db:bootstrap` applies them through the ORM
+over the direct connection. It must run before the first migration, because
+`products.nameNorm` is a generated column calling `norm()`. `pnpm db:setup` runs
+both in order. Every statement is idempotent — see D12.

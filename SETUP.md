@@ -102,6 +102,7 @@ src/
     ui/                      design-system components (2+ features)
     lib/                     pure utilities
     hooks/
+    i18n/                    message catalogs + t()
   db/
     schema/                  Drizzle tables, one file per domain group
     migrations/              GENERATED — never edit
@@ -207,47 +208,73 @@ export type Db = typeof db;
 
 `prepare: false` is required for the transaction pooler.
 
-`src/db/schema/index.ts` — empty barrel for now:
+`src/db/schema/index.ts` is the barrel every schema file is re-exported from —
+it is what `drizzle.config.ts` points at. Populate it in step 7.
 
-```ts
-export {};
-```
+## 7. Schema first, then bootstrap, then migrate
 
-## 7. The one custom migration
+**No SQL is ever written or edited by hand** (D12). The order matters, and it is
+not the obvious one.
+
+### 7a. Write the schema
+
+Define every table from `docs/DATA-MODEL.md` in `src/db/schema/`, one file per
+domain group — `enums.ts`, `household.ts`, `products.ts`, `pantry.ts`,
+`recipes.ts`, `collections.ts`, `shopping.ts` — then re-export all of them from
+`index.ts`. All of it, now, not phase by phase (D13). A declarative table costs
+nothing until a feature queries it, and generating per phase produces a chain of
+migrations that each rewrite the previous one's indexes.
+
+Export the inferred row types from each file (`typeof products.$inferSelect`) so
+nothing downstream hand-writes a type the schema already knows.
+
+### 7b. Bootstrap what Drizzle cannot express
 
 Generated columns and trigram indexes need an immutable `norm()`, and `unaccent`
-is only `STABLE` by default.
+is only `STABLE` by default. Drizzle's schema language has no word for an
+extension or a function, so these live in `src/db/bootstrap.ts` as `sql`
+statements and run **through the ORM** — not as a hand-written migration:
+
+```ts
+export const bootstrapStatements = [
+  sql`create extension if not exists pg_trgm`,
+  sql`create extension if not exists unaccent`,
+  sql`create or replace function immutable_unaccent(text) ...`,
+  sql`create or replace function norm(text) ...`,
+] as const;
+```
+
+The two-argument `unaccent` call with an explicit dictionary is what makes the
+wrapper safe to mark `IMMUTABLE`. Every statement is idempotent, so re-running is
+a no-op — which is what makes this safe to put in front of every deploy.
+
+Two things in there are load-bearing, and both fail silently rather than loudly:
+
+- **Schema-qualify the functions, and `norm()`'s call to `immutable_unaccent`.**
+  Postgres inlines a plain SQL function into an index expression and resolves the
+  inlined body against the search_path at `CREATE INDEX` time. Unqualified, the
+  `collections` unique index dies with *"function immutable_unaccent(text) does
+  not exist"* — but only after the generated columns have already succeeded,
+  because those do not inline.
+- **Use POSIX `[[:space:]]`, never `\s`.** These are JS template literals. `\s` is not
+  a recognised escape, so JS drops the backslash and Postgres receives a bare
+  `s` — collapsing every run of the letter "s" into a space. `norm('Épaisse')`
+  quietly returns `epai e`, the index builds fine, and you find out when search
+  misses. A unit test asserts on the SQL string as Postgres receives it.
+
+### 7c. Generate and apply
 
 ```bash
-pnpm drizzle-kit generate --custom --name init_extensions
+pnpm db:generate     # drizzle-kit reads src/db/schema/ -> src/db/migrations/
+pnpm db:setup        # db:bootstrap, then db:migrate — in that order
 ```
 
-Paste into the generated file:
+**The order is not optional.** `products.name_norm` is
+`GENERATED ALWAYS AS (norm(name)) STORED`; the migration that creates it fails
+if `norm()` does not exist yet. `db:setup` exists so nobody has to remember that.
 
-```sql
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE EXTENSION IF NOT EXISTS unaccent;
-
-CREATE OR REPLACE FUNCTION immutable_unaccent(text)
-RETURNS text
-LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-SET search_path = extensions, public
-AS $$ SELECT unaccent('unaccent', $1) $$;
-
-CREATE OR REPLACE FUNCTION norm(text)
-RETURNS text
-LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-AS $$
-  SELECT btrim(regexp_replace(lower(immutable_unaccent($1)), '\s+', ' ', 'g'))
-$$;
-```
-
-The two-argument `unaccent` call with an explicit dictionary is what makes it
-safe to mark `IMMUTABLE`. Write this once, never touch it again.
-
-```bash
-pnpm drizzle-kit migrate
-```
+Read the generated SQL before applying it. Never edit it — if it is wrong, the
+schema is wrong. Fix `src/db/schema/` and regenerate.
 
 ## 8. Tailwind tokens
 
@@ -312,7 +339,66 @@ pnpm dlx shadcn@latest add button
 Then open `src/shared/ui/button.tsx` and **replace every default-palette class**
 (`bg-primary`, `text-slate-…`) with your tokens from `docs/DESIGN-SYSTEM.md` (`bg-brand`, `border-line`, etc.). shadcn generates against its own variables; ours are the source of truth. Do this on the first component so the pattern is set.
 
-## 10. Biome
+## 10. i18n
+
+UI copy is English, but no string is written inline in a component (D11). Set the
+catalog up now, while there is one route to convert, not after there are thirty.
+
+```
+src/shared/i18n/
+  messages/
+    en/              one file per functionality, not one big catalog
+      app.ts  common.ts  status.ts  recipe.ts  error.ts
+      index.ts       composes them; exports the Messages type
+    fr/              same filenames, same shape
+      app.ts  common.ts  status.ts  recipe.ts  error.ts
+      index.ts
+  types.ts           Locale, plural(), the MessageKey<T> path type
+  translate.ts       lookup + {placeholder} interpolation + Intl.PluralRules
+  catalog.ts         locale -> catalog
+  locale-context.tsx LocaleProvider + useTranslation()
+  index.ts
+```
+
+Each English namespace exports its own type, and the French file is annotated
+with it:
+
+```ts
+// messages/en/common.ts
+export const common = { add: "Add", cancel: "Cancel" } satisfies MessageTree;
+export type Common = typeof common;
+
+// messages/fr/common.ts
+export const common: Common = { add: "Ajouter", cancel: "Annuler" };
+```
+
+So a key added to English and forgotten in French fails `pnpm typecheck` in the
+file that is missing it — not with one opaque error at the registry. A test also
+walks both trees and asserts identical key sets.
+
+Keys are derived from the English catalog, so `t("status.expiredd")` is a
+compile error rather than a label that silently renders the key. Counts go
+through `plural()`, which defers to `Intl.PluralRules` — English and French
+disagree about zero, and hand-rolled `count === 1` gets that wrong.
+
+A new feature adds `<namespace>.ts` under **every** locale and one line in each
+`index.ts`.
+
+Mount the provider once, in `getRouter()`'s `Wrap`, alongside the Query client:
+
+```tsx
+Wrap: ({ children }) => (
+  <QueryClientProvider client={queryClient}>
+    <LocaleProvider>{children}</LocaleProvider>
+  </QueryClientProvider>
+),
+```
+
+French is already written; English is what renders. Switching locale is a
+`LocaleProvider` prop — no component changes. A third locale is a new folder
+mirroring `en/`, plus one line in `catalog.ts`.
+
+## 11. Biome
 
 ```bash
 pnpm dlx @biomejs/biome init
@@ -348,16 +434,47 @@ pnpm dlx @biomejs/biome init
 }
 ```
 
-## 11. Tests
+### Line endings on Windows
+
+Biome formats to LF. Git for Windows ships with `core.autocrlf=true`, which
+checks files out as CRLF — so `pnpm lint` fails locally on every file while CI
+(Linux checkout, LF) stays green. Pin it in the repo instead of per-machine:
+
+```
+# .gitattributes
+* text=auto eol=lf
+```
+
+```bash
+git config core.autocrlf false
+git add --renormalize .
+```
+
+## 12. Tests
 
 ```bash
 pnpm add -D vitest @vitest/coverage-v8 @playwright/test
 pnpm exec playwright install chromium
 ```
 
-One trivial test each, just to prove the harness runs.
+Vitest and Playwright both glob `*.spec.ts`, so **scope Vitest to `src/`** or it
+will try to execute the Playwright specs and fail:
 
-## 12. Scripts
+```ts
+// vitest.config.ts
+test: {
+  environment: "node",
+  include: ["src/**/*.{test,spec}.{ts,tsx}"],
+}
+```
+
+Give Playwright a `webServer` block so `pnpm test:e2e` boots the app itself, and
+point its one project at a mobile device profile — that is the real target.
+
+A smoke test that asserts `true === true` proves nothing. Assert that the page
+renders and that `bg-surface` actually painted.
+
+## 13. Scripts
 
 `package.json`:
 
@@ -371,18 +488,23 @@ One trivial test each, just to prove the harness runs.
     "format": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "db:bootstrap": "node --env-file-if-exists=.env scripts/db-bootstrap.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:setup": "pnpm db:bootstrap && pnpm db:migrate",
     "db:studio": "drizzle-kit studio",
     "db:push": "drizzle-kit push"
   }
 }
 ```
 
+`db:bootstrap` runs on Node's native TypeScript stripping — no `tsx`, no extra
+dependency. `db:setup` is the one to reach for on a fresh database.
+
 `db:push` is for local experimentation only. Never against a database with real
 data — it drops columns without asking.
 
-## 13. CI
+## 14. CI
 
 `.github/workflows/ci.yml`:
 
@@ -403,7 +525,7 @@ jobs:
       - run: pnpm test
 ```
 
-## 14. Commit the docs
+## 15. Commit the docs
 
 ```bash
 cp -r /path/to/pantry-docs/AGENTS.md .
@@ -417,9 +539,10 @@ git add -A && git commit -m "chore: phase 0 — configuration"
 ## Exit criteria
 
 ```bash
-pnpm typecheck && pnpm lint && pnpm test
+pnpm typecheck && pnpm lint && pnpm test && pnpm db:setup
 ```
 
-Green in CI, and an empty page renders with `bg-surface` in both light and dark.
+Green in CI, the schema applied to a real database, and an empty page rendering
+with `bg-surface` in both light and dark.
 
 Then set `Current phase: 1` in `docs/PHASES.md` and start on auth.

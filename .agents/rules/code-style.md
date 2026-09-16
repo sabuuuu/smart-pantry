@@ -53,7 +53,8 @@ the current phase needs.
 
 - Server functions throw typed app errors, never raw strings.
 - Never swallow an error with an empty catch.
-- User-facing messages in French; log messages in English.
+- User-facing strings go through `t()` from `shared/i18n` — never a literal in
+  JSX. Log messages are plain English literals and are never translated.
 
 ## Comments
 

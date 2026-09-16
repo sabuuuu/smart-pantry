@@ -74,13 +74,16 @@ Values above are a starting point — tune them, but **only here**.
 
 ## Status colour mapping
 
-| Verdict | Token | Icon | Label (FR) |
+| Verdict | Token | Icon | Message key |
 |---|---|---|---|
-| have | `status-have` | check | En stock |
-| low | `status-low` | alert-triangle | Bientôt fini |
-| out | `status-out` | x | Épuisé |
-| expired | `status-expired` | clock-alert | Périmé |
-| unknown | `content-subtle` | help-circle | À associer |
+| have | `status-have` | check | `status.have` — "In stock" |
+| low | `status-low` | alert-triangle | `status.low` — "Running low" |
+| out | `status-out` | x | `status.out` — "Out of stock" |
+| expired | `status-expired` | clock-alert | `status.expired` — "Expired" |
+| unknown | `content-subtle` | help-circle | `status.unknown` — "Needs mapping" |
+
+Labels come from `t()`, never from a literal in the component — the English text
+above is the current value of the key, not the contract.
 
 **Never colour alone.** Always pair with the icon or the label — for
 accessibility and because the four greens/greys are hard to tell apart on a phone

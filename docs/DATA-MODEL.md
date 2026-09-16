@@ -1,6 +1,9 @@
 # Data model
 
-Drizzle schema lives in `src/db/schema/`, one file per group below.
+Drizzle schema lives in `src/db/schema/`, one file per group below, all
+re-exported from `index.ts`. **Every table here already exists** — the schema is
+defined up front (D13). A table existing is not permission to build the feature
+over it; `docs/PHASES.md` decides that.
 
 ## Enums
 
@@ -117,8 +120,13 @@ so the tonight screen renders instantly, offline, on a cold start.
 - `searchProducts(ctx, query, kind?)` → trigram over names + aliases, in-shop check
 - `getCollectionStock(ctx, collectionId)` → collection with live status
 
-### Raw SQL that must exist
+### DDL Drizzle cannot express
 
-One custom migration, written once:
 `pg_trgm`, `unaccent`, and an immutable `norm(text)` wrapper — required because
 generated columns and expression indexes reject non-immutable functions.
+
+These are **not** a hand-written migration. They live in `src/db/bootstrap.ts` as
+Drizzle `sql` statements and are applied through the ORM with `pnpm db:bootstrap`,
+which must run before the first migration — `products.name_norm` is
+`GENERATED ALWAYS AS (norm(name)) STORED` and cannot be created without it.
+`pnpm db:setup` runs both in the right order. See D12.

@@ -19,7 +19,11 @@ that isn't listed here does not exist, as far as reuse is concerned.
 
 | Component | Purpose | Key props | Used by |
 |---|---|---|---|
-| _(empty — Phase 1 populates this)_ | | | |
+| `Button` | The only button. Base UI primitive + `cva` variants, all on theme tokens. | `variant`: default \| outline \| secondary \| ghost \| destructive \| link · `size`: default \| xs \| sm \| lg \| xl \| icon\* · `className` | `routes/index` |
+
+> `size="xl"` (h-11 / 44px) is the **only** size that meets the tap-target floor
+> in `design-system.md` — use it for anything a thumb presses. `lg` and below are
+> for dense desktop rows.
 
 ## `shared/ui/` — app-level composites
 
@@ -35,7 +39,7 @@ that isn't listed here does not exist, as far as reuse is concerned.
 |---|---|---|
 | `AppShell` | 1 | Bottom nav, safe-area padding, offline banner |
 | `EmptyState` | 1 | Icon + title + optional action |
-| `StatusBadge` | 2 | Maps verdict → token + icon + FR label. **Single source of truth for status colour.** |
+| `StatusBadge` | 2 | Maps verdict → token + icon + `status.*` message key. **Single source of truth for status colour.** |
 | `ProductRow` | 2 | Name, status badge, expiry hint, swipe actions |
 | `QuickAddSheet` | 2 | Bottom sheet, search + recents. The anti-friction component. |
 | `CollectionChips` | 2 | Horizontal scroll filter |
@@ -55,4 +59,6 @@ Before marking a shared component done:
 - [ ] No data fetching inside it
 - [ ] Tap targets ≥ `h-11`
 - [ ] `aria-label` on any icon-only control
+- [ ] No user-facing string literal inside it — label text arrives as a prop or
+      through `t()` at the call site
 - [ ] Listed in the table above

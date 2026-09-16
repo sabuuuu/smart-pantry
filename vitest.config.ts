@@ -10,5 +10,7 @@ export default defineConfig({
 	},
 	test: {
 		environment: "node",
+		// Playwright owns `e2e/`; Vitest must not try to run those specs.
+		include: ["src/**/*.{test,spec}.{ts,tsx}"],
 	},
 });

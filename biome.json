@@ -3,9 +3,14 @@
 	"files": {
 		"includes": [
 			"src/**",
-			"vite.config.ts",
+			"e2e/**",
+			"scripts/**",
+			"*.ts",
+			"*.json",
 			"!src/routeTree.gen.ts",
-			"!src/db/migrations"
+			"!src/db/migrations/",
+			"!test-results/",
+			"!node_modules/"
 		]
 	},
 	"css": {

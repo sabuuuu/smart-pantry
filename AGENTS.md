@@ -42,6 +42,9 @@ TanStack Query · TanStack Form · Zod · Drizzle ORM · PostgreSQL (Supabase-ho
 Biome · Vitest · Playwright · pnpm
 
 Auth: Supabase Auth (magic link + Google OAuth). No passwords.
+UI language: **English**, via a zero-dependency typed catalog in `shared/i18n`.
+Strings live in `shared/i18n/messages/<locale>/<namespace>.ts` — never in JSX.
+Adding a string means adding it to **every** locale. Do not add an i18n library — D11.
 Data access: **Drizzle only.** No `supabase-js` query builder, no RPC, no Edge
 Functions, no Postgres triggers, no RLS policies.
 
@@ -72,11 +75,15 @@ DB          Drizzle — the ONLY place SQL exists
 2. **Never trust the client for `householdId`.** Always re-verify membership.
 3. **Validate at the boundary.** Every server function input goes through Zod.
 4. **No hex colours, ever.** See `.agents/rules/design-system.md`.
+   **No user-facing string literals either** — use `t()` from `shared/i18n`.
 5. **Reuse before creating.** See `.agents/rules/code-style.md`.
 6. **Files stay small.** 200 lines soft limit, 300 hard. Split past that.
 7. **No `any`, no `as` casts to escape a type error, no `!` non-null assertion.**
 8. **Never edit generated files** (`db/migrations/*`, `routeTree.gen.ts`).
-9. **Never write a migration by hand.** Change `db/schema/`, run `drizzle-kit generate`.
+9. **Never write or hand-edit SQL.** Populate `db/schema/` first, then let
+   `pnpm db:generate` produce the migration. Anything Drizzle's schema language
+   cannot express (extensions, `norm()`) goes in `src/db/bootstrap.ts` and runs
+   through the ORM via `pnpm db:bootstrap`. See D12.
 10. **Do not add a dependency** without checking `docs/DECISIONS.md` and asking.
 
 ---
@@ -90,6 +97,7 @@ A task is not done until:
 - [ ] New logic has a Vitest test
 - [ ] No file exceeds 300 lines
 - [ ] No new colour value outside the theme tokens
+- [ ] No user-facing string outside `shared/i18n/messages/`
 - [ ] The relevant checkbox in `docs/PHASES.md` is ticked
 - [ ] If a shared component was added, `docs/COMPONENTS.md` is updated
 

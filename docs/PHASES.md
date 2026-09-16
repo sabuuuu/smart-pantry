@@ -7,6 +7,8 @@ Rules:
   say so and stop.
 - A phase ends when every box is ticked **and** its exit criterion is met.
 - Tick boxes as you go, in the same commit as the work.
+- The **schema is the one exception**: every table is defined up front (D13).
+  A table existing is not permission to build the feature over it.
 
 **Current phase: 0**
 
@@ -16,19 +18,27 @@ Rules:
 
 Goal: a repo that builds, lints, types, tests, and talks to a database.
 
-- [ ] `pnpm create` TanStack Start app, TypeScript strict
-- [ ] Biome configured (lint + format), `pnpm lint` / `pnpm format`
-- [ ] Tailwind v4 wired, `src/styles/app.css` with the `@theme` block from `docs/DESIGN-SYSTEM.md`
-- [ ] shadcn/ui initialised, pointing at the theme tokens (not default palette)
-- [ ] Supabase project created; connection string in `.env`, validated with Zod in `src/env.ts`
-- [ ] Drizzle installed; `db/client.ts`; `db:generate` / `db:migrate` / `db:studio` scripts
-- [ ] Custom migration: `pg_trgm`, `unaccent`, immutable `norm(text)`
-- [ ] Folder skeleton per `docs/ARCHITECTURE.md` (`features/`, `shared/`, `db/`, `routes/`)
-- [ ] Vitest + Playwright installed, one smoke test each
-- [ ] GitHub Actions: typecheck → lint → test
-- [ ] `AGENTS.md` and `.agents/rules/` committed
+- [x] `pnpm create` TanStack Start app, TypeScript strict
+- [x] Biome configured (lint + format), `pnpm lint` / `pnpm format`
+- [x] Tailwind v4 wired, `src/styles/app.css` with the `@theme` block from `docs/DESIGN-SYSTEM.md`
+- [x] shadcn/ui initialised, pointing at the theme tokens (not default palette)
+- [x] Supabase project created; connection string in `.env`, validated with Zod in `src/env.ts`
+- [x] Drizzle installed; `db/client.ts`; `db:bootstrap` / `db:generate` / `db:migrate` / `db:studio` scripts
+- [x] `src/db/bootstrap.ts`: `pg_trgm`, `unaccent`, immutable `norm(text)` — applied through the ORM, no hand-written SQL (D12)
+- [x] Full Drizzle schema per `docs/DATA-MODEL.md`, one file per domain group (D13)
+- [x] Initial migration generated with `pnpm db:generate` — 13 tables, reviewed not edited
+- [x] Folder skeleton per `docs/ARCHITECTURE.md` (`features/`, `shared/`, `db/`, `routes/`)
+- [x] i18n scaffold: English + French catalogs split per functionality, typed `t()`, `LocaleProvider` (D11)
+- [x] TanStack Query client wired into the router
+- [x] Vitest + Playwright installed, one real smoke test each
+- [x] GitHub Actions: typecheck → lint → test
+- [x] `AGENTS.md` and `.agents/rules/` committed
+- [x] `pnpm db:setup` applied against the Supabase project — 13 tables, 3 trigram/expression indexes, `norm()` verified end to end
 
-**Exit:** `pnpm typecheck && pnpm lint && pnpm test` green in CI. Empty page renders with `bg-surface`.
+**Exit:** met. `pnpm typecheck && pnpm lint && pnpm test` green, e2e green, and
+the schema applied cleanly to Supabase. The page renders with `bg-surface`.
+
+**Next: set `Current phase: 1` and start on auth.**
 
 ---
 
@@ -36,7 +46,7 @@ Goal: a repo that builds, lints, types, tests, and talks to a database.
 
 Goal: two accounts, one household, provably isolated.
 
-- [ ] Drizzle schema: `profiles`, `households`, `householdMembers`, `householdInvites`
+- [x] Drizzle schema: `profiles`, `households`, `householdMembers`, `householdInvites` — defined in Phase 0 (D13)
 - [ ] Supabase Auth: magic link + Google OAuth
 - [ ] `requireUser()` — session → userId, throws if anonymous
 - [ ] `ensureProfile()` on first authenticated request
@@ -57,8 +67,8 @@ Goal: two accounts, one household, provably isolated.
 
 Goal: your real kitchen is in the app, and logging is fast.
 
-- [ ] Schema: `products`, `productAliases`, `collections`, `collectionProducts`, `pantryItems`
-- [ ] Generated `nameNorm` / `aliasNorm` columns + GIN trigram indexes
+- [x] Schema: `products`, `productAliases`, `collections`, `collectionProducts`, `pantryItems` — defined in Phase 0 (D13)
+- [x] Generated `nameNorm` / `aliasNorm` columns + GIN trigram indexes — defined in Phase 0 (D13)
 - [ ] Seed the global catalog (food + cleaning + hygiene, with shelf lives and `isStaple`)
 - [ ] `searchProducts(ctx, query, kind?)` — trigram over names and aliases
 - [ ] Service: expiry computation from shelf-life defaults, overridable
@@ -77,7 +87,7 @@ Goal: your real kitchen is in the app, and logging is fast.
 
 Goal: the core loop works.
 
-- [ ] Schema: `recipes`, `recipeIngredients`
+- [x] Schema: `recipes`, `recipeIngredients` — defined in Phase 0 (D13)
 - [ ] Manual recipe entry: title, prep time, free-text ingredient lines
 - [ ] Ingredient → product mapping UI (trigram candidates, confirm, write alias)
 - [ ] Service: `getHouseholdReadiness(ctx, { maxMinutes? })` — **one query**

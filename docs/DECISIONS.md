@@ -65,3 +65,39 @@ policy we would write.
 ### D10 — Tailwind v4 CSS-first theming
 Tokens live in `@theme` in `src/styles/app.css`. There is no `tailwind.config.js`.
 **Cost:** most tutorials online still show v3 config. Ignore them.
+
+### D11 — English UI, zero-dependency typed i18n
+UI copy is English, not French. Strings are not inline in components: they live in
+`src/shared/i18n/messages/<locale>/<namespace>.ts` — split by locale, then one file
+per functionality — and are read through `t()`, with plurals handled by
+`Intl.PluralRules` and the locale supplied by `LocaleProvider`. Keys are typed from
+the English catalog, so a typo is a compile error rather than a blank label, and
+each French file is typed against its English counterpart so a missing translation
+fails the build. French is written but English is what renders; switching is a
+`LocaleProvider` prop, not a migration.
+No i18n library: `i18next` brings namespaces, lazy loading and a backend plugin
+system we would not use, and its keys are untyped without extra codegen. The
+platform already ships plural, date and number formatting via `Intl`.
+**Cost:** no message extraction tooling, no ICU syntax beyond `{placeholder}`.
+If a translator workflow ever appears, the swap is contained to `translate.ts`
+and the catalog files — every call site already goes through `t()`.
+
+### D12 — No hand-written SQL; DDL that Drizzle cannot express runs through the ORM
+Supersedes the earlier "one custom migration written by hand" exception.
+Migrations are produced only by `pnpm db:generate` from `src/db/schema/`. The two
+extensions and the immutable `norm()` are declared as Drizzle `sql` statements in
+`src/db/bootstrap.ts` and applied with `pnpm db:bootstrap`, which runs over the
+direct connection before the first migration. Every statement is idempotent, so
+re-running is a no-op, and the module is unit-testable without a database.
+**Cost:** a fresh environment needs two commands, not one — `pnpm db:setup` wraps
+them in the required order, because generated columns cannot be created before
+`norm()` exists.
+
+### D13 — Schema first, migration second
+All tables in `docs/DATA-MODEL.md` are defined in `src/db/schema/` — one file per
+domain group — before any migration is generated. Generating per-phase would mean
+a chain of small migrations that each rewrite indexes on tables the previous one
+just created, and a schema that reads as a diff history rather than a model.
+The schema is declarative and costs nothing until a feature queries it.
+**Cost:** `src/db/schema/` describes more than the current phase uses. Read
+`docs/PHASES.md`, not the schema, to know what to build.
