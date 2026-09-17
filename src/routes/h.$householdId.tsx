@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { signOut } from "~/features/auth/server/sign-in";
-import { getSessionOrNull } from "~/features/household";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
 import { useTranslation } from "~/shared/i18n";
@@ -16,8 +15,8 @@ const ROLE_KEYS = {
 } as const;
 
 export const Route = createFileRoute("/h/$householdId")({
-	loader: async ({ params }) => {
-		const session = await getSessionOrNull();
+	loader: ({ context, params }) => {
+		const { session } = context;
 		if (!session) throw redirect({ to: "/login" });
 
 		// Membership is re-verified server-side by every mutation; this only keeps

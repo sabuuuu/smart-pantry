@@ -1,4 +1,4 @@
-import type { MessageKey, Messages } from "~/shared/i18n";
+import { getCatalog, type MessageKey, type Messages } from "~/shared/i18n";
 
 /**
  * Errors carry a message key, not a sentence. The server never decides what the
@@ -53,4 +53,26 @@ export class ConflictError extends AppError {
 		super(message);
 		this.messageKey = messageKey;
 	}
+}
+
+/**
+ * Only the `message` of a thrown error reliably survives the server-function
+ * boundary — custom fields do not. So `appErrorMiddleware` rethrows with the
+ * message key *as* the message, and the client turns it back into a key here.
+ *
+ * Validated against the catalog rather than trusted: an unrecognised string
+ * (a network failure, a Supabase error, a bug) must not be rendered at the user
+ * as if it were a translation.
+ */
+const ERROR_KEYS: ReadonlySet<string> = new Set(
+	Object.keys(getCatalog("en").error).map((key) => `error.${key}`),
+);
+
+export function toMessageKey(error: unknown): MessageKey<Messages> {
+	const message = error instanceof Error ? error.message : "";
+	if (ERROR_KEYS.has(message)) {
+		// Safe: the set is built from the catalog, so membership proves the type.
+		return message as MessageKey<Messages>;
+	}
+	return "error.unexpected";
 }

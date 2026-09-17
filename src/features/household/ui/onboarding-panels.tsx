@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "~/shared/i18n";
+import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
 import { acceptInviteFn, createHouseholdFn } from "../index";
@@ -39,7 +40,7 @@ export function CreateHouseholdPanel() {
 				maxLength={60}
 				value={name}
 				onChange={(event) => setName(event.target.value)}
-				error={create.isError ? t("error.unexpected") : undefined}
+				error={create.error ? t(toMessageKey(create.error)) : undefined}
 			/>
 			<Button type="submit" size="xl" disabled={create.isPending}>
 				{t("household.createAction")}
@@ -81,7 +82,7 @@ export function JoinHouseholdPanel() {
 				className="[&_input]:font-mono [&_input]:tracking-widest"
 				value={code}
 				onChange={(event) => setCode(event.target.value.toUpperCase())}
-				error={join.isError ? t("error.unexpected") : undefined}
+				error={join.error ? t(toMessageKey(join.error)) : undefined}
 			/>
 			<Button
 				type="submit"

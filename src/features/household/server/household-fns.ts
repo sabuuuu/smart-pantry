@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { ensureProfile, getCurrentUser, requireUser } from "~/features/auth";
 import type { Locale } from "~/shared/i18n";
+import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
 	acceptInviteSchema,
 	createHouseholdSchema,
@@ -31,23 +32,24 @@ async function buildSession(): Promise<Session> {
 }
 
 /** The session shape every authenticated route needs: who, and which households. */
-export const getSession = createServerFn({ method: "GET" }).handler(
-	buildSession,
-);
+export const getSession = createServerFn({ method: "GET" })
+	.middleware([appErrorMiddleware])
+	.handler(buildSession);
 
 /**
  * Same, but `null` instead of a throw when signed out — route loaders need to
  * decide where to send someone, not to blow up.
  */
-export const getSessionOrNull = createServerFn({ method: "GET" }).handler(
-	async (): Promise<Session | null> => {
+export const getSessionOrNull = createServerFn({ method: "GET" })
+	.middleware([appErrorMiddleware])
+	.handler(async (): Promise<Session | null> => {
 		const user = await getCurrentUser();
 		if (!user) return null;
 		return buildSession();
-	},
-);
+	});
 
 export const createHouseholdFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
 	.validator((data: unknown) => createHouseholdSchema.parse(data))
 	.handler(async ({ data }) => {
 		const user = await requireUser();
@@ -60,6 +62,7 @@ export const createHouseholdFn = createServerFn({ method: "POST" })
 	});
 
 export const acceptInviteFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
 	.validator((data: unknown) => acceptInviteSchema.parse(data))
 	.handler(async ({ data }) => {
 		const user = await requireUser();
@@ -72,6 +75,7 @@ export const acceptInviteFn = createServerFn({ method: "POST" })
 	});
 
 export const createInviteFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
 	.validator((data: unknown) => createInviteSchema.parse(data))
 	.handler(async ({ data }) => {
 		// Never trust the client's householdId — re-verify membership first.

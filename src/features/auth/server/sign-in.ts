@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
+import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import { signInSchema } from "../schema";
 import { getSupabaseServerClient } from "./supabase-server";
 
@@ -8,6 +9,7 @@ function callbackUrl(): string {
 }
 
 export const requestMagicLink = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
 	.validator((data: unknown) => signInSchema.parse(data))
 	.handler(async ({ data }) => {
 		const { error } = await getSupabaseServerClient().auth.signInWithOtp({
@@ -21,8 +23,9 @@ export const requestMagicLink = createServerFn({ method: "POST" })
 		return { sent: true } as const;
 	});
 
-export const startGoogleOAuth = createServerFn({ method: "POST" }).handler(
-	async () => {
+export const startGoogleOAuth = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.handler(async () => {
 		const { data, error } =
 			await getSupabaseServerClient().auth.signInWithOAuth({
 				provider: "google",
@@ -32,10 +35,11 @@ export const startGoogleOAuth = createServerFn({ method: "POST" }).handler(
 			throw new Error(`OAuth start failed: ${error?.message ?? "no url"}`);
 		}
 		return { url: data.url };
-	},
-);
+	});
 
-export const signOut = createServerFn({ method: "POST" }).handler(async () => {
-	await getSupabaseServerClient().auth.signOut();
-	return { signedOut: true } as const;
-});
+export const signOut = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.handler(async () => {
+		await getSupabaseServerClient().auth.signOut();
+		return { signedOut: true } as const;
+	});

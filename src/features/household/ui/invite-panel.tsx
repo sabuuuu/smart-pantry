@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { useTranslation } from "~/shared/i18n";
+import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { createInviteFn } from "../index";
 
@@ -35,9 +36,9 @@ export function InvitePanel({ householdId }: { householdId: string }) {
 					{t("household.invite")}
 				</Button>
 			)}
-			{invite.isError ? (
+			{invite.error ? (
 				<p role="alert" className="text-sm text-danger">
-					{t("error.forbidden")}
+					{t(toMessageKey(invite.error))}
 				</p>
 			) : null}
 		</section>

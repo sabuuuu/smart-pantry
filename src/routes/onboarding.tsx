@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { getSessionOrNull } from "~/features/household";
 import {
 	CreateHouseholdPanel,
 	JoinHouseholdPanel,
@@ -8,10 +7,9 @@ import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 
 export const Route = createFileRoute("/onboarding")({
-	loader: async () => {
-		const session = await getSessionOrNull();
-		if (!session) throw redirect({ to: "/login" });
-		return { session };
+	loader: ({ context }) => {
+		if (!context.session) throw redirect({ to: "/login" });
+		return { session: context.session };
 	},
 	component: OnboardingPage,
 });

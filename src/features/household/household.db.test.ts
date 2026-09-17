@@ -9,6 +9,7 @@ import {
 	TEST_DATABASE_URL,
 } from "~/db/testing";
 import { upsertProfile } from "~/features/auth/db/profile-queries";
+import { ensureProfile } from "~/features/auth/services/profile-service";
 import { findCollections } from "~/features/collections/db/collection-queries";
 import { ConflictError, ForbiddenError } from "~/shared/lib/errors";
 import { deleteInvite, findInvitesForHousehold } from "./db/invite-queries";
@@ -142,5 +143,29 @@ describe.skipIf(!TEST_DATABASE_URL)("household rules", () => {
 			acceptInvite(outsider, invite.code, db),
 		).rejects.toBeInstanceOf(ConflictError);
 		expect(await findMembers(alice, db)).toHaveLength(1);
+	});
+
+	// The UI language comes from here. If it silently ignored the stored value the
+	// app would just stay English forever, with nothing to point at.
+	it("carries the stored locale out of ensureProfile", async () => {
+		const id = randomUUID();
+		await upsertProfile({ id, displayName: null, locale: "fr" }, db);
+
+		const profile = await ensureProfile(
+			{ id, email: null, displayName: null },
+			db,
+		);
+		expect(profile.locale).toBe("fr");
+	});
+
+	it("falls back to English for a locale it does not ship", async () => {
+		const id = randomUUID();
+		await upsertProfile({ id, displayName: null, locale: "klingon" }, db);
+
+		const profile = await ensureProfile(
+			{ id, email: null, displayName: null },
+			db,
+		);
+		expect(profile.locale).toBe("en");
 	});
 });

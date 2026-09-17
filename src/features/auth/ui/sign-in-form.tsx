@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "~/shared/i18n";
+import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
 import { requestMagicLink, startGoogleOAuth } from "../server/sign-in";
@@ -47,7 +48,7 @@ export function SignInForm() {
 					required
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
-					error={magicLink.isError ? t("error.unexpected") : undefined}
+					error={magicLink.error ? t(toMessageKey(magicLink.error)) : undefined}
 				/>
 				<Button type="submit" size="xl" disabled={magicLink.isPending}>
 					<Mail aria-hidden="true" />
