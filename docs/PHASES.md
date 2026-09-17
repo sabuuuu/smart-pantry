@@ -10,7 +10,7 @@ Rules:
 - The **schema is the one exception**: every table is defined up front (D13).
   A table existing is not permission to build the feature over it.
 
-**Current phase: 1**
+**Current phase: 2**
 
 ---
 
