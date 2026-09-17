@@ -144,3 +144,29 @@ Vite's import-protection catches this, but only at build time and only once
 something imports it.
 **Cost:** two entry points per feature instead of one. The rule stays the same —
 never reach into another feature's internals; now there are two doors, not one.
+
+### D17 — DESIGN.md is the art direction; `app.css` is its implementation
+`DESIGN.md` defines the visual language: oat canvas, white pillowed cards,
+capsule badges, warm status colours, 48px thumb targets. It is adopted in full,
+with three translations, because it was written against a different stack than
+the one we have:
+
+- Its §6.1 `tailwind.config.js` and §6.2 `@tailwind base/components/utilities`
+  are Tailwind **v3**. We are v4 CSS-first (D10), so every value lives in
+  `@theme` in `src/styles/app.css` instead. Same colours, no config file.
+- Its examples use raw hex in components (`bg-[#E3EFE7]`), which the design-system
+  rule forbids for good reason — twelve components hardcoding a status colour is
+  twelve edits and three misses. Each hex became a semantic token
+  (`bg-status-have-soft`), so the value appears exactly once in the codebase.
+- Its §3 names Plus Jakarta Sans as an example of "clean geometric modern sans
+  with warm humanist letterforms". Google Sans and Ubuntu satisfy that
+  description and were already chosen and loading, so they stay.
+
+`DESIGN.md` never mentions dark mode. Rather than drop a working theme or
+silently invent one, dark became **opt-in**: light is the default, and a
+`ThemeToggle` writes `data-theme` on `<html>`, persisted to `localStorage` and
+re-applied before first paint by a tiny inline script so a dark-mode user never
+sees an oat flash.
+**Cost:** two sources for the visual language. `DESIGN.md` is the intent,
+`app.css` is the truth; when they disagree, `app.css` wins and `DESIGN.md`
+should be corrected.

@@ -7,87 +7,123 @@ declared in `@theme` in `src/styles/app.css`.
 
 ## Token definitions
 
-```css
-@import "tailwindcss";
+Source of truth: the `@theme` block in `src/styles/app.css`. This table mirrors
+it; `DESIGN.md` holds the art direction behind it (D17).
 
-@theme {
-  --color-surface:          oklch(99% 0.005 250);
-  --color-surface-raised:   oklch(100% 0 0);
-  --color-surface-sunken:   oklch(96% 0.008 250);
+The palette is two colours plus derivations:
 
-  --color-content:          oklch(20% 0.02 250);
-  --color-content-muted:    oklch(50% 0.02 250);
-  --color-content-subtle:   oklch(68% 0.015 250);
+| Hex | oklch | Role |
+|---|---|---|
+| `#4B3935` | `oklch(36.3% 0.027 32.7)` | roast espresso — brand, body text |
+| `#F0E7D5` | `oklch(93.0% 0.026 84.6)` | warm oat linen — canvas |
 
-  --color-line:             oklch(90% 0.01 250);
+### Surfaces and content
 
-  --color-brand:            oklch(58% 0.14 155);
-  --color-brand-muted:      oklch(94% 0.04 155);
-  --color-brand-content:    oklch(100% 0 0);
+| Token | Light | Dark |
+|---|---|---|
+| `surface` | `#F0E7D5` oat canvas | `#322522` deep roast |
+| `surface-raised` | `#FFFFFF` white card | `#4B3935` lifted card |
+| `surface-sunken` | `#F7F2EA` input well | `oklch(32% .024 33)` |
+| `content-strong` | `#322522` headings, verdicts | oat white |
+| `content` | `#4B3935` body | `#F0E7D5` |
+| `content-muted` | `#786460` sublabels | `oklch(80% .028 80)` |
+| `content-subtle` | `#A69591` placeholders | `oklch(72% .026 75)` |
+| `line` | `oklch(87.5% .018 65)` | `oklch(45% .026 35)` |
+| `brand` / `brand-content` | roast / oat | oat / deep roast |
 
-  /* domain status — used on every screen */
-  --color-status-have:      oklch(62% 0.15 150);
-  --color-status-low:       oklch(75% 0.15 85);
-  --color-status-out:       oklch(60% 0.02 250);
-  --color-status-expired:   oklch(58% 0.19 25);
+In dark the brand **inverts**: when the page is espresso, the oat carries the
+action.
 
-  --color-danger:           oklch(58% 0.19 25);
-  --color-warning:          oklch(75% 0.15 85);
-  --color-success:          oklch(62% 0.15 150);
+### Status
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-}
+Each state has a foreground and a soft badge background. Warm-tuned — no neon.
 
-@layer base {
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-surface:        oklch(18% 0.012 250);
-      --color-surface-raised: oklch(22% 0.014 250);
-      --color-surface-sunken: oklch(14% 0.01 250);
-      --color-content:        oklch(96% 0.005 250);
-      --color-content-muted:  oklch(72% 0.015 250);
-      --color-content-subtle: oklch(55% 0.015 250);
-      --color-line:           oklch(30% 0.015 250);
-      --color-brand-muted:    oklch(28% 0.06 155);
-    }
-  }
-}
+| Verdict | Fg (light) | Soft bg (light) | Icon | Message key |
+|---|---|---|---|---|
+| have | `#2D5A3F` | `#E3EFE7` | check | `status.have` |
+| low | `#B46B1C` | `#FBEFD9` | alert-triangle | `status.low` |
+| out | `#A8382A` | `#F8E4E1` | x | `status.out` |
+| expired | `#A8382A` | `#F8E4E1` | clock-alert | `status.expired` |
+| unknown | `#5F6062` | `#E8E8E9` | help-circle | `status.unknown` |
+
+`out` and `expired` currently share a value; they are separate tokens so they can
+diverge without touching a component. **Never colour alone** — always pair with
+the icon or the label.
+
+In dark the pairs flip: foregrounds lift to ~78–82% lightness, soft backgrounds
+drop to ~38–40%.
+
+`danger` = `status-out`, `warning` = `status-low`, `success` = `status-have`.
+
+### Geometry, depth and type
+
+```
+--radius      0.625rem   squircle base, on :root
+--radius-pill 9999px     capsule tags only (Badge)
+
+--shadow-soft   0 4px 20px -2px  rgb(75 57 53 / .06)
+--shadow-card   0 8px 30px -4px  rgb(75 57 53 / .08)
+--shadow-float  0 16px 40px -8px rgb(75 57 53 / .16)
+
+--font-sans     "Google Sans", ui-sans-serif, system-ui, sans-serif
+--font-display  "Ubuntu", "Google Sans", ui-sans-serif, sans-serif
+--text-display  1.75rem / 1.2 / -0.02em
 ```
 
-Values above are a starting point — tune them, but **only here**.
+Google Sans is the body face (its 17–18 optical size range is cut for text);
+Ubuntu is the display face, applied to `h1`–`h3` in a base layer. Both load from
+Google Fonts via `<link>` with `preconnect` in `__root.tsx` — an `@import` would
+queue the font behind the stylesheet parse, which is the wrong trade on bad
+signal.
 
-## Usage
+### Corners: squircle, not pill
 
-| Need | Class |
-|---|---|
-| Page background | `bg-surface` |
-| Card / sheet | `bg-surface-raised` |
-| Input well, empty state | `bg-surface-sunken` |
-| Body text | `text-content` |
-| Secondary text | `text-content-muted` |
-| Placeholder, timestamps | `text-content-subtle` |
-| Any border | `border-line` |
-| Primary action | `bg-brand text-brand-content` |
-| Selected chip | `bg-brand-muted text-brand` |
+`src/styles/tailwind-squircle-plugin.css` supplies `.squircle` plus multiplier
+classes. `corner-shape: squircle` is Chromium 139+; everywhere else falls back to
+`border-radius: var(--radius)`, which is the squarer modern corner we want
+anyway. A superellipse needs a bigger radius to read as the same roundness, so
+supporting browsers multiply it.
 
-## Status colour mapping
+| Surface | Classes | Resolved |
+|---|---|---|
+| Button, Input | `squircle squircle-m18` | 18px squircle |
+| Card, panels, menus | `squircle squircle-m3` | 30px squircle |
+| Badge | `rounded-pill` | capsule — tags stay round |
 
-| Verdict | Token | Icon | Message key |
-|---|---|---|---|
-| have | `status-have` | check | `status.have` — "In stock" |
-| low | `status-low` | alert-triangle | `status.low` — "Running low" |
-| out | `status-out` | x | `status.out` — "Out of stock" |
-| expired | `status-expired` | clock-alert | `status.expired` — "Expired" |
-| unknown | `content-subtle` | help-circle | `status.unknown` — "Needs mapping" |
+`--squircle-multiplier` is registered with `@property { inherits: false }`.
+Without that it cascades, and a control nested in a card silently inherits the
+card's corner instead of its own — which is exactly what happened first try.
 
-Labels come from `t()`, never from a literal in the component — the English text
-above is the current value of the key, not the contract.
+**Controls share a corner and a height.** `Button` and `Input` are both `h-12`
+with `squircle-m18` and a 1px `border-primary/20` hairline that only commits to
+full `border-primary` on focus. A field and its submit disagreeing on shape reads
+as two designs. This supersedes DESIGN.md §4's `--radius-input: 14px` and §5.4's
+pill buttons.
 
-**Never colour alone.** Always pair with the icon or the label — for
-accessibility and because the four greens/greys are hard to tell apart on a phone
-in a shop.
+### shadcn aliases
+
+`shared/ui` comes from the shadcn registry, whose components reference
+`bg-background`, `border-input`, `ring-ring` and so on. `app.css` maps that whole
+vocabulary onto the tokens above with `var()`, so stock components inherit this
+theme and follow dark mode without edits. The shadcn names are a compatibility
+layer — **never give one a value**, change what it points at.
+
+### Cursors
+
+Tailwind v4 dropped preflight's pointer cursor on buttons. A base-layer rule
+restores it for buttons, `[role="button"]`, links, labels, `summary`, `select`
+and the checkable inputs, with `not-allowed` for anything disabled — rather than
+sprinkling `cursor-pointer` across call sites.
+
+`tap-spring` is a utility, not a token: `scale(0.96)` on `:active` for
+touch-down feedback.
+
+### Theme switching
+
+Light is the default. `useTheme` writes `data-theme` on `<html>` and persists to
+`localStorage`; an inline script in `__root.tsx` re-applies it before first paint
+so a dark-mode user never sees an oat flash. Storage access is wrapped — it
+throws in a private window with site data blocked.
 
 ## Adding a token
 
@@ -98,5 +134,6 @@ in a shop.
 
 ## Mobile
 
-Base styles are mobile. `sm:`/`md:` only add. Tap targets `h-11` minimum.
-Primary actions sit in thumb reach at the bottom. Never hover-only affordances.
+Base styles are mobile. `sm:`/`md:` only add. Tap targets **48px minimum**
+(`size="xl"`), hero actions `h-14` (`size="2xl"`). Primary actions sit in thumb
+reach at the bottom. Never hover-only affordances.

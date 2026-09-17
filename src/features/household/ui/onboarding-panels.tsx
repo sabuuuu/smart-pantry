@@ -20,14 +20,16 @@ export function CreateHouseholdPanel() {
 
 	return (
 		<form
-			className="flex flex-col gap-4 rounded-lg border border-line bg-surface-raised p-4"
+			className="flex flex-col gap-4 squircle squircle-m3 bg-surface-raised p-5 shadow-soft"
 			onSubmit={(event) => {
 				event.preventDefault();
 				create.mutate(name);
 			}}
 		>
 			<div className="flex flex-col gap-1">
-				<h2 className="font-semibold">{t("household.create")}</h2>
+				<h2 className="font-display text-base font-semibold text-content-strong">
+					{t("household.create")}
+				</h2>
 				<p className="text-sm text-content-muted">
 					{t("household.createSubtitle")}
 				</p>
@@ -62,24 +64,27 @@ export function JoinHouseholdPanel() {
 
 	return (
 		<form
-			className="flex flex-col gap-4 rounded-lg border border-line bg-surface-raised p-4"
+			className="flex flex-col gap-4 squircle squircle-m3 bg-surface-raised p-5 shadow-soft"
 			onSubmit={(event) => {
 				event.preventDefault();
 				join.mutate(code);
 			}}
 		>
 			<div className="flex flex-col gap-1">
-				<h2 className="font-semibold">{t("household.join")}</h2>
+				<h2 className="font-display text-base font-semibold text-content-strong">
+					{t("household.join")}
+				</h2>
 				<p className="text-sm text-content-muted">
 					{t("household.joinSubtitle")}
 				</p>
 			</div>
 			<Field
 				label={t("household.codeLabel")}
+				placeholder={t("household.codePlaceholder")}
 				name="code"
 				required
 				autoCapitalize="characters"
-				className="[&_input]:font-mono [&_input]:tracking-widest"
+				className="[&_input]:text-center [&_input]:font-display [&_input]:font-bold [&_input]:tracking-[0.25em] [&_input]:uppercase"
 				value={code}
 				onChange={(event) => setCode(event.target.value.toUpperCase())}
 				error={join.error ? t(toMessageKey(join.error)) : undefined}

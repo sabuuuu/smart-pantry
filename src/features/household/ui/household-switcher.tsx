@@ -34,7 +34,7 @@ export function HouseholdSwitcher({
 				<ChevronsUpDown aria-hidden="true" />
 			</Button>
 			{open ? (
-				<ul className="absolute left-0 top-full z-20 mt-1 min-w-56 overflow-hidden rounded-md border border-line bg-surface-raised py-1 shadow-lg">
+				<ul className="absolute left-0 top-full z-20 mt-1 min-w-56 squircle squircle-m3 overflow-hidden border border-line bg-surface-raised py-1 shadow-lg">
 					{households.map((household) => (
 						<li key={household.id}>
 							<Link

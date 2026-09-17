@@ -22,7 +22,7 @@ export function EmptyState({
 	return (
 		<div
 			className={cn(
-				"flex flex-col items-center gap-3 rounded-lg bg-surface-sunken px-6 py-10 text-center",
+				"squircle squircle-m3 flex flex-col items-center gap-3 bg-surface-sunken px-6 py-10 text-center",
 				className,
 			)}
 		>

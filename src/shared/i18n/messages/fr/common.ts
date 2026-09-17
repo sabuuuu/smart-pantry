@@ -10,4 +10,6 @@ export const common: Common = {
 	offline: "Vous êtes hors ligne. Affichage de la dernière vue enregistrée.",
 	loading: "Chargement…",
 	goHome: "Retour à l'accueil",
+	themeDark: "Passer en sombre",
+	themeLight: "Passer en clair",
 };

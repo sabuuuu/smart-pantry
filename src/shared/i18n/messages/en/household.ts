@@ -12,6 +12,7 @@ export const household = {
 	join: "Join with an invite code",
 	joinSubtitle: "Someone already set one up? Paste their code.",
 	codeLabel: "Invite code",
+	codePlaceholder: "ABCD234XYZ",
 	joinAction: "Join",
 	switcherLabel: "Switch household",
 	members: plural({ one: "{count} member", other: "{count} members" }),

@@ -3,6 +3,7 @@ import { auth } from "./auth";
 import { common } from "./common";
 import { error } from "./error";
 import { household } from "./household";
+import { landing } from "./landing";
 import { recipe } from "./recipe";
 import { status } from "./status";
 
@@ -11,6 +12,15 @@ import { status } from "./status";
  * and the matching file under every other locale — `Messages` makes a missing
  * translation a compile error, not a blank label.
  */
-export const en = { app, auth, common, error, household, recipe, status };
+export const en = {
+	app,
+	auth,
+	common,
+	error,
+	household,
+	landing,
+	recipe,
+	status,
+};
 
 export type Messages = typeof en;

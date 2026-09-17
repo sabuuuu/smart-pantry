@@ -1,46 +1,202 @@
 @import "tailwindcss";
+@import "./tailwind-squircle-plugin.css";
 
+/*
+ * Palette from DESIGN.md, expressed as Tailwind v4 `@theme` tokens rather than
+ * the v3 `tailwind.config.js` the spec sketches (D10 — there is no config file).
+ * Every hex in the spec lives here and nowhere else; components use the
+ * semantic name, never the value.
+ *
+ * Light is the default. Dark is opt-in via `data-theme="dark"` on <html>, set
+ * before paint by the inline script in __root.tsx.
+ */
 @theme {
-	--color-surface: oklch(99% 0.005 250);
-	--color-surface-raised: oklch(100% 0 0);
-	--color-surface-sunken: oklch(96% 0.008 250);
+	/* --- surfaces: oat canvas, white cards lift off it --- */
+	--color-surface: oklch(93.0% 0.026 84.6); /* #F0E7D5 oat base */
+	--color-surface-raised: oklch(100% 0 0); /* #FFFFFF elevated card */
+	--color-surface-sunken: oklch(96.3% 0.012 79.8); /* #F7F2EA input well */
 
-	--color-content: oklch(20% 0.02 250);
-	--color-content-muted: oklch(50% 0.02 250);
-	--color-content-subtle: oklch(68% 0.015 250);
+	/* --- content: roast espresso --- */
+	--color-content-strong: oklch(27.9% 0.021 33.3); /* #322522 verdicts */
+	--color-content: oklch(36.3% 0.027 32.7); /* #4B3935 body */
+	--color-content-muted: oklch(52.1% 0.027 31.2); /* #786460 sublabels */
+	--color-content-subtle: oklch(68.4% 0.021 33.4); /* #A69591 placeholders */
 
-	--color-line: oklch(90% 0.01 250);
+	--color-line: oklch(87.5% 0.018 65);
 
-	--color-brand: oklch(58% 0.14 155);
-	--color-brand-muted: oklch(94% 0.04 155);
-	--color-brand-content: oklch(100% 0 0);
+	--color-brand: oklch(36.3% 0.027 32.7);
+	--color-brand-content: oklch(93.0% 0.026 84.6);
+	--color-brand-muted: oklch(90% 0.02 60);
 
-	/* domain status — used on every screen */
-	--color-status-have: oklch(62% 0.15 150);
-	--color-status-low: oklch(75% 0.15 85);
-	--color-status-out: oklch(60% 0.02 250);
-	--color-status-expired: oklch(58% 0.19 25);
+	/*
+	 * Status: a foreground and a soft badge background per state. Warm-tuned —
+	 * no neon. Never used alone; always paired with an icon or a label.
+	 */
+	--color-status-have: oklch(42.7% 0.068 155.8); /* #2D5A3F */
+	--color-status-have-soft: oklch(94.1% 0.017 156.9); /* #E3EFE7 */
+	--color-status-low: oklch(59.6% 0.127 61.7); /* #B46B1C */
+	--color-status-low-soft: oklch(95.6% 0.032 82.8); /* #FBEFD9 */
+	--color-status-out: oklch(50.1% 0.15 30.2); /* #A8382A */
+	--color-status-out-soft: oklch(93.4% 0.022 27.8); /* #F8E4E1 */
+	--color-status-expired: oklch(50.1% 0.15 30.2);
+	--color-status-expired-soft: oklch(93.4% 0.022 27.8);
+	--color-status-unknown: oklch(48.9% 0.003 264.5); /* #5F6062 */
+	--color-status-unknown-soft: oklch(93.1% 0.001 286.4); /* #E8E8E9 */
 
-	--color-danger: oklch(58% 0.19 25);
-	--color-warning: oklch(75% 0.15 85);
-	--color-success: oklch(62% 0.15 150);
+	--color-success: oklch(42.7% 0.068 155.8);
+	--color-warning: oklch(59.6% 0.127 61.7);
+	--color-danger: oklch(50.1% 0.15 30.2);
 
-	--radius-sm: 0.375rem;
-	--radius-md: 0.625rem;
-	--radius-lg: 1rem;
+	/*
+	 * Corners come from the `squircle` utility, not these tokens — see
+	 * `tailwind-squircle-plugin.css`. `--radius-pill` survives for capsule tags
+	 * (badges), which are meant to be fully round.
+	 */
+	--radius-pill: 9999px;
+
+	--shadow-soft: 0 4px 20px -2px rgb(75 57 53 / 0.06);
+	--shadow-card: 0 8px 30px -4px rgb(75 57 53 / 0.08);
+	--shadow-float: 0 16px 40px -8px rgb(75 57 53 / 0.16);
+
+	/*
+	 * shadcn's token contract, aliased onto the palette above. Stock components
+	 * from the registry reference `bg-background`, `border-input`, `ring-ring`
+	 * and friends; mapping them here means `shadcn add <x>` drops in already
+	 * wearing this theme, and these tokens follow dark mode for free because
+	 * they are var() references, not copies.
+	 *
+	 * The names on the left are shadcn's. The names on the right are ours, and
+	 * ours are the source of truth — never set a value on the left.
+	 */
+	--color-background: var(--color-surface);
+	--color-foreground: var(--color-content);
+	--color-card: var(--color-surface-raised);
+	--color-card-foreground: var(--color-content);
+	--color-popover: var(--color-surface-raised);
+	--color-popover-foreground: var(--color-content);
+	--color-primary: var(--color-brand);
+	--color-primary-foreground: var(--color-brand-content);
+	--color-secondary: var(--color-brand-muted);
+	--color-secondary-foreground: var(--color-brand);
+	--color-muted: var(--color-surface-sunken);
+	--color-muted-foreground: var(--color-content-muted);
+	--color-accent: var(--color-surface-sunken);
+	--color-accent-foreground: var(--color-content);
+	--color-destructive: var(--color-danger);
+	--color-destructive-foreground: var(--color-surface-raised);
+	--color-border: var(--color-line);
+	--color-input: var(--color-line);
+	--color-ring: var(--color-brand);
+
+	--font-sans: "Google Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "Ubuntu", "Google Sans", ui-sans-serif, sans-serif;
+
+	/* 28px hero verdict — above Tailwind's text-2xl ceiling, so it is its own token */
+	--text-display: 1.75rem;
+	--text-display--line-height: 1.2;
+	--text-display--letter-spacing: -0.02em;
 }
 
 @layer base {
-	@media (prefers-color-scheme: dark) {
-		:root {
-			--color-surface: oklch(18% 0.012 250);
-			--color-surface-raised: oklch(22% 0.014 250);
-			--color-surface-sunken: oklch(14% 0.01 250);
-			--color-content: oklch(96% 0.005 250);
-			--color-content-muted: oklch(72% 0.015 250);
-			--color-content-subtle: oklch(55% 0.015 250);
-			--color-line: oklch(30% 0.015 250);
-			--color-brand-muted: oklch(28% 0.06 155);
-		}
+	/*
+	 * Dark is a deliberate inversion, not a tint: the espresso becomes the canvas
+	 * and cards lift above it. Status foregrounds are raised so they still read.
+	 */
+	:root[data-theme="dark"] {
+		--color-surface: oklch(27.9% 0.021 33.3);
+		--color-surface-raised: oklch(36.3% 0.027 32.7);
+		--color-surface-sunken: oklch(32% 0.024 33);
+
+		--color-content-strong: oklch(96.3% 0.012 80);
+		--color-content: oklch(93.0% 0.026 84.6);
+		--color-content-muted: oklch(80% 0.028 80);
+		--color-content-subtle: oklch(72% 0.026 75);
+
+		--color-line: oklch(45% 0.026 35);
+
+		--color-brand: oklch(93.0% 0.026 84.6);
+		--color-brand-content: oklch(27.9% 0.021 33.3);
+		--color-brand-muted: oklch(44% 0.03 45);
+
+		--color-status-have: oklch(80% 0.12 156);
+		--color-status-have-soft: oklch(38% 0.055 156);
+		--color-status-low: oklch(82% 0.13 75);
+		--color-status-low-soft: oklch(40% 0.07 62);
+		--color-status-out: oklch(78% 0.13 30);
+		--color-status-out-soft: oklch(39% 0.09 30);
+		--color-status-expired: oklch(78% 0.13 30);
+		--color-status-expired-soft: oklch(39% 0.09 30);
+		--color-status-unknown: oklch(80% 0.004 264);
+		--color-status-unknown-soft: oklch(40% 0.004 264);
+
+		--color-success: oklch(80% 0.12 156);
+		--color-warning: oklch(82% 0.13 75);
+		--color-danger: oklch(78% 0.13 30);
+
+		--shadow-soft: 0 4px 20px -2px rgb(0 0 0 / 0.25);
+		--shadow-card: 0 8px 30px -4px rgb(0 0 0 / 0.3);
+		--shadow-float: 0 16px 40px -8px rgb(0 0 0 / 0.45);
+	}
+
+	/*
+	 * Tailwind v4 dropped the preflight rule that gave buttons a pointer cursor.
+	 * Restore it here rather than adding `cursor-pointer` to every call site.
+	 */
+	button:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]),
+	a[href],
+	label,
+	summary,
+	select,
+	[type="checkbox"],
+	[type="radio"],
+	[type="submit"],
+	[type="reset"] {
+		cursor: pointer;
+	}
+
+	button:disabled,
+	[aria-disabled="true"] {
+		cursor: not-allowed;
+	}
+
+	:root {
+		/*
+		 * The squircle base radius — squarer than a pill, softer than a box.
+		 * Every control and card derives its corner from this one value.
+		 */
+		--radius: 0.625rem;
+	}
+
+	html {
+		font-family: var(--font-sans);
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	body {
+		-webkit-font-smoothing: antialiased;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		letter-spacing: -0.01em;
+	}
+}
+
+@utility tap-spring {
+	/* Touch-down feedback. DESIGN.md §7: no confirmation steps, just response. */
+	transition:
+		transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		opacity 120ms ease,
+		color 120ms ease,
+		background-color 120ms ease,
+		border-color 120ms ease,
+		box-shadow 120ms ease;
+
+	&:active {
+		transform: scale(0.96);
+		opacity: 0.9;
 	}
 }

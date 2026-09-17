@@ -1,0 +1,64 @@
+/*
+ * Squircle corners.
+ *
+ * `corner-shape: squircle` is very new (Chromium 139+). Browsers without it get
+ * the plain `border-radius: var(--radius)` fallback, which is the squarer,
+ * modern corner we want anyway. Browsers with it multiply that radius — a
+ * superellipse needs a larger radius to read as the same visual roundness,
+ * which is what the multipliers are for.
+ *
+ * Imported by `app.css`. Tailwind v4 is CSS-first, so this is a CSS partial
+ * rather than a `tailwind.config.js` plugin — there is no config file (D10).
+ */
+/*
+ * Registered so it does NOT inherit. Without this a card's `.squircle-m3`
+ * cascades into every control nested inside it, and the buttons silently take
+ * the card's corner instead of their own.
+ */
+@property --squircle-multiplier {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 2.8;
+}
+
+@layer utilities {
+	.squircle-m1 {
+		--squircle-multiplier: 1;
+	}
+
+	.squircle-m15 {
+		--squircle-multiplier: 1.5;
+	}
+
+	.squircle-m18 {
+		--squircle-multiplier: 1.8;
+	}
+
+	.squircle-m2 {
+		--squircle-multiplier: 2;
+	}
+
+	.squircle-m28 {
+		--squircle-multiplier: 2.8;
+	}
+
+	.squircle-m3 {
+		--squircle-multiplier: 3;
+	}
+
+	.squircle {
+		border-radius: var(--radius, 0.625rem);
+	}
+
+	/* biome-ignore-start lint/correctness/noUnknownProperty: corner-shape is Chromium 139+, newer than Biome's CSS data */
+	@supports (corner-shape: squircle) {
+		.squircle {
+			border-radius: calc(
+				var(--radius, 0.625rem) *
+				var(--squircle-multiplier, 2.8)
+			);
+			corner-shape: squircle;
+		}
+	}
+	/* biome-ignore-end lint/correctness/noUnknownProperty: see above */
+}

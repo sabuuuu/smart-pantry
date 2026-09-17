@@ -4,6 +4,7 @@ import { auth } from "./auth";
 import { common } from "./common";
 import { error } from "./error";
 import { household } from "./household";
+import { landing } from "./landing";
 import { recipe } from "./recipe";
 import { status } from "./status";
 
@@ -13,6 +14,7 @@ export const fr: Messages = {
 	common,
 	error,
 	household,
+	landing,
 	recipe,
 	status,
 };

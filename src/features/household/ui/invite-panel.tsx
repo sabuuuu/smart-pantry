@@ -3,6 +3,7 @@ import { UserPlus } from "lucide-react";
 import { useTranslation } from "~/shared/i18n";
 import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
+import { Card } from "~/shared/ui/card";
 import { createInviteFn } from "../index";
 
 export function InvitePanel({ householdId }: { householdId: string }) {
@@ -14,11 +15,13 @@ export function InvitePanel({ householdId }: { householdId: string }) {
 	});
 
 	return (
-		<section className="flex flex-col gap-3 rounded-lg border border-line bg-surface-raised p-4">
-			<h2 className="font-semibold">{t("household.invite")}</h2>
+		<Card className="flex flex-col gap-3">
+			<h2 className="font-display text-base font-semibold text-content-strong">
+				{t("household.invite")}
+			</h2>
 			{invite.data ? (
 				<div className="flex flex-col gap-2">
-					<code className="select-all rounded-md bg-surface-sunken px-3 py-3 text-center text-lg font-semibold tracking-widest">
+					<code className="select-all squircle bg-surface-sunken px-3 py-3 text-center font-display text-lg font-bold tracking-[0.2em] text-content-strong">
 						{invite.data.code}
 					</code>
 					<p className="text-sm text-content-muted">
@@ -41,6 +44,6 @@ export function InvitePanel({ householdId }: { householdId: string }) {
 					{t(toMessageKey(invite.error))}
 				</p>
 			) : null}
-		</section>
+		</Card>
 	);
 }

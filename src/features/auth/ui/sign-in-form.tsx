@@ -24,7 +24,7 @@ export function SignInForm() {
 
 	if (magicLink.isSuccess) {
 		return (
-			<output className="block rounded-md bg-brand-muted px-4 py-3 text-sm text-brand">
+			<output className="squircle block bg-brand-muted px-4 py-3 text-sm text-brand">
 				{t("auth.magicLinkSent")}
 			</output>
 		);

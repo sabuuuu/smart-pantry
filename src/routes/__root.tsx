@@ -8,9 +8,12 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 import { getSessionOrNull } from "~/features/household";
 import type { RouterContext } from "~/router";
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from "~/shared/hooks/use-theme";
 import { DEFAULT_LOCALE, LocaleProvider } from "~/shared/i18n";
 
 import appCss from "../styles/app.css?url";
+
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t}}catch(e){}`;
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	/**
@@ -24,7 +27,21 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: "Smart Pantry" },
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		links: [
+			// preconnect first: an @import in the CSS would queue the font behind
+			// the stylesheet parse, and this app is used on bad signal.
+			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
+			{
+				rel: "preconnect",
+				href: "https://fonts.gstatic.com",
+				crossOrigin: "anonymous",
+			},
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap",
+			},
+			{ rel: "stylesheet", href: appCss },
+		],
 	}),
 	shellComponent: RootDocument,
 });
@@ -34,9 +51,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 	const locale = session?.locale ?? DEFAULT_LOCALE;
 
 	return (
-		<html lang={locale}>
+		// The inline script below rewrites data-theme before React hydrates.
+		<html lang={locale} data-theme={DEFAULT_THEME} suppressHydrationWarning>
 			<head>
 				<HeadContent />
+				{/* Runs before first paint, so a dark-mode user never sees an oat flash. */}
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: a static, parameterless literal
+					dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+				/>
 			</head>
 			<body className="bg-surface text-content">
 				<LocaleProvider locale={locale}>{children}</LocaleProvider>
