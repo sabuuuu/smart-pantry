@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { SignInForm } from "~/features/auth/ui/sign-in-form";
 import { useTranslation } from "~/shared/i18n";
@@ -6,7 +6,22 @@ import { Button } from "~/shared/ui/button";
 import { Card } from "~/shared/ui/card";
 import { ThemeToggle } from "~/shared/ui/theme-toggle";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+	loader: ({ context }) => {
+		if (!context.session) return;
+
+		const target = context.session.households[0];
+		if (target) {
+			throw redirect({
+				to: "/h/$householdId",
+				params: { householdId: target.id },
+			});
+		}
+
+		throw redirect({ to: "/onboarding" });
+	},
+	component: LoginPage,
+});
 
 function LoginPage() {
 	const { t } = useTranslation();

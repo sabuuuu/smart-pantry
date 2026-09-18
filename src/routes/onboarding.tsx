@@ -9,6 +9,15 @@ import { AppShell } from "~/shared/ui/app-shell";
 export const Route = createFileRoute("/onboarding")({
 	loader: ({ context }) => {
 		if (!context.session) throw redirect({ to: "/login" });
+
+		const target = context.session.households[0];
+		if (target) {
+			throw redirect({
+				to: "/h/$householdId",
+				params: { householdId: target.id },
+			});
+		}
+
 		return { session: context.session };
 	},
 	component: OnboardingPage,

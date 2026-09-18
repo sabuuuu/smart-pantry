@@ -9,6 +9,6 @@ export const Route = createFileRoute("/auth/callback")({
 	loaderDeps: ({ search }) => ({ code: search.code }),
 	loader: async ({ deps }) => {
 		const result = await exchangeCode({ data: { code: deps.code ?? null } });
-		throw redirect({ to: result.ok ? "/" : "/login" });
+		throw redirect({ href: result.ok ? "/" : "/login" });
 	},
 });

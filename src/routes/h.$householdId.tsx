@@ -41,7 +41,10 @@ function HouseholdPage() {
 
 	const leave = useMutation({
 		mutationFn: () => signOut(),
-		onSuccess: () => router.navigate({ to: "/login" }),
+		onSuccess: async () => {
+			await router.invalidate();
+			router.navigate({ to: "/login" });
+		},
 	});
 
 	const current = session.households.find((h) => h.id === householdId);

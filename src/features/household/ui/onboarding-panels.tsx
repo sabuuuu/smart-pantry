@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "~/shared/i18n";
 import { toMessageKey } from "~/shared/lib/errors";
@@ -9,13 +9,15 @@ import { acceptInviteFn, createHouseholdFn } from "../index";
 
 export function CreateHouseholdPanel() {
 	const { t } = useTranslation();
-	const navigate = useNavigate();
+	const router = useRouter();
 	const [name, setName] = useState("");
 
 	const create = useMutation({
 		mutationFn: (value: string) => createHouseholdFn({ data: { name: value } }),
-		onSuccess: ({ householdId }) =>
-			navigate({ to: "/h/$householdId", params: { householdId } }),
+		onSuccess: async ({ householdId }) => {
+			await router.invalidate();
+			router.navigate({ to: "/h/$householdId", params: { householdId } });
+		},
 	});
 
 	return (
@@ -53,13 +55,15 @@ export function CreateHouseholdPanel() {
 
 export function JoinHouseholdPanel() {
 	const { t } = useTranslation();
-	const navigate = useNavigate();
+	const router = useRouter();
 	const [code, setCode] = useState("");
 
 	const join = useMutation({
 		mutationFn: (value: string) => acceptInviteFn({ data: { code: value } }),
-		onSuccess: ({ householdId }) =>
-			navigate({ to: "/h/$householdId", params: { householdId } }),
+		onSuccess: async ({ householdId }) => {
+			await router.invalidate();
+			router.navigate({ to: "/h/$householdId", params: { householdId } });
+		},
 	});
 
 	return (
