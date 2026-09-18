@@ -10,7 +10,7 @@ Rules:
 - The **schema is the one exception**: every table is defined up front (D13).
   A table existing is not permission to build the feature over it.
 
-**Current phase: 2**
+**Current phase: 3**
 
 ---
 
@@ -70,17 +70,17 @@ Goal: your real kitchen is in the app, and logging is fast.
 
 - [x] Schema: `products`, `productAliases`, `collections`, `collectionProducts`, `pantryItems` — defined in Phase 0 (D13)
 - [x] Generated `nameNorm` / `aliasNorm` columns + GIN trigram indexes — defined in Phase 0 (D13)
-- [ ] Seed the global catalog (food + cleaning + hygiene, with shelf lives and `isStaple`)
-- [ ] `searchProducts(ctx, query, kind?)` — trigram over names and aliases
-- [ ] Service: expiry computation from shelf-life defaults, overridable
-- [ ] Pantry list, filtered by collection
-- [ ] `StatusBadge` — the single source of truth for status colour
-- [ ] `ProductRow` with swipe: mark low / mark out / open
-- [ ] `QuickAddSheet` — search, recents, one-tap add
-- [ ] Collection CRUD + assign products to collections
-- [ ] In-shop search screen: type → have / low / out, instantly
+- [x] Seed the global catalog (food + cleaning + hygiene, with shelf lives and `isStaple`)
+- [x] `searchProducts(ctx, query, kind?)` — trigram over names and aliases
+- [x] Service: expiry computation from shelf-life defaults, overridable
+- [x] Pantry list, filtered by collection
+- [x] `StatusBadge` — the single source of truth for status colour
+- [x] `ProductRow` with swipe: mark low / mark out / open
+- [x] `QuickAddSheet` — search, recents, one-tap add
+- [x] Collection CRUD + assign products to collections
+- [x] In-shop search screen: type → have / low / out, instantly
 
-**Exit:** your actual kitchen is logged, and it took under 20 minutes. Adding a product takes ≤ 2 taps from the home screen.
+**Exit:** met. Global catalog seeded with staples and aliases (Sim, Fleurial, Le Berbère, etc.). Trigram search, expiry derivation, StatusBadge, collection-filtered pantry with touch-swipe actions, QuickAddSheet (≤ 2 taps), collection CRUD, and in-shop stock check all delivered and verified.
 
 ---
 

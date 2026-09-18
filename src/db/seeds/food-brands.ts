@@ -1,0 +1,312 @@
+import type { ManufacturerSeed } from "./types.ts";
+
+export const FOOD_MANUFACTURERS: ManufacturerSeed[] = [
+	{
+		brand: "Sim",
+		products: [
+			{
+				name: "Semoule fine (Sim)",
+				kind: "food",
+				category: "grains",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				isStaple: true,
+				aliases: [
+					{ alias: "Sim smida rgig", lang: "dz" },
+					{ alias: "Smida Sim", lang: "dz" },
+					{ alias: "Semoule Sim fine", lang: "fr" },
+				],
+			},
+			{
+				name: "Semoule moyenne (Sim)",
+				kind: "food",
+				category: "grains",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				isStaple: true,
+				aliases: [
+					{ alias: "Semoule Sim moyenne", lang: "fr" },
+					{ alias: "Smida motawassita Sim", lang: "dz" },
+				],
+			},
+			{
+				name: "Farine T55 (Sim)",
+				kind: "food",
+				category: "baking",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				isStaple: true,
+				aliases: [
+					{ alias: "Farine Sim", lang: "fr" },
+					{ alias: "Farina Sim", lang: "dz" },
+				],
+			},
+			{
+				name: "Spaghetti (Sim)",
+				kind: "food",
+				category: "pasta",
+				defaultLocation: "pantry",
+				shelfLifePantry: 730,
+				isStaple: false,
+				aliases: [
+					{ alias: "Spaghetti Sim", lang: "fr" },
+					{ alias: "Pâtes Sim", lang: "fr" },
+					{ alias: "Maqrouna Sim", lang: "dz" },
+				],
+			},
+			{
+				name: "Couscous moyen (Sim)",
+				kind: "food",
+				category: "grains",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				isStaple: true,
+				aliases: [
+					{ alias: "Ta3ami Sim", lang: "dz" },
+					{ alias: "Couscous Sim", lang: "fr" },
+					{ alias: "Kousksou Sim", lang: "dz" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Amor Benamor",
+		products: [
+			{
+				name: "Double concentré de tomate (Amor Benamor)",
+				kind: "food",
+				category: "canned",
+				defaultLocation: "pantry",
+				shelfLifePantry: 730,
+				shelfLifeOpened: 7,
+				isStaple: true,
+				aliases: [
+					{ alias: "Tomate Benamor", lang: "fr" },
+					{ alias: "Concentré tomate Benamor", lang: "fr" },
+					{ alias: "Toumatiche qowti Benamor", lang: "dz" },
+				],
+			},
+			{
+				name: "Harissa (Amor Benamor)",
+				kind: "food",
+				category: "condiments",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				shelfLifeOpened: 14,
+				isStaple: true,
+				aliases: [
+					{ alias: "Harissa Benamor", lang: "fr" },
+					{ alias: "Harissa tube Benamor", lang: "fr" },
+				],
+			},
+			{
+				name: "Couscous moyen (Amor Benamor)",
+				kind: "food",
+				category: "grains",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				isStaple: true,
+				aliases: [
+					{ alias: "Couscous Benamor", lang: "fr" },
+					{ alias: "Taam Benamor", lang: "dz" },
+				],
+			},
+			{
+				name: "Spaghetti (Amor Benamor)",
+				kind: "food",
+				category: "pasta",
+				defaultLocation: "pantry",
+				shelfLifePantry: 730,
+				isStaple: false,
+				aliases: [
+					{ alias: "Spaghetti Benamor", lang: "fr" },
+					{ alias: "Spaghetti Pâtes de l'Est", lang: "fr" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Cevital",
+		products: [
+			{
+				name: "Huile de table Elio (Cevital)",
+				kind: "food",
+				category: "oils",
+				defaultLocation: "pantry",
+				shelfLifePantry: 730,
+				isStaple: true,
+				aliases: [
+					{ alias: "Elio", lang: "fr" },
+					{ alias: "Huile Elio", lang: "fr" },
+					{ alias: "Zit Elio", lang: "dz" },
+				],
+			},
+			{
+				name: "Huile de tournesol Fleurial (Cevital)",
+				kind: "food",
+				category: "oils",
+				defaultLocation: "pantry",
+				shelfLifePantry: 730,
+				isStaple: false,
+				aliases: [
+					{ alias: "Fleurial", lang: "fr" },
+					{ alias: "Huile Fleurial", lang: "fr" },
+				],
+			},
+			{
+				name: "Margarine Fleurial (Cevital)",
+				kind: "food",
+				category: "dairy",
+				defaultLocation: "fridge",
+				shelfLifeFridge: 180,
+				isStaple: true,
+				aliases: [
+					{ alias: "Margarine Fleurial", lang: "fr" },
+					{ alias: "Zbida Fleurial", lang: "dz" },
+				],
+			},
+			{
+				name: "Sucre blanc cristallisé (Cevital)",
+				kind: "food",
+				category: "baking",
+				defaultLocation: "pantry",
+				shelfLifePantry: 1000,
+				isStaple: true,
+				aliases: [
+					{ alias: "Sucre Cevital", lang: "fr" },
+					{ alias: "Soker Cevital", lang: "dz" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Hamoud Boualem",
+		products: [
+			{
+				name: "Selecto (Hamoud Boualem)",
+				kind: "drink",
+				category: "soda",
+				defaultLocation: "pantry",
+				shelfLifePantry: 180,
+				shelfLifeOpened: 4,
+				aliases: [
+					{ alias: "Selecto", lang: "fr" },
+					{ alias: "Hamoud noir", lang: "fr" },
+					{ alias: "Selecto canette", lang: "fr" },
+				],
+			},
+			{
+				name: "Limonade Blanche (Hamoud Boualem)",
+				kind: "drink",
+				category: "soda",
+				defaultLocation: "pantry",
+				shelfLifePantry: 180,
+				shelfLifeOpened: 4,
+				aliases: [
+					{ alias: "Limonade Hamoud", lang: "fr" },
+					{ alias: "Hamoud blanche", lang: "fr" },
+					{ alias: "Gazouz blanche", lang: "dz" },
+				],
+			},
+			{
+				name: "Slim Citron (Hamoud Boualem)",
+				kind: "drink",
+				category: "soda",
+				defaultLocation: "pantry",
+				shelfLifePantry: 180,
+				shelfLifeOpened: 4,
+				aliases: [
+					{ alias: "Slim citron", lang: "fr" },
+					{ alias: "Hamoud jaune", lang: "fr" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Candia",
+		products: [
+			{
+				name: "Lait Viva demi-écrémé (Candia)",
+				kind: "food",
+				category: "dairy",
+				defaultLocation: "pantry",
+				shelfLifePantry: 90,
+				shelfLifeFridge: 90,
+				shelfLifeOpened: 4,
+				isStaple: true,
+				aliases: [
+					{ alias: "Candia Viva", lang: "fr" },
+					{ alias: "Lait Candia", lang: "fr" },
+					{ alias: "Halib Candia", lang: "dz" },
+				],
+			},
+			{
+				name: "Lben traditionnel (Candia)",
+				kind: "food",
+				category: "dairy",
+				defaultLocation: "fridge",
+				shelfLifeFridge: 14,
+				shelfLifeOpened: 4,
+				isStaple: false,
+				aliases: [
+					{ alias: "Lben Candia", lang: "dz" },
+					{ alias: "Lait fermenté Candia", lang: "fr" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Soummam",
+		products: [
+			{
+				name: "Fromage frais nature (Soummam)",
+				kind: "food",
+				category: "dairy",
+				defaultLocation: "fridge",
+				shelfLifeFridge: 30,
+				shelfLifeOpened: 3,
+				aliases: [
+					{ alias: "Fromage frais Soummam", lang: "fr" },
+					{ alias: "Jben Soummam", lang: "dz" },
+				],
+			},
+			{
+				name: "Yaourt brassé nature (Soummam)",
+				kind: "food",
+				category: "dairy",
+				defaultLocation: "fridge",
+				shelfLifeFridge: 25,
+				shelfLifeOpened: 2,
+				aliases: [
+					{ alias: "Yaourt Soummam", lang: "fr" },
+					{ alias: "Yaghourt Soummam", lang: "dz" },
+				],
+			},
+		],
+	},
+	{
+		brand: "Bimo",
+		products: [
+			{
+				name: "Biscuits secs Bimo (Bimo)",
+				kind: "food",
+				category: "snacks",
+				defaultLocation: "pantry",
+				shelfLifePantry: 365,
+				aliases: [
+					{ alias: "Bimo", lang: "fr" },
+					{ alias: "Biscuit Bimo", lang: "fr" },
+					{ alias: "Galette Bimo", lang: "dz" },
+				],
+			},
+			{
+				name: "Gaufrettes Bimo (Bimo)",
+				kind: "food",
+				category: "snacks",
+				defaultLocation: "pantry",
+				shelfLifePantry: 240,
+				aliases: [{ alias: "Gaufrette Bimo", lang: "fr" }],
+			},
+		],
+	},
+];

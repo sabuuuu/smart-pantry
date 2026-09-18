@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+export const listPantrySchema = z.object({
+	householdId: z.string().uuid(),
+	collectionId: z.string().uuid().optional(),
+});
+
+export const setPantryItemStatusSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+	status: z.enum(["in_stock", "low", "out"]),
+});
+
+export const openPantryItemSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+	openedAt: z
+		.string()
+		.regex(/^\d{4}-\d{2}-\d{2}$/)
+		.optional(),
+});
+
+export const addPantryItemSchema = z.object({
+	householdId: z.string().uuid(),
+	productId: z.string().uuid(),
+	location: z.enum(["pantry", "fridge", "freezer", "counter"]).optional(),
+	status: z.enum(["in_stock", "low", "out"]).optional().default("in_stock"),
+	quantity: z.string().optional().nullable(),
+	unit: z.string().optional().nullable(),
+	expiresAt: z
+		.string()
+		.regex(/^\d{4}-\d{2}-\d{2}$/)
+		.optional()
+		.nullable(),
+	note: z.string().max(250).optional().nullable(),
+});
+
+export const removePantryItemSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+});
+
+export const searchInShopSchema = z.object({
+	householdId: z.string().uuid(),
+	query: z.string().trim().max(100).default(""),
+	kind: z
+		.enum(["food", "drink", "cleaning", "hygiene", "household", "pet", "other"])
+		.optional(),
+	limit: z.number().int().min(1).max(50).optional().default(30),
+});
+
+export type ListPantryInput = z.infer<typeof listPantrySchema>;
+export type SetPantryItemStatusInput = z.infer<
+	typeof setPantryItemStatusSchema
+>;
+export type OpenPantryItemInput = z.infer<typeof openPantryItemSchema>;
+export type AddPantryItemInput = z.input<typeof addPantryItemSchema>;
+export type AddPantryItemOutput = z.infer<typeof addPantryItemSchema>;
+export type RemovePantryItemInput = z.infer<typeof removePantryItemSchema>;
+export type SearchInShopInput = z.input<typeof searchInShopSchema>;
+export type SearchInShopOutput = z.infer<typeof searchInShopSchema>;

@@ -7,7 +7,7 @@ import {
 	timestamp,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { memberRole } from "./enums";
+import { memberRole } from "./enums.ts";
 
 /**
  * Mirrors `auth.users`. No foreign key: the auth schema is owned by Supabase and

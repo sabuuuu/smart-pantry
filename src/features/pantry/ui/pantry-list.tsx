@@ -1,0 +1,164 @@
+import { Package, Plus, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
+import type { StockStatus } from "~/db/schema/pantry.ts";
+import {
+	AssignCollectionDialog,
+	CollectionChips,
+	ManageCollectionsDialog,
+	useCollections,
+} from "~/features/collections";
+import { useTranslation } from "~/shared/i18n";
+import { Button } from "~/shared/ui/button";
+import { EmptyState } from "~/shared/ui/empty-state";
+import {
+	useOpenPantryItem,
+	usePantry,
+	useSetPantryItemStatus,
+} from "../queries/use-pantry";
+import { ProductRow } from "./product-row";
+import { QuickAddSheet } from "./quick-add-sheet";
+
+export type PantryListProps = {
+	householdId: string;
+	className?: string;
+};
+
+export function PantryList({ householdId, className }: PantryListProps) {
+	const { t } = useTranslation();
+	const [selectedCollectionId, setSelectedCollectionId] = useState<
+		string | undefined
+	>(undefined);
+	const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+	const [isManageCollectionsOpen, setIsManageCollectionsOpen] = useState(false);
+	const [assigningProduct, setAssigningProduct] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
+
+	const collectionsQuery = useCollections(householdId);
+	const pantryQuery = usePantry(householdId, selectedCollectionId);
+	const setStatusMutation = useSetPantryItemStatus();
+	const openItemMutation = useOpenPantryItem();
+
+	const collections = collectionsQuery.data ?? [];
+	const items = pantryQuery.data ?? [];
+
+	const handleSetStatus = (itemId: string, status: StockStatus) => {
+		setStatusMutation.mutate({
+			householdId,
+			itemId,
+			status,
+		});
+	};
+
+	const handleOpen = (itemId: string) => {
+		openItemMutation.mutate({
+			householdId,
+			itemId,
+		});
+	};
+
+	return (
+		<div className={`flex flex-col gap-4 ${className ?? ""}`}>
+			{/* Action & Filter Bar */}
+			<div className="flex items-center justify-between gap-2">
+				<div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+					{collections.length > 0 ? (
+						<CollectionChips
+							collections={collections}
+							selectedId={selectedCollectionId}
+							onSelect={setSelectedCollectionId}
+						/>
+					) : null}
+
+					<Button
+						variant="ghost"
+						size="sm"
+						className="h-8 w-8 p-0 shrink-0 text-content-muted hover:text-content"
+						onClick={() => setIsManageCollectionsOpen(true)}
+						aria-label={t("pantry.manageCollections")}
+					>
+						<SlidersHorizontal className="size-3.5" />
+					</Button>
+				</div>
+
+				<Button
+					size="sm"
+					className="shrink-0 h-9 px-3 gap-1.5"
+					onClick={() => setIsQuickAddOpen(true)}
+				>
+					<Plus className="size-4" aria-hidden="true" />
+					<span className="text-xs font-semibold">{t("pantry.quickAdd")}</span>
+				</Button>
+			</div>
+
+			{/* Pantry Items List */}
+			{pantryQuery.isLoading ? (
+				<div className="flex flex-col gap-3 py-4">
+					<div className="h-16 squircle squircle-m3 bg-surface-sunken animate-pulse" />
+					<div className="h-16 squircle squircle-m3 bg-surface-sunken animate-pulse" />
+					<div className="h-16 squircle squircle-m3 bg-surface-sunken animate-pulse" />
+				</div>
+			) : items.length === 0 ? (
+				<EmptyState
+					icon={Package}
+					title={
+						selectedCollectionId
+							? t("pantry.emptyCollectionTitle")
+							: t("pantry.emptyTitle")
+					}
+					body={
+						selectedCollectionId
+							? t("pantry.emptyCollectionBody")
+							: t("pantry.emptyBody")
+					}
+					action={
+						<Button onClick={() => setIsQuickAddOpen(true)} className="gap-2">
+							<Plus className="size-4" aria-hidden="true" />
+							{t("pantry.quickAdd")}
+						</Button>
+					}
+				/>
+			) : (
+				<div className="flex flex-col gap-2.5">
+					{items.map((item) => (
+						<ProductRow
+							key={item.id}
+							item={item}
+							onSetStatus={handleSetStatus}
+							onOpen={handleOpen}
+							onManageCollections={(productId, productName) =>
+								setAssigningProduct({ id: productId, name: productName })
+							}
+							isPending={
+								setStatusMutation.isPending || openItemMutation.isPending
+							}
+						/>
+					))}
+				</div>
+			)}
+
+			<QuickAddSheet
+				householdId={householdId}
+				isOpen={isQuickAddOpen}
+				onClose={() => setIsQuickAddOpen(false)}
+			/>
+
+			<ManageCollectionsDialog
+				householdId={householdId}
+				isOpen={isManageCollectionsOpen}
+				onClose={() => setIsManageCollectionsOpen(false)}
+			/>
+
+			{assigningProduct ? (
+				<AssignCollectionDialog
+					householdId={householdId}
+					productId={assigningProduct.id}
+					productName={assigningProduct.name}
+					isOpen={true}
+					onClose={() => setAssigningProduct(null)}
+				/>
+			) : null}
+		</div>
+	);
+}

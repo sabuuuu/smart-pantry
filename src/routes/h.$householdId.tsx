@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Package, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 import { signOut } from "~/features/auth/server/sign-in";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
+import { InShopSearch, PantryList } from "~/features/pantry";
 import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
@@ -43,6 +45,7 @@ function HouseholdPage() {
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
+	const [view, setView] = useState<"pantry" | "shop">("pantry");
 
 	return (
 		<AppShell
@@ -66,14 +69,45 @@ function HouseholdPage() {
 			}
 		>
 			<div className="flex flex-col gap-6">
-				<div className="flex flex-wrap items-center gap-3">
-					<h1 className="text-display font-bold text-content-strong">
-						{current?.name}
-					</h1>
-					{current ? (
-						<Badge tone="brand">{t(ROLE_KEYS[current.role])}</Badge>
-					) : null}
+				<div className="flex flex-wrap items-center justify-between gap-3">
+					<div className="flex items-center gap-3">
+						<h1 className="text-display font-bold text-content-strong">
+							{current?.name}
+						</h1>
+						{current ? (
+							<Badge tone="brand">{t(ROLE_KEYS[current.role])}</Badge>
+						) : null}
+					</div>
+
+					{/* View Switcher Tabs */}
+					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18">
+						<Button
+							variant={view === "pantry" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5"
+							onClick={() => setView("pantry")}
+						>
+							<Package className="size-3.5" />
+							<span>{t("pantry.title")}</span>
+						</Button>
+						<Button
+							variant={view === "shop" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5"
+							onClick={() => setView("shop")}
+						>
+							<ShoppingBag className="size-3.5" />
+							<span>{t("pantry.shopMode")}</span>
+						</Button>
+					</div>
 				</div>
+
+				{view === "pantry" ? (
+					<PantryList householdId={householdId} />
+				) : (
+					<InShopSearch householdId={householdId} />
+				)}
+
 				<InvitePanel householdId={householdId} />
 			</div>
 		</AppShell>

@@ -1,0 +1,67 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { CreateCustomProductInput } from "../schema";
+import {
+	createCustomProductFn,
+	getStaplesFn,
+	searchProductsFn,
+} from "../server/product-fns";
+import type { ProductKind } from "../types";
+
+export const productKeys = {
+	all: ["products"] as const,
+	search: (householdId: string, query: string, kind?: ProductKind) =>
+		[...productKeys.all, "search", householdId, query, kind] as const,
+	staples: (householdId: string, kind?: ProductKind) =>
+		[...productKeys.all, "staples", householdId, kind] as const,
+};
+
+export function useProductSearch(
+	householdId: string,
+	query: string,
+	kind?: ProductKind,
+) {
+	const trimmed = query.trim();
+
+	return useQuery({
+		queryKey: productKeys.search(householdId, trimmed, kind),
+		queryFn: () =>
+			searchProductsFn({
+				data: {
+					householdId,
+					query: trimmed,
+					kind,
+				},
+			}),
+		enabled: Boolean(householdId && trimmed.length >= 1),
+		staleTime: 30_000,
+	});
+}
+
+export function useStaples(householdId: string, kind?: ProductKind) {
+	return useQuery({
+		queryKey: productKeys.staples(householdId, kind),
+		queryFn: () =>
+			getStaplesFn({
+				data: {
+					householdId,
+					kind,
+				},
+			}),
+		enabled: Boolean(householdId),
+		staleTime: 60_000,
+	});
+}
+
+export function useCreateCustomProduct() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: CreateCustomProductInput) =>
+			createCustomProductFn({ data: input }),
+		onSuccess: (_data, variables) => {
+			queryClient.invalidateQueries({
+				queryKey: [...productKeys.all, variables.householdId],
+			});
+		},
+	});
+}

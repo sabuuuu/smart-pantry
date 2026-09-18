@@ -9,8 +9,8 @@ import {
 	unique,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { productKind, storageLocation } from "./enums";
-import { households } from "./household";
+import { productKind, storageLocation } from "./enums.ts";
+import { households } from "./household.ts";
 
 export const products = pgTable(
 	"products",

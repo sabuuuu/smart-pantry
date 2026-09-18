@@ -35,6 +35,7 @@ change the token it points at.
 | `Field` | Label + input + error, wired by a generated id. | `label` · `error` · native `input` props | sign-in, onboarding |
 | `Card` | The pillowed white container. `rounded-card`, `shadow-soft`. | `className` · native `div` props | landing, login, invite |
 | `Badge` | Capsule tag. The **shape** status badges will be built on. | `tone`: have \| low \| out \| expired \| unknown \| brand | landing, household |
+| `StatusBadge` | Domain status pill. Single source of truth for status colour and icon. | `status`: have \| in_stock \| low \| out \| expired \| unknown · `showIcon` · `iconOnly` · `label` · `className` | pantry, tonight, shopping |
 | `ThemeToggle` | Light/dark switch. Writes `data-theme` and `localStorage`. | `className` | landing, login, household |
 
 > `size="xl"` (h-12 / 48px) is the floor for anything a thumb presses, and
@@ -49,9 +50,6 @@ change the token it points at.
 > Every control shares `squircle squircle-m18` and `h-12`, so a field and its
 > submit can never disagree on shape. Cards and menus use `squircle-m3`; only
 > `Badge` stays a capsule. Reshape everything from `--radius` on `:root`.
-
-> `Badge` is the generic pill. `StatusBadge` (Phase 2) is the domain component
-> that maps a verdict to a tone, an icon and a label — it does not exist yet.
 
 ## `shared/ui/` — app-level composites
 
@@ -70,10 +68,7 @@ change the token it points at.
 
 | Component | Phase | Notes |
 |---|---|---|
-| `StatusBadge` | 2 | Maps verdict → `Badge` tone + icon + `status.*` key. **Single source of truth for status colour.** |
-| `ProductRow` | 2 | Name, status badge, expiry hint, swipe actions |
-| `QuickAddSheet` | 2 | Bottom sheet, search + recents. The anti-friction component. |
-| `CollectionChips` | 2 | Horizontal scroll filter |
+| `QuickAddSheet` | 2 (Done) | Bottom sheet, search + recents. Lives in `features/pantry/ui/quick-add-sheet.tsx`. |
 | `RecipeCard` | 3 | Title, prep time, readiness badge, missing count |
 | `MissingList` | 3 | Missing products + "tout ajouter à la liste" |
 | `ScannerSheet` | 5 | Camera barcode capture |

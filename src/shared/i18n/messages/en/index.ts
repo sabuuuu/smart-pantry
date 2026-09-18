@@ -4,6 +4,7 @@ import { common } from "./common";
 import { error } from "./error";
 import { household } from "./household";
 import { landing } from "./landing";
+import { pantry } from "./pantry";
 import { recipe } from "./recipe";
 import { status } from "./status";
 
@@ -19,6 +20,7 @@ export const en = {
 	error,
 	household,
 	landing,
+	pantry,
 	recipe,
 	status,
 };
