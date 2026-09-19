@@ -3,6 +3,7 @@ import type { MessageTree } from "../../types";
 export const common = {
 	add: "Add",
 	cancel: "Cancel",
+	close: "Close",
 	save: "Save",
 	delete: "Delete",
 	search: "Search",

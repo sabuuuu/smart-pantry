@@ -3,6 +3,7 @@ import type { Common } from "../en/common";
 export const common: Common = {
 	add: "Ajouter",
 	cancel: "Annuler",
+	close: "Fermer",
 	save: "Enregistrer",
 	delete: "Supprimer",
 	search: "Rechercher",

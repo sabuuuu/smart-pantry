@@ -37,6 +37,8 @@ change the token it points at.
 | `Badge` | Capsule tag. The **shape** status badges will be built on. | `tone`: have \| low \| out \| expired \| unknown \| brand | landing, household |
 | `StatusBadge` | Domain status pill. Single source of truth for status colour and icon. | `status`: have \| in_stock \| low \| out \| expired \| unknown · `showIcon` · `iconOnly` · `label` · `className` | pantry, tonight, shopping |
 | `ThemeToggle` | Light/dark switch. Writes `data-theme` and `localStorage`. | `className` | landing, login, household |
+| `Dialog` | Modal dialog on Radix Dialog. Squircle corners, theme tokens. | `open` · `onOpenChange` · `children` | `ResponsiveModal` |
+| `Drawer` | Bottom sheet on Vaul. Theme tokens, drag handle, safe-area inset. | `open` · `onOpenChange` · `children` | `ResponsiveModal` |
 
 > `size="xl"` (h-12 / 48px) is the floor for anything a thumb presses, and
 > `size="2xl"` (h-14) is the hero CTA. `lg` and below are dense desktop rows.
@@ -58,6 +60,7 @@ change the token it points at.
 | `AppShell` | Page frame: safe-area padding, sticky header slot, banner slot. | `header` · `banner` · `className` | login, onboarding, household |
 | `EmptyState` | Icon + title + body + optional action. Receives resolved strings, never keys. | `icon` · `title` · `body` · `action` | onboarding |
 | `NotFound` | The router's `defaultNotFoundComponent`. `EmptyState` + link home. | — | `router.tsx` |
+| `ResponsiveModal` | Adaptive modal: `Dialog` on desktop (`>= 768px`), `Drawer` on mobile (`< 768px`). | `open` · `onOpenChange` · `title` · `description` · `children` · `hideHeader` · `showCloseButton` · `className` | modals, collections |
 
 > `AppShell` has **no bottom navigation yet** (Phase 2, when there is more than
 > one destination) and nothing fills its `banner` slot yet (Phase 4, offline).
