@@ -86,23 +86,6 @@ function LoginPage() {
 								</div>
 							))}
 						</div>
-
-						{/* Pantry quick-look pills */}
-						<div className="flex flex-col gap-2.5">
-							<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-content-subtle">
-								{t("landing.previewTitle")}
-							</p>
-							<div className="flex gap-2">
-								{["🍝", "🧀", "🥚", "🍋", "🧈"].map((emoji, i) => (
-									<div
-										key={emoji}
-										className={`flex size-10 items-center justify-center border text-base squircle squircle-m18 transition-all ${i < 3 ? "border-line bg-surface-raised shadow-soft" : "border-transparent bg-brand-muted/30 opacity-40 grayscale"}`}
-									>
-										{emoji}
-									</div>
-								))}
-							</div>
-						</div>
 					</div>
 
 					{/* Right: Sign-in card */}

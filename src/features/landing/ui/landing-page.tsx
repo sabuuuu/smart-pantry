@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Leaf, Users } from "lucide-react";
+import Footer16 from "@/components/ui/footer-16";
 import { LandingFaq } from "~/features/landing/ui/landing-faq";
 import { LandingStats } from "~/features/landing/ui/landing-stats";
 import { PantrySimulator } from "~/features/landing/ui/pantry-simulator";
@@ -131,6 +132,8 @@ export function LandingPage() {
 					</Card>
 				</section>
 			</main>
+
+			<Footer16 />
 		</div>
 	);
 }

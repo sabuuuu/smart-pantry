@@ -11,6 +11,8 @@ export const landing = {
 	ctaSecondary: "How it works",
 	navHow: "How it works",
 	navWhy: "Why it works",
+	navPreview: "Tonight",
+	navFaq: "FAQ",
 
 	loopTitle: "Four taps, start to shop",
 	step1Title: "Open it at 16:00",

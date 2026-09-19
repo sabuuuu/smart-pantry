@@ -10,6 +10,8 @@ export const landing: Landing = {
 	ctaSecondary: "Comment ça marche",
 	navHow: "Comment ça marche",
 	navWhy: "Pourquoi Smart Pantry",
+	navPreview: "Ce soir",
+	navFaq: "FAQ",
 
 	loopTitle: "Quatre gestes, de l'envie aux courses",
 	step1Title: "Ouvrez à 16 h",
