@@ -2,14 +2,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
 	CreateRecipeInput,
 	DeleteRecipeInput,
+	MapIngredientInput,
 	ToggleFavouriteRecipeInput,
+	UnmapIngredientInput,
 } from "../schema";
 import {
 	createRecipeFn,
 	deleteRecipeFn,
+	getHouseholdReadinessFn,
+	getMissingForRecipeFn,
 	getRecipeFn,
 	getRecipesFn,
+	mapIngredientFn,
+	suggestCandidatesFn,
 	toggleFavouriteRecipeFn,
+	unmapIngredientFn,
 } from "../server/recipe-fns";
 
 export const recipeKeys = {
@@ -19,6 +26,12 @@ export const recipeKeys = {
 	details: () => [...recipeKeys.all, "detail"] as const,
 	detail: (householdId: string, recipeId: string) =>
 		[...recipeKeys.details(), householdId, recipeId] as const,
+	candidates: (householdId: string, rawText: string) =>
+		[...recipeKeys.all, "candidates", householdId, rawText] as const,
+	readiness: (householdId: string, maxMinutes?: number) =>
+		[...recipeKeys.all, "readiness", householdId, maxMinutes ?? "all"] as const,
+	missing: (householdId: string, recipeId: string) =>
+		[...recipeKeys.all, "missing", householdId, recipeId] as const,
 };
 
 export function useRecipes(householdId: string) {
@@ -36,6 +49,63 @@ export function useRecipe(householdId: string, recipeId: string) {
 		queryFn: () => getRecipeFn({ data: { householdId, recipeId } }),
 		enabled: Boolean(householdId && recipeId),
 		staleTime: 60_000,
+	});
+}
+
+export function useIngredientCandidates(
+	householdId: string,
+	rawText: string,
+	enabled = true,
+) {
+	const trimmed = rawText.trim();
+	return useQuery({
+		queryKey: recipeKeys.candidates(householdId, trimmed),
+		queryFn: () =>
+			suggestCandidatesFn({
+				data: {
+					householdId,
+					rawText: trimmed,
+				},
+			}),
+		enabled: Boolean(householdId && trimmed && enabled),
+		staleTime: 30_000,
+	});
+}
+
+export function useHouseholdReadiness(
+	householdId: string,
+	options: { maxMinutes?: number } = {},
+) {
+	return useQuery({
+		queryKey: recipeKeys.readiness(householdId, options.maxMinutes),
+		queryFn: () =>
+			getHouseholdReadinessFn({
+				data: {
+					householdId,
+					maxMinutes: options.maxMinutes,
+				},
+			}),
+		enabled: Boolean(householdId),
+		staleTime: 30_000,
+	});
+}
+
+export function useMissingForRecipe(
+	householdId: string,
+	recipeId: string,
+	enabled = true,
+) {
+	return useQuery({
+		queryKey: recipeKeys.missing(householdId, recipeId),
+		queryFn: () =>
+			getMissingForRecipeFn({
+				data: {
+					householdId,
+					recipeId,
+				},
+			}),
+		enabled: Boolean(householdId && recipeId && enabled),
+		staleTime: 30_000,
 	});
 }
 
@@ -67,6 +137,29 @@ export function useDeleteRecipe() {
 
 	return useMutation({
 		mutationFn: (input: DeleteRecipeInput) => deleteRecipeFn({ data: input }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
+		},
+	});
+}
+
+export function useMapIngredient() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: MapIngredientInput) => mapIngredientFn({ data: input }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
+		},
+	});
+}
+
+export function useUnmapIngredient() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: UnmapIngredientInput) =>
+			unmapIngredientFn({ data: input }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},

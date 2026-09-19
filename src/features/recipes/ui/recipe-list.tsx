@@ -1,6 +1,7 @@
 import {
 	Clock,
 	Plus,
+	Sparkles,
 	Star,
 	Trash2,
 	Users,
@@ -17,6 +18,8 @@ import {
 	useRecipes,
 	useToggleFavouriteRecipe,
 } from "../queries/use-recipes";
+import type { RecipeWithIngredients } from "../types";
+import { IngredientMappingModal } from "./ingredient-mapping-modal";
 import { RecipeEntryModal } from "./recipe-entry-modal";
 
 interface RecipeListProps {
@@ -25,7 +28,9 @@ interface RecipeListProps {
 
 export function RecipeList({ householdId }: RecipeListProps) {
 	const { t } = useTranslation();
-	const [modalOpen, setModalOpen] = useState(false);
+	const [entryModalOpen, setEntryModalOpen] = useState(false);
+	const [mappingRecipe, setMappingRecipe] =
+		useState<RecipeWithIngredients | null>(null);
 
 	const { data: recipes, isLoading } = useRecipes(householdId);
 	const toggleFavourite = useToggleFavouriteRecipe();
@@ -60,7 +65,7 @@ export function RecipeList({ householdId }: RecipeListProps) {
 					<p className="text-xs text-content-subtle">{t("recipe.subtitle")}</p>
 				</div>
 				<Button
-					onClick={() => setModalOpen(true)}
+					onClick={() => setEntryModalOpen(true)}
 					className="gap-1.5 shadow-soft"
 					size="sm"
 				>
@@ -76,7 +81,7 @@ export function RecipeList({ householdId }: RecipeListProps) {
 					title={t("recipe.emptyTitle")}
 					body={t("recipe.emptyBody")}
 					action={
-						<Button onClick={() => setModalOpen(true)} className="gap-2">
+						<Button onClick={() => setEntryModalOpen(true)} className="gap-2">
 							<Plus className="size-4" />
 							<span>{t("recipe.emptyAction")}</span>
 						</Button>
@@ -175,13 +180,37 @@ export function RecipeList({ householdId }: RecipeListProps) {
 
 								{/* Card footer */}
 								<div className="flex items-center justify-between border-t border-line/50 pt-3 text-xs">
-									{unmappedCount > 0 ? (
-										<Badge tone="unknown">
-											{t("recipe.unmapped", { count: unmappedCount })}
-										</Badge>
-									) : (
-										<Badge tone="have">{t("recipe.ready")}</Badge>
-									)}
+									<div className="flex items-center gap-2">
+										<button
+											type="button"
+											onClick={() => setMappingRecipe(item)}
+											className="inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+										>
+											{unmappedCount > 0 ? (
+												<Badge tone="unknown" className="cursor-pointer">
+													{t("recipe.unmapped", { count: unmappedCount })}
+												</Badge>
+											) : (
+												<Badge tone="have" className="cursor-pointer">
+													{t("recipe.ready")}
+												</Badge>
+											)}
+										</button>
+
+										<Button
+											variant="ghost"
+											size="sm"
+											className="h-6 px-2 text-[11px] font-medium gap-1 text-brand hover:text-brand hover:bg-brand-muted"
+											onClick={() => setMappingRecipe(item)}
+										>
+											<Sparkles className="size-3" />
+											<span>
+												{unmappedCount > 0
+													? t("recipe.mapAction")
+													: t("recipe.change")}
+											</span>
+										</Button>
+									</div>
 
 									<button
 										type="button"
@@ -207,8 +236,17 @@ export function RecipeList({ householdId }: RecipeListProps) {
 
 			<RecipeEntryModal
 				householdId={householdId}
-				open={modalOpen}
-				onOpenChange={setModalOpen}
+				open={entryModalOpen}
+				onOpenChange={setEntryModalOpen}
+			/>
+
+			<IngredientMappingModal
+				householdId={householdId}
+				recipe={mappingRecipe}
+				open={Boolean(mappingRecipe)}
+				onOpenChange={(open) => {
+					if (!open) setMappingRecipe(null);
+				}}
 			/>
 		</div>
 	);

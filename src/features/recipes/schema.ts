@@ -28,9 +28,48 @@ export const deleteRecipeSchema = z.object({
 	recipeId: z.string().uuid(),
 });
 
+export const mapIngredientSchema = z.object({
+	householdId: z.string().uuid(),
+	recipeId: z.string().uuid(),
+	ingredientId: z.string().uuid(),
+	productId: z.string().uuid(),
+	alias: z.string().trim().max(100).optional(),
+});
+
+export const unmapIngredientSchema = z.object({
+	householdId: z.string().uuid(),
+	recipeId: z.string().uuid(),
+	ingredientId: z.string().uuid(),
+});
+
+export const suggestCandidatesSchema = z.object({
+	householdId: z.string().uuid(),
+	rawText: z.string().trim().min(1),
+	limit: z.coerce.number().int().min(1).max(20).optional().default(6),
+});
+
+export const getHouseholdReadinessSchema = z.object({
+	householdId: z.string().uuid(),
+	maxMinutes: z.coerce.number().int().min(1).max(1440).optional(),
+});
+
+export const getMissingForRecipeSchema = z.object({
+	householdId: z.string().uuid(),
+	recipeId: z.string().uuid(),
+});
+
 export type CreateRecipeInput = z.infer<typeof createRecipeSchema>;
 export type ListRecipesInput = z.infer<typeof listRecipesSchema>;
 export type ToggleFavouriteRecipeInput = z.infer<
 	typeof toggleFavouriteRecipeSchema
 >;
 export type DeleteRecipeInput = z.infer<typeof deleteRecipeSchema>;
+export type MapIngredientInput = z.infer<typeof mapIngredientSchema>;
+export type UnmapIngredientInput = z.infer<typeof unmapIngredientSchema>;
+export type SuggestCandidatesInput = z.infer<typeof suggestCandidatesSchema>;
+export type GetHouseholdReadinessInput = z.infer<
+	typeof getHouseholdReadinessSchema
+>;
+export type GetMissingForRecipeInput = z.infer<
+	typeof getMissingForRecipeSchema
+>;

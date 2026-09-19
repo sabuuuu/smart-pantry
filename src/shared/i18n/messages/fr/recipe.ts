@@ -54,4 +54,38 @@ export const recipe: Recipe = {
 		one: "{count} ingrédient à associer",
 		other: "{count} ingrédients à associer",
 	}),
+	mappingTitle: "Associer les ingrédients",
+	mappingDescription:
+		"Liez chaque ingrédient à un produit de votre catalogue pour que l'application sache ce que vous avez.",
+	mapAction: "Associer",
+	mapped: "Associé",
+	unmappedBadge: "À associer",
+	unlink: "Dissocier",
+	change: "Modifier",
+	suggestedMatches: "Suggestions",
+	searchCatalog: "Rechercher dans le catalogue",
+	searchCatalogPlaceholder: "Rechercher des produits comestibles…",
+	noCandidates:
+		"Aucune suggestion trouvée. Recherchez dans le catalogue ci-dessus.",
+	allMapped:
+		"Tous les ingrédients sont associés ! Cette recette est prête pour les vérifications.",
+	mappingProgress: "{mapped} sur {total} associés",
+	close: "Terminé",
+	tonightTitle: "Ce soir",
+	tonightSubtitle:
+		"Ce que vous pouvez cuisiner avec ce qu'il y a dans votre garde-manger",
+	allFilter: "Tout",
+	quickFilter: "≤ 30 min",
+	readyGroup: "Prêt à cuisiner",
+	almostGroup: "Presque prêt (1–2 articles manquants)",
+	noGroup: "Courses nécessaires (3+ articles)",
+	addAllToShopping: "Ajouter les manquants aux courses",
+	addingToShopping: "Ajout aux courses…",
+	addedToShopping: "Ajouté aux courses",
+	missingIngredients: "Ingrédients manquants",
+	allInStock: "Tous les ingrédients requis sont en stock !",
+	viewRecipe: "Voir la recette",
+	tonightEmptyTitle: "Aucune recette pour ce soir",
+	tonightEmptyBody:
+		"Ajoutez des recettes et associez leurs ingrédients pour voir ce que vous pouvez cuisiner ce soir.",
 };

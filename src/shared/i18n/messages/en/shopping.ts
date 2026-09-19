@@ -1,0 +1,27 @@
+import { type MessageTree, plural } from "../../types";
+
+export const shopping = {
+	title: "Shopping List",
+	subtitle: "Items to pick up on your way home",
+	emptyTitle: "Shopping list is empty",
+	emptyBody:
+		"Add items manually or tap 'Add missing' from any recipe on the Tonight screen.",
+	addItemPlaceholder: "Add an item (e.g. Milk, Eggs)…",
+	add: "Add",
+	clearChecked: "Clear completed",
+	clearing: "Clearing…",
+	reasonRecipe: "Recipe: {recipe}",
+	reasonManual: "Manual",
+	reasonLowStock: "Low stock",
+	reasonOut: "Out of stock",
+	pantryUpdated: "Added to pantry",
+	itemCount: plural({
+		one: "{count} item",
+		other: "{count} items",
+	}),
+	toBuy: "To buy",
+	completed: "Completed",
+	itemAdded: "Item added to list",
+} satisfies MessageTree;
+
+export type Shopping = typeof shopping;

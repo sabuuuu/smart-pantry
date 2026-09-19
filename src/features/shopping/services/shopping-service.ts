@@ -1,0 +1,64 @@
+import type { Ctx } from "~/features/household";
+import { upsertPantryItem } from "~/features/pantry/server";
+import { getMissingForRecipe } from "~/features/recipes/server";
+import {
+	deleteCheckedShoppingItems,
+	findShoppingItemsByHousehold,
+	insertCustomShoppingItem,
+	insertMissingItemsForRecipe,
+	updateShoppingItemChecked,
+} from "../db/shopping-queries";
+import type { AddCustomShoppingItemInput } from "../schema";
+import type { ShoppingItemWithProduct } from "../types";
+
+export async function getShoppingItems(
+	ctx: Ctx,
+): Promise<ShoppingItemWithProduct[]> {
+	return findShoppingItemsByHousehold(ctx);
+}
+
+export async function addMissingToShopping(
+	ctx: Ctx,
+	recipeId: string,
+): Promise<{ addedCount: number }> {
+	const missing = await getMissingForRecipe(ctx, recipeId);
+	const addedCount = await insertMissingItemsForRecipe(ctx, recipeId, missing);
+	return { addedCount };
+}
+
+export async function addCustomItem(
+	ctx: Ctx,
+	input: AddCustomShoppingItemInput,
+) {
+	return insertCustomShoppingItem(ctx, {
+		label: input.label,
+		productId: input.productId,
+	});
+}
+
+export async function toggleShoppingItem(
+	ctx: Ctx,
+	itemId: string,
+	isChecked: boolean,
+) {
+	const updated = await updateShoppingItemChecked(ctx, itemId, isChecked);
+	if (!updated) return null;
+
+	// When checked off, if item is mapped to a product, update pantry status to in_stock
+	if (isChecked && updated.productId) {
+		await upsertPantryItem(ctx, {
+			productId: updated.productId,
+			location: "pantry",
+			status: "in_stock",
+		});
+	}
+
+	return updated;
+}
+
+export async function clearChecked(
+	ctx: Ctx,
+): Promise<{ clearedCount: number }> {
+	const clearedCount = await deleteCheckedShoppingItems(ctx);
+	return { clearedCount };
+}

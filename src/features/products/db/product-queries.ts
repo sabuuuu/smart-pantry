@@ -2,6 +2,7 @@ import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
 import {
 	type Product,
+	productAliases,
 	products,
 	type StorageLocation,
 } from "~/db/schema/products.ts";
@@ -182,4 +183,25 @@ export async function insertCustomProduct(
 	}
 
 	return created;
+}
+
+export async function insertProductAlias(
+	productId: string,
+	alias: string,
+	lang = "en",
+	exec: Executor = getDb(),
+): Promise<void> {
+	const trimmed = alias.trim();
+	if (!trimmed) return;
+
+	await exec
+		.insert(productAliases)
+		.values({
+			productId,
+			alias: trimmed,
+			lang,
+		})
+		.onConflictDoNothing({
+			target: [productAliases.productId, productAliases.aliasNorm],
+		});
 }

@@ -90,14 +90,14 @@ Goal: the core loop works.
 
 - [x] Schema: `recipes`, `recipeIngredients` — defined in Phase 0 (D13)
 - [x] Manual recipe entry: title, prep time, free-text ingredient lines
-- [ ] Ingredient → product mapping UI (trigram candidates, confirm, write alias)
-- [ ] Service: `getHouseholdReadiness(ctx, { maxMinutes? })` — **one query**
-- [ ] Verdict logic incl. staples, optional ingredients, expired, unknown
-- [ ] "Tonight" screen: favourites first, ready → almost → no
-- [ ] `RecipeCard`, `MissingList`
-- [ ] `getMissingForRecipe` + `addMissingToShopping` (one tap)
-- [ ] Shopping list screen: check off, checked items update pantry to `in_stock`
-- [ ] Test: readiness verdicts for staples, optional, expired, unmapped — this one earns a test, a wrong verdict looks exactly like a right one
+- [x] Ingredient → product mapping UI (trigram candidates, confirm, write alias)
+- [x] Service: `getHouseholdReadiness(ctx, { maxMinutes? })` — **one query**
+- [x] Verdict logic incl. staples, optional ingredients, expired, unknown
+- [x] "Tonight" screen: favourites first, ready → almost → no
+- [x] `RecipeCard`, `MissingList`
+- [x] `getMissingForRecipe` + `addMissingToShopping` (one tap)
+- [x] Shopping list screen: check off, checked items update pantry to `in_stock`
+- [x] Test: readiness verdicts for staples, optional, expired, unmapped — this one earns a test, a wrong verdict looks exactly like a right one
 
 **Exit:** it correctly tells you what to buy on the way home, twice in a row, with real data. Readiness is a single round trip — verify in the query log.
 

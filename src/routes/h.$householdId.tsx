@@ -10,6 +10,8 @@ import {
 	LogOut,
 	Package,
 	ShoppingBag,
+	ShoppingCart,
+	Sparkles,
 	UserPlus,
 	UtensilsCrossed,
 } from "lucide-react";
@@ -18,7 +20,8 @@ import { signOut } from "~/features/auth/server/sign-in";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
 import { InShopSearch, PantryList } from "~/features/pantry";
-import { RecipeList } from "~/features/recipes";
+import { RecipeList, TonightView } from "~/features/recipes";
+import { ShoppingListView } from "~/features/shopping";
 import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
@@ -61,9 +64,9 @@ function HouseholdPage() {
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
-	const [view, setView] = useState<"pantry" | "recipes" | "shop" | "invite">(
-		"pantry",
-	);
+	const [view, setView] = useState<
+		"tonight" | "pantry" | "recipes" | "shopping" | "shop" | "invite"
+	>("tonight");
 
 	return (
 		<AppShell
@@ -112,11 +115,20 @@ function HouseholdPage() {
 					</div>
 
 					{/* View Switcher Tabs */}
-					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18">
+					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18 overflow-x-auto max-w-full">
+						<Button
+							variant={view === "tonight" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
+							onClick={() => setView("tonight")}
+						>
+							<Sparkles className="size-3.5" />
+							<span>{t("recipe.tonightTitle")}</span>
+						</Button>
 						<Button
 							variant={view === "pantry" ? "default" : "ghost"}
 							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
 							onClick={() => setView("pantry")}
 						>
 							<Package className="size-3.5" />
@@ -125,16 +137,25 @@ function HouseholdPage() {
 						<Button
 							variant={view === "recipes" ? "default" : "ghost"}
 							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
 							onClick={() => setView("recipes")}
 						>
 							<UtensilsCrossed className="size-3.5" />
 							<span>{t("recipe.title")}</span>
 						</Button>
 						<Button
+							variant={view === "shopping" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
+							onClick={() => setView("shopping")}
+						>
+							<ShoppingCart className="size-3.5" />
+							<span>{t("shopping.title")}</span>
+						</Button>
+						<Button
 							variant={view === "shop" ? "default" : "ghost"}
 							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
 							onClick={() => setView("shop")}
 						>
 							<ShoppingBag className="size-3.5" />
@@ -143,7 +164,7 @@ function HouseholdPage() {
 						<Button
 							variant={view === "invite" ? "default" : "ghost"}
 							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
 							onClick={() => setView("invite")}
 						>
 							<UserPlus className="size-3.5" />
@@ -152,10 +173,14 @@ function HouseholdPage() {
 					</div>
 				</div>
 
-				{view === "pantry" ? (
+				{view === "tonight" ? (
+					<TonightView householdId={householdId} />
+				) : view === "pantry" ? (
 					<PantryList householdId={householdId} />
 				) : view === "recipes" ? (
 					<RecipeList householdId={householdId} />
+				) : view === "shopping" ? (
+					<ShoppingListView householdId={householdId} />
 				) : view === "shop" ? (
 					<InShopSearch householdId={householdId} />
 				) : (

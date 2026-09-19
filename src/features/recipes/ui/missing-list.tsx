@@ -1,0 +1,124 @@
+import { Check, Plus, ShoppingCart } from "lucide-react";
+import { useState } from "react";
+import { useAddMissingToShopping } from "~/features/shopping";
+import { useTranslation } from "~/shared/i18n";
+import { cn } from "~/shared/lib/utils";
+import { Button } from "~/shared/ui/button";
+import { StatusBadge } from "~/shared/ui/status-badge";
+import { useMissingForRecipe } from "../queries/use-recipes";
+import type { MissingIngredient } from "../types";
+
+export type MissingListProps = {
+	householdId: string;
+	recipeId: string;
+	onAdded?: () => void;
+	className?: string;
+};
+
+export function MissingList({
+	householdId,
+	recipeId,
+	onAdded,
+	className,
+}: MissingListProps) {
+	const { t } = useTranslation();
+	const [justAdded, setJustAdded] = useState(false);
+
+	const { data: missing = [], isLoading } = useMissingForRecipe(
+		householdId,
+		recipeId,
+	);
+	const addMissing = useAddMissingToShopping();
+
+	const handleAddAll = () => {
+		addMissing.mutate(
+			{ householdId, recipeId },
+			{
+				onSuccess: () => {
+					setJustAdded(true);
+					onAdded?.();
+					setTimeout(() => setJustAdded(false), 3000);
+				},
+			},
+		);
+	};
+
+	if (isLoading) {
+		return (
+			<div className={cn("flex flex-col gap-2 py-4", className)}>
+				<div className="h-10 bg-surface-sunken squircle squircle-m14 animate-pulse" />
+				<div className="h-10 bg-surface-sunken squircle squircle-m14 animate-pulse" />
+			</div>
+		);
+	}
+
+	if (missing.length === 0) {
+		return (
+			<div
+				className={cn(
+					"flex items-center gap-2 p-3 bg-status-have-soft text-status-have squircle squircle-m18",
+					className,
+				)}
+			>
+				<Check className="size-4 shrink-0 stroke-[3]" />
+				<span className="text-sm font-medium">{t("recipe.allInStock")}</span>
+			</div>
+		);
+	}
+
+	return (
+		<div className={cn("flex flex-col gap-4", className)}>
+			<div className="flex items-center justify-between">
+				<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
+					{t("recipe.missingIngredients")} ({missing.length})
+				</span>
+			</div>
+
+			<div className="flex flex-col gap-2">
+				{missing.map((item: MissingIngredient) => (
+					<div
+						key={item.ingredientId}
+						className="flex items-center justify-between gap-3 p-3 bg-surface-card border border-border-subtle squircle squircle-m18 shadow-soft"
+					>
+						<div className="flex flex-col min-w-0">
+							<span className="text-sm font-medium text-content-strong truncate">
+								{item.productName ?? item.rawText}
+							</span>
+							{item.productName && item.productName !== item.rawText ? (
+								<span className="text-xs text-content-muted truncate">
+									{item.rawText}
+								</span>
+							) : null}
+						</div>
+
+						<StatusBadge status="out" className="shrink-0" />
+					</div>
+				))}
+			</div>
+
+			<Button
+				type="button"
+				onClick={handleAddAll}
+				disabled={addMissing.isPending || justAdded}
+				className="h-12 w-full gap-2 text-sm font-medium mt-1"
+			>
+				{justAdded ? (
+					<>
+						<Check className="size-4" />
+						<span>{t("recipe.addedToShopping")}</span>
+					</>
+				) : addMissing.isPending ? (
+					<>
+						<ShoppingCart className="size-4 animate-bounce" />
+						<span>{t("recipe.addingToShopping")}</span>
+					</>
+				) : (
+					<>
+						<Plus className="size-4" />
+						<span>{t("recipe.addAllToShopping")}</span>
+					</>
+				)}
+			</Button>
+		</div>
+	);
+}

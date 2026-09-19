@@ -1,0 +1,103 @@
+import { CheckCircle2, Sparkles } from "lucide-react";
+import { useTranslation } from "~/shared/i18n";
+import { Button } from "~/shared/ui/button";
+import { ResponsiveModal } from "~/shared/ui/responsive-modal";
+import { useRecipe } from "../queries/use-recipes";
+import type { RecipeWithIngredients } from "../types";
+import { IngredientMappingRow } from "./ingredient-mapping-row";
+
+interface IngredientMappingModalProps {
+	householdId: string;
+	recipe: RecipeWithIngredients | null;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+export function IngredientMappingModal({
+	householdId,
+	recipe: initialRecipe,
+	open,
+	onOpenChange,
+}: IngredientMappingModalProps) {
+	const { t } = useTranslation();
+
+	// Keep live query data so when an ingredient is mapped/unmapped, the modal updates instantly
+	const { data: liveRecipe } = useRecipe(householdId, initialRecipe?.id ?? "");
+
+	const recipe = liveRecipe ?? initialRecipe;
+	if (!recipe) return null;
+
+	const ingredients = recipe.ingredients;
+	const total = ingredients.length;
+	const mappedCount = ingredients.filter((ing) => ing.productId).length;
+	const allMapped = total > 0 && mappedCount === total;
+	const progressPercent =
+		total > 0 ? Math.round((mappedCount / total) * 100) : 0;
+
+	return (
+		<ResponsiveModal
+			open={open}
+			onOpenChange={onOpenChange}
+			title={`${t("recipe.mappingTitle")} · ${recipe.title}`}
+			description={t("recipe.mappingDescription")}
+			className="max-w-xl"
+		>
+			<div className="flex flex-col gap-5 p-4 sm:p-6">
+				{/* Progress header */}
+				<div className="flex flex-col gap-2 rounded-xl border border-line bg-surface-sunken/60 p-3.5">
+					<div className="flex items-center justify-between text-xs">
+						<span className="font-semibold text-content-strong flex items-center gap-1.5">
+							{allMapped ? (
+								<CheckCircle2 className="size-4 text-status-have" />
+							) : (
+								<Sparkles className="size-4 text-brand" />
+							)}
+							<span>
+								{t("recipe.mappingProgress", {
+									mapped: mappedCount,
+									total,
+								})}
+							</span>
+						</span>
+						<span className="font-bold text-content-subtle">
+							{progressPercent}%
+						</span>
+					</div>
+
+					{/* Progress bar */}
+					<div className="h-2 w-full overflow-hidden rounded-full bg-surface-raised border border-line/40">
+						<div
+							className="h-full bg-brand transition-all duration-300"
+							style={{ width: `${progressPercent}%` }}
+						/>
+					</div>
+
+					{allMapped ? (
+						<p className="text-[11px] font-medium text-status-have">
+							{t("recipe.allMapped")}
+						</p>
+					) : null}
+				</div>
+
+				{/* Ingredient rows list */}
+				<div className="flex flex-col gap-2.5 max-h-[50vh] overflow-y-auto pr-1">
+					{ingredients.map((ing) => (
+						<IngredientMappingRow
+							key={ing.id}
+							householdId={householdId}
+							recipeId={recipe.id}
+							ingredient={ing}
+						/>
+					))}
+				</div>
+
+				{/* Modal Footer */}
+				<div className="flex items-center justify-end pt-2 border-t border-line/40">
+					<Button onClick={() => onOpenChange(false)}>
+						{t("recipe.close")}
+					</Button>
+				</div>
+			</div>
+		</ResponsiveModal>
+	);
+}

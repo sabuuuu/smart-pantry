@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
+import { products } from "~/db/schema/products";
 import {
 	type Recipe,
 	type RecipeIngredient,
@@ -8,9 +9,15 @@ import {
 } from "~/db/schema/recipes";
 import type { Ctx } from "~/features/household";
 
+export type RecipeIngredientDetail = RecipeIngredient & {
+	productName?: string | null;
+	productBrand?: string | null;
+	productKind?: string | null;
+};
+
 export type RecipeWithIngredientsRow = {
 	recipe: Recipe;
-	ingredients: RecipeIngredient[];
+	ingredients: RecipeIngredientDetail[];
 };
 
 export async function findRecipesByHousehold(
@@ -27,19 +34,32 @@ export async function findRecipesByHousehold(
 
 	if (recipeList.length === 0) return [];
 
-	const recipeIds = recipeList.map((r) => r.id);
-	const allIngredients = await db
-		.select()
+	const recipeIds = new Set(recipeList.map((r) => r.id));
+	const allIngredientsRows = await db
+		.select({
+			ingredient: recipeIngredients,
+			product: {
+				name: products.name,
+				brand: products.brand,
+				kind: products.kind,
+			},
+		})
 		.from(recipeIngredients)
+		.leftJoin(products, eq(recipeIngredients.productId, products.id))
 		.orderBy(recipeIngredients.position);
 
 	// Group ingredients by recipeId
-	const ingredientsByRecipe = new Map<string, RecipeIngredient[]>();
-	for (const ing of allIngredients) {
-		if (!recipeIds.includes(ing.recipeId)) continue;
-		const list = ingredientsByRecipe.get(ing.recipeId) ?? [];
-		list.push(ing);
-		ingredientsByRecipe.set(ing.recipeId, list);
+	const ingredientsByRecipe = new Map<string, RecipeIngredientDetail[]>();
+	for (const row of allIngredientsRows) {
+		if (!recipeIds.has(row.ingredient.recipeId)) continue;
+		const list = ingredientsByRecipe.get(row.ingredient.recipeId) ?? [];
+		list.push({
+			...row.ingredient,
+			productName: row.product?.name ?? null,
+			productBrand: row.product?.brand ?? null,
+			productKind: row.product?.kind ?? null,
+		});
+		ingredientsByRecipe.set(row.ingredient.recipeId, list);
 	}
 
 	return recipeList.map((r) => ({
@@ -65,11 +85,26 @@ export async function findRecipeById(
 
 	if (!recipe) return null;
 
-	const ingredients = await db
-		.select()
+	const rows = await db
+		.select({
+			ingredient: recipeIngredients,
+			product: {
+				name: products.name,
+				brand: products.brand,
+				kind: products.kind,
+			},
+		})
 		.from(recipeIngredients)
+		.leftJoin(products, eq(recipeIngredients.productId, products.id))
 		.where(eq(recipeIngredients.recipeId, recipe.id))
 		.orderBy(recipeIngredients.position);
+
+	const ingredients: RecipeIngredientDetail[] = rows.map((r) => ({
+		...r.ingredient,
+		productName: r.product?.name ?? null,
+		productBrand: r.product?.brand ?? null,
+		productKind: r.product?.kind ?? null,
+	}));
 
 	return { recipe, ingredients };
 }
@@ -109,9 +144,9 @@ export async function insertRecipeWithIngredients(
 			throw new Error("Failed to insert recipe");
 		}
 
-		let ingredients: RecipeIngredient[] = [];
+		let ingredients: RecipeIngredientDetail[] = [];
 		if (ingredientLines.length > 0) {
-			ingredients = await tx
+			const inserted = await tx
 				.insert(recipeIngredients)
 				.values(
 					ingredientLines.map((line, idx) => ({
@@ -122,10 +157,70 @@ export async function insertRecipeWithIngredients(
 					})),
 				)
 				.returning();
+
+			ingredients = inserted.map((ing) => ({
+				...ing,
+				productName: null,
+				productBrand: null,
+				productKind: null,
+			}));
 		}
 
 		return { recipe, ingredients };
 	});
+}
+
+export async function updateRecipeIngredientProduct(
+	ctx: Ctx,
+	ingredientId: string,
+	productId: string | null,
+	executor?: Executor,
+): Promise<RecipeIngredientDetail | null> {
+	const db = executor ?? getDb();
+
+	// Tenancy guard: verify the ingredient's recipe belongs to this household
+	const [existing] = await db
+		.select({ id: recipeIngredients.id })
+		.from(recipeIngredients)
+		.innerJoin(recipes, eq(recipeIngredients.recipeId, recipes.id))
+		.where(
+			and(
+				eq(recipeIngredients.id, ingredientId),
+				eq(recipes.householdId, ctx.householdId),
+			),
+		)
+		.limit(1);
+
+	if (!existing) return null;
+
+	const [updated] = await db
+		.update(recipeIngredients)
+		.set({ productId })
+		.where(eq(recipeIngredients.id, ingredientId))
+		.returning();
+
+	if (!updated) return null;
+
+	let productInfo = null;
+	if (productId) {
+		const [p] = await db
+			.select({
+				name: products.name,
+				brand: products.brand,
+				kind: products.kind,
+			})
+			.from(products)
+			.where(eq(products.id, productId))
+			.limit(1);
+		productInfo = p;
+	}
+
+	return {
+		...updated,
+		productName: productInfo?.name ?? null,
+		productBrand: productInfo?.brand ?? null,
+		productKind: productInfo?.kind ?? null,
+	};
 }
 
 export async function updateRecipeFavourite(

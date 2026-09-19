@@ -10,6 +10,7 @@ export {
 	findProductsByQuery,
 	findStaplesOrRecentProducts,
 	insertCustomProduct,
+	insertProductAlias,
 } from "./db/product-queries";
 export {
 	createCustomProduct,

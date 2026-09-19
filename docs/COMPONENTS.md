@@ -73,8 +73,8 @@ change the token it points at.
 | Component | Phase | Notes |
 |---|---|---|
 | `QuickAddSheet` | 2 (Done) | Bottom sheet, search + recents. Lives in `features/pantry/ui/quick-add-sheet.tsx`. |
-| `RecipeCard` | 3 | Title, prep time, readiness badge, missing count |
-| `MissingList` | 3 | Missing products + "tout ajouter à la liste" |
+| `RecipeCard` | 3 (Done) | Title, prep time, readiness badge, missing count. Lives in `features/recipes/ui/recipe-card.tsx`. |
+| `MissingList` | 3 (Done) | Missing products + "tout ajouter à la liste". Lives in `features/recipes/ui/missing-list.tsx`. |
 | `ScannerSheet` | 5 | Camera barcode capture |
 
 ---

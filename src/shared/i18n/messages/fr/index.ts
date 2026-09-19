@@ -7,6 +7,7 @@ import { household } from "./household";
 import { landing } from "./landing";
 import { pantry } from "./pantry";
 import { recipe } from "./recipe";
+import { shopping } from "./shopping";
 import { status } from "./status";
 
 export const fr: Messages = {
@@ -18,5 +19,6 @@ export const fr: Messages = {
 	landing,
 	pantry,
 	recipe,
+	shopping,
 	status,
 };
