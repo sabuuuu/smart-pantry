@@ -1,0 +1,215 @@
+import {
+	Clock,
+	Plus,
+	Star,
+	Trash2,
+	Users,
+	UtensilsCrossed,
+} from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "~/shared/i18n";
+import { Badge } from "~/shared/ui/badge";
+import { Button } from "~/shared/ui/button";
+import { Card } from "~/shared/ui/card";
+import { EmptyState } from "~/shared/ui/empty-state";
+import {
+	useDeleteRecipe,
+	useRecipes,
+	useToggleFavouriteRecipe,
+} from "../queries/use-recipes";
+import { RecipeEntryModal } from "./recipe-entry-modal";
+
+interface RecipeListProps {
+	householdId: string;
+}
+
+export function RecipeList({ householdId }: RecipeListProps) {
+	const { t } = useTranslation();
+	const [modalOpen, setModalOpen] = useState(false);
+
+	const { data: recipes, isLoading } = useRecipes(householdId);
+	const toggleFavourite = useToggleFavouriteRecipe();
+	const deleteRecipe = useDeleteRecipe();
+
+	if (isLoading) {
+		return (
+			<div className="flex flex-col gap-4">
+				<div className="h-10 w-48 animate-pulse bg-surface-raised squircle squircle-m18" />
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{[1, 2, 3].map((n) => (
+						<div
+							key={n}
+							className="h-44 animate-pulse bg-surface-raised squircle squircle-m3"
+						/>
+					))}
+				</div>
+			</div>
+		);
+	}
+
+	const hasRecipes = Boolean(recipes && recipes.length > 0);
+
+	return (
+		<div className="flex flex-col gap-6">
+			{/* Top header action bar */}
+			<div className="flex items-center justify-between gap-4">
+				<div>
+					<h2 className="text-xl font-bold text-content-strong">
+						{t("recipe.title")}
+					</h2>
+					<p className="text-xs text-content-subtle">{t("recipe.subtitle")}</p>
+				</div>
+				<Button
+					onClick={() => setModalOpen(true)}
+					className="gap-1.5 shadow-soft"
+					size="sm"
+				>
+					<Plus className="size-4" />
+					<span>{t("recipe.addRecipe")}</span>
+				</Button>
+			</div>
+
+			{/* Content list or EmptyState */}
+			{!hasRecipes ? (
+				<EmptyState
+					icon={UtensilsCrossed}
+					title={t("recipe.emptyTitle")}
+					body={t("recipe.emptyBody")}
+					action={
+						<Button onClick={() => setModalOpen(true)} className="gap-2">
+							<Plus className="size-4" />
+							<span>{t("recipe.emptyAction")}</span>
+						</Button>
+					}
+				/>
+			) : (
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{recipes?.map((item) => {
+						const unmappedCount = item.ingredients.filter(
+							(ing) => !ing.productId,
+						).length;
+
+						return (
+							<Card
+								key={item.id}
+								className="flex flex-col justify-between gap-4 p-5 transition-all hover:shadow-soft"
+							>
+								<div className="flex flex-col gap-3">
+									<div className="flex items-start justify-between gap-2">
+										<h3 className="text-base font-bold text-content-strong leading-snug line-clamp-2">
+											{item.title}
+										</h3>
+										<button
+											type="button"
+											onClick={() =>
+												toggleFavourite.mutate({
+													householdId,
+													recipeId: item.id,
+													isFavourite: !item.isFavourite,
+												})
+											}
+											className="p-1 text-content-subtle hover:text-amber-500 transition-colors"
+											aria-label={
+												item.isFavourite
+													? t("recipe.unfavourite")
+													: t("recipe.favourite")
+											}
+										>
+											<Star
+												className={`size-4.5 ${
+													item.isFavourite
+														? "fill-amber-400 text-amber-500"
+														: "text-content-subtle"
+												}`}
+											/>
+										</button>
+									</div>
+
+									{/* Badges / metadata */}
+									<div className="flex flex-wrap items-center gap-2">
+										{item.prepMinutes ? (
+											<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
+												<Clock className="size-3.5" />
+												<span>
+													{t("recipe.prepMinutes", { count: item.prepMinutes })}
+												</span>
+											</span>
+										) : null}
+
+										{item.servings ? (
+											<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
+												<Users className="size-3.5" />
+												<span>
+													{t("recipe.servingsCount", { count: item.servings })}
+												</span>
+											</span>
+										) : null}
+
+										<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
+											<UtensilsCrossed className="size-3.5" />
+											<span>
+												{t("recipe.ingredientCount", {
+													count: item.ingredients.length,
+												})}
+											</span>
+										</span>
+									</div>
+
+									{/* Ingredient pills preview */}
+									<div className="flex flex-wrap gap-1.5 pt-1">
+										{item.ingredients.slice(0, 4).map((ing) => (
+											<span
+												key={ing.id}
+												className="inline-block max-w-[150px] truncate px-2 py-0.5 text-[11px] bg-surface-sunken text-content-muted squircle squircle-m18"
+											>
+												{ing.rawText}
+											</span>
+										))}
+										{item.ingredients.length > 4 ? (
+											<span className="px-1.5 py-0.5 text-[10px] text-content-subtle">
+												+{item.ingredients.length - 4}
+											</span>
+										) : null}
+									</div>
+								</div>
+
+								{/* Card footer */}
+								<div className="flex items-center justify-between border-t border-line/50 pt-3 text-xs">
+									{unmappedCount > 0 ? (
+										<Badge tone="unknown">
+											{t("recipe.unmapped", { count: unmappedCount })}
+										</Badge>
+									) : (
+										<Badge tone="have">{t("recipe.ready")}</Badge>
+									)}
+
+									<button
+										type="button"
+										onClick={() => {
+											if (window.confirm(t("recipe.deleteConfirm"))) {
+												deleteRecipe.mutate({
+													householdId,
+													recipeId: item.id,
+												});
+											}
+										}}
+										className="p-1.5 text-content-subtle hover:text-destructive transition-colors"
+										aria-label={t("recipe.delete")}
+									>
+										<Trash2 className="size-4" />
+									</button>
+								</div>
+							</Card>
+						);
+					})}
+				</div>
+			)}
+
+			<RecipeEntryModal
+				householdId={householdId}
+				open={modalOpen}
+				onOpenChange={setModalOpen}
+			/>
+		</div>
+	);
+}

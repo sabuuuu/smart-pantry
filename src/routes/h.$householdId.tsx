@@ -11,12 +11,14 @@ import {
 	Package,
 	ShoppingBag,
 	UserPlus,
+	UtensilsCrossed,
 } from "lucide-react";
 import { useState } from "react";
 import { signOut } from "~/features/auth/server/sign-in";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
 import { InShopSearch, PantryList } from "~/features/pantry";
+import { RecipeList } from "~/features/recipes";
 import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
@@ -59,7 +61,9 @@ function HouseholdPage() {
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
-	const [view, setView] = useState<"pantry" | "shop" | "invite">("pantry");
+	const [view, setView] = useState<"pantry" | "recipes" | "shop" | "invite">(
+		"pantry",
+	);
 
 	return (
 		<AppShell
@@ -119,6 +123,15 @@ function HouseholdPage() {
 							<span>{t("pantry.title")}</span>
 						</Button>
 						<Button
+							variant={view === "recipes" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5"
+							onClick={() => setView("recipes")}
+						>
+							<UtensilsCrossed className="size-3.5" />
+							<span>{t("recipe.title")}</span>
+						</Button>
+						<Button
 							variant={view === "shop" ? "default" : "ghost"}
 							size="sm"
 							className="h-8 px-3 text-xs font-medium gap-1.5"
@@ -141,6 +154,8 @@ function HouseholdPage() {
 
 				{view === "pantry" ? (
 					<PantryList householdId={householdId} />
+				) : view === "recipes" ? (
+					<RecipeList householdId={householdId} />
 				) : view === "shop" ? (
 					<InShopSearch householdId={householdId} />
 				) : (

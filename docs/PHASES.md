@@ -89,7 +89,7 @@ Goal: your real kitchen is in the app, and logging is fast.
 Goal: the core loop works.
 
 - [x] Schema: `recipes`, `recipeIngredients` — defined in Phase 0 (D13)
-- [ ] Manual recipe entry: title, prep time, free-text ingredient lines
+- [x] Manual recipe entry: title, prep time, free-text ingredient lines
 - [ ] Ingredient → product mapping UI (trigram candidates, confirm, write alias)
 - [ ] Service: `getHouseholdReadiness(ctx, { maxMinutes? })` — **one query**
 - [ ] Verdict logic incl. staples, optional ingredients, expired, unknown
