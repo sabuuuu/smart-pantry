@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Leaf, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Check, Leaf, Users } from "lucide-react";
 import { LandingFaq } from "~/features/landing/ui/landing-faq";
 import { LandingStats } from "~/features/landing/ui/landing-stats";
 import { PantrySimulator } from "~/features/landing/ui/pantry-simulator";
