@@ -17,6 +17,8 @@ export const household = {
 	switcherLabel: "Switch household",
 	members: plural({ one: "{count} member", other: "{count} members" }),
 	invite: "Invite someone",
+	inviteSubtitle:
+		"Generate an invite code to share this pantry with flatmates or family.",
 	inviteCreated: "Share this code. It expires in 7 days.",
 	inviteEmailLabel: "Restrict to email (optional)",
 	roleOwner: "Owner",

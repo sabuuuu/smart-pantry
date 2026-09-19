@@ -9,16 +9,22 @@ import type { Session } from "../index";
 export function HouseholdSwitcher({
 	households,
 	currentId,
+	className,
 }: {
 	households: Session["households"];
 	currentId: string;
+	className?: string;
 }) {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const current = households.find((h) => h.id === currentId);
 
 	if (households.length <= 1) {
-		return <span className="truncate font-semibold">{current?.name}</span>;
+		return (
+			<span className={cn("truncate font-semibold text-navbar-fg", className)}>
+				{current?.name}
+			</span>
+		);
 	}
 
 	return (
@@ -26,6 +32,10 @@ export function HouseholdSwitcher({
 			<Button
 				variant="ghost"
 				size="lg"
+				className={cn(
+					"text-navbar-fg hover:bg-navbar-fg/10 hover:text-navbar-fg",
+					className,
+				)}
 				aria-expanded={open}
 				aria-label={t("household.switcherLabel")}
 				onClick={() => setOpen((value) => !value)}
@@ -34,7 +44,7 @@ export function HouseholdSwitcher({
 				<ChevronsUpDown aria-hidden="true" />
 			</Button>
 			{open ? (
-				<ul className="absolute left-0 top-full z-20 mt-1 min-w-56 squircle squircle-m3 overflow-hidden border border-line bg-surface-raised py-1 shadow-lg">
+				<ul className="absolute left-0 top-full z-20 mt-1 min-w-56 squircle squircle-m3 overflow-hidden border border-line bg-surface-raised py-1 shadow-lg text-content">
 					{households.map((household) => (
 						<li key={household.id}>
 							<Link

@@ -30,8 +30,10 @@ function OnboardingPage() {
 		<AppShell>
 			<div className="flex flex-col gap-6">
 				<h1 className="text-2xl font-bold">{t("household.emptyTitle")}</h1>
-				<CreateHouseholdPanel />
-				<JoinHouseholdPanel />
+				<div className="grid gap-6 md:grid-cols-2">
+					<CreateHouseholdPanel />
+					<JoinHouseholdPanel />
+				</div>
 			</div>
 		</AppShell>
 	);

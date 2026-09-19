@@ -1,6 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { LogOut, Package, ShoppingBag } from "lucide-react";
+import {
+	createFileRoute,
+	Link,
+	redirect,
+	useRouter,
+} from "@tanstack/react-router";
+import {
+	CookingPot,
+	LogOut,
+	Package,
+	ShoppingBag,
+	UserPlus,
+} from "lucide-react";
 import { useState } from "react";
 import { signOut } from "~/features/auth/server/sign-in";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
@@ -48,26 +59,40 @@ function HouseholdPage() {
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
-	const [view, setView] = useState<"pantry" | "shop">("pantry");
+	const [view, setView] = useState<"pantry" | "shop" | "invite">("pantry");
 
 	return (
 		<AppShell
 			header={
 				<>
-					<HouseholdSwitcher
-						households={session.households}
-						currentId={householdId}
-					/>
-					<ThemeToggle className="ml-auto" />
-					<Button
-						variant="ghost"
-						size="icon-lg"
-						aria-label={t("auth.signOut")}
-						disabled={leave.isPending}
-						onClick={() => leave.mutate()}
-					>
-						<LogOut aria-hidden="true" />
-					</Button>
+					<div className="flex items-center gap-2">
+						<Link
+							to="/"
+							className="flex items-center gap-2 text-navbar-fg transition-opacity hover:opacity-85"
+							aria-label={t("app.name")}
+						>
+							<div className="flex size-8 items-center justify-center squircle squircle-m18 bg-navbar-fg text-navbar-bg shadow-soft">
+								<CookingPot className="size-4.5" aria-hidden="true" />
+							</div>
+						</Link>
+						<HouseholdSwitcher
+							households={session.households}
+							currentId={householdId}
+						/>
+					</div>
+					<div className="ml-auto flex items-center gap-1">
+						<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
+						<Button
+							variant="ghost"
+							size="icon"
+							className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10"
+							aria-label={t("auth.signOut")}
+							disabled={leave.isPending}
+							onClick={() => leave.mutate()}
+						>
+							<LogOut className="size-4.5" aria-hidden="true" />
+						</Button>
+					</div>
 				</>
 			}
 		>
@@ -102,16 +127,25 @@ function HouseholdPage() {
 							<ShoppingBag className="size-3.5" />
 							<span>{t("pantry.shopMode")}</span>
 						</Button>
+						<Button
+							variant={view === "invite" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5"
+							onClick={() => setView("invite")}
+						>
+							<UserPlus className="size-3.5" />
+							<span>{t("household.invite")}</span>
+						</Button>
 					</div>
 				</div>
 
 				{view === "pantry" ? (
 					<PantryList householdId={householdId} />
-				) : (
+				) : view === "shop" ? (
 					<InShopSearch householdId={householdId} />
+				) : (
+					<InvitePanel householdId={householdId} />
 				)}
-
-				<InvitePanel householdId={householdId} />
 			</div>
 		</AppShell>
 	);

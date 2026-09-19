@@ -61,6 +61,7 @@ change the token it points at.
 | `EmptyState` | Icon + title + body + optional action. Receives resolved strings, never keys. | `icon` · `title` · `body` · `action` | onboarding |
 | `NotFound` | The router's `defaultNotFoundComponent`. `EmptyState` + link home. | — | `router.tsx` |
 | `ResponsiveModal` | Adaptive modal: `Dialog` on desktop (`>= 768px`), `Drawer` on mobile (`< 768px`). | `open` · `onOpenChange` · `title` · `description` · `children` · `hideHeader` · `showCloseButton` · `className` | modals, collections |
+| `Navbar` | Sticky responsive navbar with scroll elevation, mobile animated drawer, and theme toggle. | `brand` · `links` · `children` · `showAuthButtons` · `className` · `maxWidth` | landing, app-shell |
 
 > `AppShell` has **no bottom navigation yet** (Phase 2, when there is more than
 > one destination) and nothing fills its `banner` slot yet (Phase 4, offline).

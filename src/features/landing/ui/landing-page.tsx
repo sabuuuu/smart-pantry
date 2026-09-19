@@ -1,11 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Leaf, Users } from "lucide-react";
+import { ArrowRight, Check, Leaf, Sparkles, Users } from "lucide-react";
+import { LandingFaq } from "~/features/landing/ui/landing-faq";
+import { LandingStats } from "~/features/landing/ui/landing-stats";
+import { PantrySimulator } from "~/features/landing/ui/pantry-simulator";
 import { TonightPreview } from "~/features/landing/ui/tonight-preview";
 import { useTranslation } from "~/shared/i18n";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { Card } from "~/shared/ui/card";
-import { ThemeToggle } from "~/shared/ui/theme-toggle";
+import { Navbar } from "~/shared/ui/navbar";
 
 export function LandingPage() {
 	const { t } = useTranslation();
@@ -25,18 +28,9 @@ export function LandingPage() {
 
 	return (
 		<div className="min-h-dvh bg-surface text-content">
-			<header className="mx-auto flex w-full max-w-5xl items-center gap-2 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
-				<span className="font-display text-base font-bold text-content-strong">
-					{t("app.name")}
-				</span>
-				<ThemeToggle className="ml-auto" />
-				<Button variant="ghost" size="lg" asChild>
-					<Link to="/login">{t("auth.signInTitle")}</Link>
-				</Button>
-			</header>
+			<Navbar showAuthButtons />
 
 			<main className="mx-auto w-full max-w-5xl px-5 pb-[max(3rem,env(safe-area-inset-bottom))]">
-				{/* --- hero ------------------------------------------------------ */}
 				<section className="flex flex-col gap-8 py-8 md:grid md:grid-cols-[1.05fr_1fr] md:items-center md:gap-12 md:py-16">
 					<div className="flex flex-col items-start gap-5">
 						<Badge tone="brand">{t("landing.eyebrow")}</Badge>
@@ -73,6 +67,12 @@ export function LandingPage() {
 					<TonightPreview />
 				</section>
 
+				{/* --- stats highlight ribbon ------------------------------------ */}
+				<LandingStats />
+
+				{/* --- interactive live simulator -------------------------------- */}
+				<PantrySimulator />
+
 				{/* --- the core loop --------------------------------------------- */}
 				<section id="how" className="scroll-mt-6 py-10 md:py-14">
 					<h2 className="font-display text-xl font-semibold text-content-strong">
@@ -98,7 +98,7 @@ export function LandingPage() {
 				</section>
 
 				{/* --- the scope decisions that make it work --------------------- */}
-				<section className="py-10 md:py-14">
+				<section id="why" className="scroll-mt-6 py-10 md:py-14">
 					<h2 className="font-display text-xl font-semibold text-content-strong">
 						{t("landing.whyTitle")}
 					</h2>
@@ -113,10 +113,13 @@ export function LandingPage() {
 					</div>
 				</section>
 
+				{/* --- real kitchen FAQ ------------------------------------------ */}
+				<LandingFaq />
+
 				{/* --- closing CTA ------------------------------------------------ */}
-				<section className="py-6">
-					<Card className="flex flex-col items-center gap-4 p-8 text-center shadow-card">
-						<h2 className="max-w-md font-display text-xl font-semibold text-balance text-content-strong">
+				<section className="py-8">
+					<Card className="flex flex-col items-center gap-5 p-8 sm:p-12 text-center shadow-card bg-surface-raised border border-line">
+						<h2 className="max-w-md font-display text-xl sm:text-2xl font-bold text-balance text-content-strong">
 							{t("landing.headline")} {t("landing.headlineAccent")}
 						</h2>
 						<Button size="2xl" asChild>

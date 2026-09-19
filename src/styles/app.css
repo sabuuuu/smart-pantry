@@ -28,6 +28,12 @@
 	--color-brand-content: oklch(93.0% 0.026 84.6);
 	--color-brand-muted: oklch(90% 0.02 60);
 
+	/* --- navbar surface: grounded espresso presence --- */
+	--color-navbar-bg: oklch(27.9% 0.021 33.3); /* #322522 espresso */
+	--color-navbar-fg: oklch(93.0% 0.026 84.6); /* #F0E7D5 oat linen */
+	--color-navbar-muted: oklch(78% 0.025 75);
+	--color-navbar-border: oklch(38% 0.025 35);
+
 	/*
 	 * Status: a foreground and a soft badge background per state. Warm-tuned —
 	 * no neon. Never used alone; always paired with an icon or a label.
@@ -118,6 +124,11 @@
 		--color-brand-content: oklch(27.9% 0.021 33.3);
 		--color-brand-muted: oklch(44% 0.03 45);
 
+		--color-navbar-bg: oklch(34% 0.025 33);
+		--color-navbar-fg: oklch(93.0% 0.026 84.6);
+		--color-navbar-muted: oklch(78% 0.025 75);
+		--color-navbar-border: oklch(45% 0.026 35);
+
 		--color-status-have: oklch(80% 0.12 156);
 		--color-status-have-soft: oklch(38% 0.055 156);
 		--color-status-low: oklch(82% 0.13 75);
@@ -136,6 +147,8 @@
 		--shadow-soft: 0 4px 20px -2px rgb(0 0 0 / 0.25);
 		--shadow-card: 0 8px 30px -4px rgb(0 0 0 / 0.3);
 		--shadow-float: 0 16px 40px -8px rgb(0 0 0 / 0.45);
+
+		--wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52' fill='none'%3E%3Cg transform='translate(18, 18) scale(0.667)' stroke='%23F0E7D5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='0.08'%3E%3Cpath d='M2 12h20'/%3E%3Cpath d='M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8'/%3E%3Cpath d='m4 8 16-4'/%3E%3Cpath d='m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8'/%3E%3C/g%3E%3C/svg%3E");
 	}
 
 	/*
@@ -166,6 +179,12 @@
 		 * Every control and card derives its corner from this one value.
 		 */
 		--radius: 0.625rem;
+
+		/*
+		 * Wallpaper pattern: repeating brand CookingPot motif across the canvas.
+		 * Subtle 16px icon aligned on a 52px grid like classic 'papier peint'.
+		 */
+		--wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52' fill='none'%3E%3Cg transform='translate(18, 18) scale(0.667)' stroke='%234B3935' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='0.08'%3E%3Cpath d='M2 12h20'/%3E%3Cpath d='M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8'/%3E%3Cpath d='m4 8 16-4'/%3E%3Cpath d='m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8'/%3E%3C/g%3E%3C/svg%3E");
 	}
 
 	html {
@@ -175,6 +194,16 @@
 
 	body {
 		-webkit-font-smoothing: antialiased;
+		background-color: var(--color-surface);
+		background-image: var(--wallpaper-pattern);
+		background-repeat: repeat;
+		background-size: 52px 52px;
+	}
+
+	.bg-surface {
+		background-image: var(--wallpaper-pattern);
+		background-repeat: repeat;
+		background-size: 52px 52px;
 	}
 
 	h1,

@@ -24,6 +24,10 @@ The palette is two colours plus derivations:
 | `surface` | `#F0E7D5` oat canvas | `#322522` deep roast |
 | `surface-raised` | `#FFFFFF` white card | `#4B3935` lifted card |
 | `surface-sunken` | `#F7F2EA` input well | `oklch(32% .024 33)` |
+| `navbar-bg` | `#322522` roast espresso | `oklch(34% .025 33)` lifted roast |
+| `navbar-fg` | `#F0E7D5` oat linen | `#F0E7D5` oat linen |
+| `navbar-muted` | `oklch(78% .025 75)` | `oklch(78% .025 75)` |
+| `navbar-border` | `oklch(38% .025 35)` | `oklch(45% .026 35)` |
 | `content-strong` | `#322522` headings, verdicts | oat white |
 | `content` | `#4B3935` body | `#F0E7D5` |
 | `content-muted` | `#786460` sublabels | `oklch(80% .028 80)` |
@@ -55,7 +59,7 @@ drop to ~38–40%.
 
 `danger` = `status-out`, `warning` = `status-low`, `success` = `status-have`.
 
-### Geometry, depth and type
+### Geometry, depth, texture and type
 
 ```
 --radius      0.625rem   squircle base, on :root
@@ -64,6 +68,8 @@ drop to ~38–40%.
 --shadow-soft   0 4px 20px -2px  rgb(75 57 53 / .06)
 --shadow-card   0 8px 30px -4px  rgb(75 57 53 / .08)
 --shadow-float  0 16px 40px -8px rgb(75 57 53 / .16)
+
+--wallpaper-pattern  CookingPot SVG motif on 52px grid (papier peint)
 
 --font-sans     "Google Sans", ui-sans-serif, system-ui, sans-serif
 --font-display  "Ubuntu", "Google Sans", ui-sans-serif, sans-serif
