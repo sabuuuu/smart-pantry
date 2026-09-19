@@ -3,7 +3,7 @@ import { Drawer as DrawerPrimitive } from "vaul";
 import { cn } from "~/shared/lib/utils";
 
 function Drawer({
-	shouldScaleBackground = true,
+	shouldScaleBackground = false,
 	...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
 	return (
@@ -40,10 +40,7 @@ function DrawerOverlay({
 	return (
 		<DrawerPrimitive.Overlay
 			data-slot="drawer-overlay"
-			className={cn(
-				"fixed inset-0 z-50 bg-black/40 backdrop-blur-xs",
-				className,
-			)}
+			className={cn("fixed inset-0 z-50 bg-black/40", className)}
 			{...props}
 		/>
 	);
@@ -60,7 +57,7 @@ function DrawerContent({
 			<DrawerPrimitive.Content
 				data-slot="drawer-content"
 				className={cn(
-					"fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[1.5rem] border-t border-line bg-surface-raised",
+					"fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col border-t border-line bg-surface-raised squircle-t squircle-m3 outline-none",
 					className,
 				)}
 				{...props}

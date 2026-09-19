@@ -1,5 +1,5 @@
 import { Search, Sparkles, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
 	type ProductKind,
 	type ProductSearchResult,
@@ -9,6 +9,7 @@ import {
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
+import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import { useAddPantryItem } from "../queries/use-pantry";
 import { QuickAddCustomForm } from "./quick-add-custom-form";
 import { QuickAddItemCard } from "./quick-add-item-card";
@@ -46,20 +47,6 @@ export function QuickAddSheet({
 		? searchQuery.isLoading
 		: staplesQuery.isLoading;
 
-	// Close on Escape key
-	useEffect(() => {
-		if (!isOpen) return;
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				onClose();
-			}
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [isOpen, onClose]);
-
-	if (!isOpen) return null;
-
 	const handleAdd = (product: ProductSearchResult) => {
 		addMutation.mutate(
 			{
@@ -81,41 +68,16 @@ export function QuickAddSheet({
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center">
-			{/* Backdrop */}
-			<div
-				className="fixed inset-0 bg-backdrop backdrop-blur-xs transition-opacity"
-				onClick={onClose}
-				aria-hidden="true"
-			/>
-
-			{/* Sheet Container */}
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label={t("pantry.quickAddTitle")}
-				className="relative z-10 w-full sm:max-w-lg bg-surface squircle-t-2xl sm:squircle-2xl border-t sm:border border-line/40 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
-			>
-				{/* Header */}
-				<div className="flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-line/20">
-					<div className="flex items-center gap-2">
-						<span className="font-bold text-content-strong text-base">
-							{t("pantry.quickAddTitle")}
-						</span>
-					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-8 w-8 p-0"
-						onClick={onClose}
-						aria-label={t("pantry.close")}
-					>
-						<X className="size-4" aria-hidden="true" />
-					</Button>
-				</div>
-
+		<ResponsiveModal
+			open={isOpen}
+			onOpenChange={(open) => {
+				if (!open) onClose();
+			}}
+			title={t("pantry.quickAddTitle")}
+		>
+			<div className="flex flex-col gap-4">
 				{/* Search & Kind Filters */}
-				<div className="p-4 pb-2 flex flex-col gap-3">
+				<div className="flex flex-col gap-3 pt-1">
 					<div className="relative flex items-center">
 						<Search
 							className="absolute left-3.5 size-4 text-content-subtle pointer-events-none"
@@ -181,7 +143,7 @@ export function QuickAddSheet({
 				</div>
 
 				{/* Content area: Custom Form OR Results */}
-				<div className="flex-1 overflow-y-auto p-4 pt-1 flex flex-col gap-2">
+				<div className="flex flex-col gap-2">
 					{showCustomForm ? (
 						<QuickAddCustomForm
 							householdId={householdId}
@@ -251,6 +213,6 @@ export function QuickAddSheet({
 					)}
 				</div>
 			</div>
-		</div>
+		</ResponsiveModal>
 	);
 }

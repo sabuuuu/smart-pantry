@@ -1,7 +1,7 @@
-import { Check, X } from "lucide-react";
-import { useEffect } from "react";
+import { Check } from "lucide-react";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
+import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import {
 	useAssignProductToCollection,
 	useCollections,
@@ -31,17 +31,6 @@ export function AssignCollectionDialog({
 	const assignMutation = useAssignProductToCollection();
 	const removeMutation = useRemoveProductFromCollection();
 
-	useEffect(() => {
-		if (!isOpen) return;
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [isOpen, onClose]);
-
-	if (!isOpen) return null;
-
 	const allCollections = allCollectionsQuery.data ?? [];
 	const productCollections = productCollectionsQuery.data ?? [];
 	const assignedIds = new Set(productCollections.map((c) => c.id));
@@ -57,40 +46,16 @@ export function AssignCollectionDialog({
 	const isPending = assignMutation.isPending || removeMutation.isPending;
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-			<div
-				className="fixed inset-0 bg-backdrop backdrop-blur-xs transition-opacity"
-				onClick={onClose}
-				aria-hidden="true"
-			/>
-
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label={t("pantry.assignCollectionTitle")}
-				className="relative z-10 w-full max-w-md bg-surface squircle squircle-m3 border border-line/40 shadow-2xl p-5 flex flex-col gap-4 max-h-[85vh] overflow-hidden"
-			>
-				<div className="flex items-center justify-between pb-2 border-b border-line/20">
-					<div className="flex flex-col min-w-0">
-						<h2 className="font-bold text-content-strong text-base">
-							{t("pantry.assignCollectionTitle")}
-						</h2>
-						<span className="text-xs text-content-muted truncate">
-							{productName}
-						</span>
-					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-8 w-8 p-0"
-						onClick={onClose}
-						aria-label={t("pantry.close")}
-					>
-						<X className="size-4" aria-hidden="true" />
-					</Button>
-				</div>
-
-				<div className="flex-1 overflow-y-auto flex flex-col gap-2 py-1">
+		<ResponsiveModal
+			open={isOpen}
+			onOpenChange={(open) => {
+				if (!open) onClose();
+			}}
+			title={t("pantry.assignCollectionTitle")}
+			description={productName}
+		>
+			<div className="flex flex-col gap-4">
+				<div className="flex flex-col gap-2 py-1">
 					{allCollections.map((c) => {
 						const isAssigned = assignedIds.has(c.id);
 
@@ -100,17 +65,17 @@ export function AssignCollectionDialog({
 								type="button"
 								disabled={isPending}
 								onClick={() => handleToggle(c.id)}
-								className={`flex items-center justify-between gap-3 p-3 rounded-lg border transition-all text-left ${
+								className={`flex items-center justify-between gap-3 p-3 squircle squircle-m18 border transition-all text-left ${
 									isAssigned
-										? "bg-brand-soft/40 border-brand text-content-strong"
-										: "bg-surface-raised border-line/30 text-content hover:border-line/60"
+										? "bg-brand-muted border-brand text-content-strong"
+										: "bg-surface border-line/30 text-content hover:border-line/60"
 								}`}
 							>
 								<span className="text-sm font-medium">{c.name}</span>
 								<div
-									className={`size-5 rounded flex items-center justify-center border transition-colors ${
+									className={`size-5 rounded-pill flex items-center justify-center border transition-colors ${
 										isAssigned
-											? "bg-brand border-brand text-white"
+											? "bg-brand border-brand text-brand-content"
 											: "border-line"
 									}`}
 								>
@@ -127,6 +92,6 @@ export function AssignCollectionDialog({
 					</Button>
 				</div>
 			</div>
-		</div>
+		</ResponsiveModal>
 	);
 }

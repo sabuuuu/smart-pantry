@@ -53,7 +53,7 @@ export function ResponsiveModal({
 			<Drawer open={open} onOpenChange={onOpenChange}>
 				<DrawerContent
 					className={cn(
-						"max-h-[90dvh] border-t border-line bg-surface-raised text-content",
+						"max-h-[90dvh] border-t border-line bg-surface-raised text-content squircle-t squircle-m3 outline-none",
 						className,
 					)}
 				>
@@ -78,7 +78,7 @@ export function ResponsiveModal({
 			<DialogContent
 				showCloseButton={showCloseButton}
 				className={cn(
-					"max-w-lg overflow-hidden border border-line bg-surface-raised p-0 text-content shadow-float squircle squircle-m3",
+					"max-w-lg overflow-hidden border border-line bg-surface-raised p-0 text-content shadow-float squircle squircle-m3 outline-none",
 					className,
 				)}
 			>

@@ -62,12 +62,13 @@ export function PantryList({ householdId, className }: PantryListProps) {
 		<div className={`flex flex-col gap-4 ${className ?? ""}`}>
 			{/* Action & Filter Bar */}
 			<div className="flex items-center justify-between gap-2">
-				<div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+				<div className="flex-1 min-w-0 flex items-center gap-1.5">
 					{collections.length > 0 ? (
 						<CollectionChips
 							collections={collections}
 							selectedId={selectedCollectionId}
 							onSelect={setSelectedCollectionId}
+							className="flex-1 min-w-0"
 						/>
 					) : null}
 

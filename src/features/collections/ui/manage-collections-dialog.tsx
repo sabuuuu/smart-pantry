@@ -1,8 +1,9 @@
 import { Check, Edit2, Plus, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
+import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import {
 	useCollections,
 	useCreateCollection,
@@ -30,17 +31,6 @@ export function ManageCollectionsDialog({
 	const [newName, setNewName] = useState("");
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editingName, setEditingName] = useState("");
-
-	useEffect(() => {
-		if (!isOpen) return;
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [isOpen, onClose]);
-
-	if (!isOpen) return null;
 
 	const collections = collectionsQuery.data ?? [];
 
@@ -84,41 +74,21 @@ export function ManageCollectionsDialog({
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-			<div
-				className="fixed inset-0 bg-backdrop backdrop-blur-xs transition-opacity"
-				onClick={onClose}
-				aria-hidden="true"
-			/>
-
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label={t("pantry.manageCollections")}
-				className="relative z-10 w-full max-w-md bg-surface squircle squircle-m3 border border-line/40 shadow-2xl p-5 flex flex-col gap-4 max-h-[85vh] overflow-hidden"
-			>
-				<div className="flex items-center justify-between pb-2 border-b border-line/20">
-					<h2 className="font-bold text-content-strong text-base">
-						{t("pantry.manageCollections")}
-					</h2>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-8 w-8 p-0"
-						onClick={onClose}
-						aria-label={t("pantry.close")}
-					>
-						<X className="size-4" aria-hidden="true" />
-					</Button>
-				</div>
-
+		<ResponsiveModal
+			open={isOpen}
+			onOpenChange={(open) => {
+				if (!open) onClose();
+			}}
+			title={t("pantry.manageCollections")}
+		>
+			<div className="flex flex-col gap-4">
 				{/* Add Collection Form */}
 				<form onSubmit={handleCreate} className="flex items-center gap-2">
 					<Input
 						value={newName}
 						onChange={(e) => setNewName(e.target.value)}
 						placeholder={t("pantry.collectionPlaceholder")}
-						className="h-10 text-sm bg-surface-raised flex-1"
+						className="h-10 text-sm bg-surface-sunken flex-1"
 					/>
 					<Button
 						type="submit"
@@ -199,6 +169,6 @@ export function ManageCollectionsDialog({
 					})}
 				</div>
 			</div>
-		</div>
+		</ResponsiveModal>
 	);
 }
