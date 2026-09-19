@@ -24,10 +24,21 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
-			{ name: "viewport", content: "width=device-width, initial-scale=1" },
+			{
+				name: "viewport",
+				content:
+					"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
+			},
 			{ title: "Smart Pantry" },
+			{ name: "theme-color", content: "#F0E7D5" },
+			{ name: "apple-mobile-web-app-capable", content: "yes" },
+			{ name: "apple-mobile-web-app-status-bar-style", content: "default" },
+			{ name: "apple-mobile-web-app-title", content: "Pantry" },
 		],
 		links: [
+			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+			{ rel: "apple-touch-icon", href: "/icon-192.png" },
+			{ rel: "manifest", href: "/manifest.webmanifest" },
 			// preconnect first: an @import in the CSS would queue the font behind
 			// the stylesheet parse, and this app is used on bad signal.
 			{ rel: "preconnect", href: "https://fonts.googleapis.com" },

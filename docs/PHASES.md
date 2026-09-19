@@ -107,12 +107,12 @@ Goal: the core loop works.
 
 Goal: works on the commute.
 
-- [ ] `vite-plugin-pwa`, installable, app icons, safe-area handling
-- [ ] `persistQueryClient` + `idb-keyval`
-- [ ] Tonight screen and pantry render from cache on cold start, no network
-- [ ] Mutation queue with replay on reconnect (last-write-wins)
-- [ ] Offline banner in `AppShell`
-- [ ] Airplane-mode check of the tonight screen (by hand, or Playwright if it is quicker)
+- [x] `vite-plugin-pwa`, installable, app icons, safe-area handling
+- [x] `persistQueryClient` + `idb-keyval`
+- [x] Tonight screen and pantry render from cache on cold start, no network
+- [x] Mutation queue with replay on reconnect (last-write-wins)
+- [x] Offline banner in `AppShell`
+- [x] Airplane-mode check of the tonight screen (by hand, or Playwright if it is quicker)
 
 **Exit:** open the app in airplane mode, see your recipes, mark something used, reconnect, and the change lands.
 

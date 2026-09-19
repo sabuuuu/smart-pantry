@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "~/shared/lib/utils";
 import { Navbar } from "~/shared/ui/navbar";
+import { OfflineBanner } from "~/shared/ui/offline-banner";
 
 /**
  * Page frame: safe-area padding for notched phones, a sticky header, and the
@@ -19,6 +20,7 @@ export function AppShell({
 }) {
 	return (
 		<div className="flex min-h-dvh flex-col bg-surface text-content">
+			<OfflineBanner />
 			{banner}
 			{header ? <Navbar maxWidth="max-w-5xl">{header}</Navbar> : null}
 			<main
