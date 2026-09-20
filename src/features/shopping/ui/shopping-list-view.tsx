@@ -69,12 +69,12 @@ export function ShoppingListView({
 						value={newLabel}
 						onChange={(e) => setNewLabel(e.target.value)}
 						placeholder={t("shopping.addItemPlaceholder")}
-						className="h-11 flex-1 bg-surface-card"
+						className="h-12 flex-1 bg-surface-raised shadow-xs"
 					/>
 					<Button
 						type="submit"
 						disabled={!newLabel.trim() || addItem.isPending}
-						className="h-11 px-4 gap-1.5 shrink-0"
+						className="h-12 px-4 gap-1.5 shrink-0"
 					>
 						<Plus className="size-4" />
 						<span>{t("shopping.add")}</span>
