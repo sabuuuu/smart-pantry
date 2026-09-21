@@ -8,6 +8,13 @@
 			"when": 1789567236121,
 			"tag": "0000_robust_revanche",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1789981851110,
+			"tag": "0001_ambitious_elektra",
+			"breakpoints": true
 		}
 	]
 }

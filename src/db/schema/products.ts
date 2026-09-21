@@ -56,6 +56,14 @@ export const productAliases = pgTable(
 	"product_aliases",
 	{
 		id: uuid().primaryKey().defaultRandom(),
+		/**
+		 * NULL means a seeded alias every household can match on. A value means a
+		 * household taught it: confirming "spaghettis -> Spaghetti" must not change
+		 * what anyone else's search finds.
+		 */
+		householdId: uuid().references(() => households.id, {
+			onDelete: "cascade",
+		}),
 		productId: uuid()
 			.notNull()
 			.references(() => products.id, { onDelete: "cascade" }),
@@ -65,11 +73,15 @@ export const productAliases = pgTable(
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(t) => [
-		unique("product_aliases_product_norm_key").on(t.productId, t.aliasNorm),
+		// nullsNotDistinct so the seeded (household-less) aliases dedupe too.
+		unique("product_aliases_household_product_norm_key")
+			.on(t.householdId, t.productId, t.aliasNorm)
+			.nullsNotDistinct(),
 		index("product_aliases_norm_trgm_idx").using(
 			"gin",
 			t.aliasNorm.op("gin_trgm_ops"),
 		),
+		index("product_aliases_household_idx").on(t.householdId),
 	],
 );
 

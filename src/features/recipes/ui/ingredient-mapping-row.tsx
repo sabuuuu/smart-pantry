@@ -52,6 +52,12 @@ export function IngredientMappingRow({
 			Boolean(showSearch && searchQuery.trim()),
 		);
 
+	/**
+	 * No alias is passed: the service derives the cleaned search term from the
+	 * raw line. Passing `rawText` wrote "400 g de spaghettis" into
+	 * `product_aliases`, which never trigram-matches a later search for
+	 * "spaghettis" — the learning layer stored noise instead of the term.
+	 */
 	const handleMap = (productId: string, alias?: string) => {
 		mapMutation.mutate({
 			householdId,
@@ -127,7 +133,7 @@ export function IngredientMappingRow({
 									key={c.id}
 									type="button"
 									disabled={isBusy}
-									onClick={() => handleMap(c.id, ingredient.rawText)}
+									onClick={() => handleMap(c.id)}
 									className="group inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-2.5 py-1 text-xs font-medium text-content hover:border-brand hover:bg-brand-muted hover:text-brand transition-all disabled:opacity-50"
 								>
 									<span>{c.name}</span>
@@ -184,7 +190,7 @@ export function IngredientMappingRow({
 										<button
 											key={p.id}
 											type="button"
-											onClick={() => handleMap(p.id, ingredient.rawText)}
+											onClick={() => handleMap(p.id)}
 											disabled={isBusy}
 											className="flex items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-surface-sunken transition-colors"
 										>

@@ -35,7 +35,10 @@ export async function findProductsByQuery(
 				alias,
 				similarity(alias_norm, norm(${query})) as sim
 			from product_aliases
-			where alias_norm % norm(${query}) or alias ilike '%' || ${query} || '%'
+			-- Seeded aliases (household_id is null) plus the ones this household
+			-- taught. Another household's learned synonyms must not leak in.
+			where (household_id is null or household_id = ${ctx.householdId})
+				and (alias_norm % norm(${query}) or alias ilike '%' || ${query} || '%')
 			order by product_id, sim desc
 		)
 		select
@@ -172,7 +175,9 @@ export async function insertCustomProduct(
 		.onConflictDoUpdate({
 			target: [products.householdId, products.nameNorm],
 			set: {
-				brand: input.brand ?? null,
+				// Only overwrite when a brand was actually supplied. Quick-adding
+				// "olive oil" with the brand left blank must not erase "Puget".
+				brand: sql`coalesce(${input.brand ?? null}, ${products.brand})`,
 				updatedAt: new Date(),
 			},
 		})
@@ -185,7 +190,15 @@ export async function insertCustomProduct(
 	return created;
 }
 
+/**
+ * Writes a learned alias, scoped to the household that confirmed it.
+ *
+ * Takes a `Ctx` like every other household-scoped write: an alias learned here
+ * must not change what another household's search returns. Seeded aliases are
+ * the only ones with a null household, and they are written by the seeder.
+ */
 export async function insertProductAlias(
+	ctx: Ctx,
 	productId: string,
 	alias: string,
 	lang = "en",
@@ -197,11 +210,16 @@ export async function insertProductAlias(
 	await exec
 		.insert(productAliases)
 		.values({
+			householdId: ctx.householdId,
 			productId,
 			alias: trimmed,
 			lang,
 		})
 		.onConflictDoNothing({
-			target: [productAliases.productId, productAliases.aliasNorm],
+			target: [
+				productAliases.householdId,
+				productAliases.productId,
+				productAliases.aliasNorm,
+			],
 		});
 }

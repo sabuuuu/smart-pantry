@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
@@ -13,41 +13,55 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 /**
- * The inline script in `__root.tsx` applies the stored theme before first paint;
- * this hook keeps React in step with it afterwards. Reads are wrapped because
- * `localStorage` throws in a private window with site data blocked.
+ * The DOM is the source of truth, not `localStorage`.
+ *
+ * The inline script in `__root.tsx` sets `data-theme` before first paint, and
+ * storage can throw or be empty in a private window — reading it back to decide
+ * the next theme meant the toggle computed "light -> dark" forever and the user
+ * could never get back to light.
  */
-export function readStoredTheme(): Theme {
+function readAppliedTheme(): Theme {
+	if (typeof document === "undefined") return DEFAULT_THEME;
+	const applied = document.documentElement.dataset.theme;
+	return isTheme(applied) ? applied : DEFAULT_THEME;
+}
+
+/**
+ * One store for every `useTheme` caller. `Navbar` renders two `ThemeToggle`s
+ * (desktop and mobile); with per-instance state, toggling one left the other's
+ * icon and `aria-label` inverted after a viewport change.
+ */
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void): () => void {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+
+export function applyTheme(next: Theme): void {
+	document.documentElement.dataset.theme = next;
 	try {
-		const stored = localStorage.getItem(THEME_STORAGE_KEY);
-		return isTheme(stored) ? stored : DEFAULT_THEME;
+		localStorage.setItem(THEME_STORAGE_KEY, next);
 	} catch {
-		return DEFAULT_THEME;
+		// Storage blocked: the theme still holds for this session.
 	}
+	for (const listener of listeners) listener();
 }
 
 export function useTheme() {
-	const [theme, setThemeState] = useState<Theme>(DEFAULT_THEME);
+	const theme = useSyncExternalStore(
+		subscribe,
+		readAppliedTheme,
+		() => DEFAULT_THEME,
+	);
 
-	// Runs after hydration: the DOM already has the right theme, so this only
-	// syncs React's copy and never causes a visible flip.
-	useEffect(() => {
-		setThemeState(readStoredTheme());
-	}, []);
-
-	const setTheme = useCallback((next: Theme) => {
-		setThemeState(next);
-		document.documentElement.dataset.theme = next;
-		try {
-			localStorage.setItem(THEME_STORAGE_KEY, next);
-		} catch {
-			// A viewer who blocks storage still gets the theme for this session.
-		}
-	}, []);
+	const setTheme = useCallback((next: Theme) => applyTheme(next), []);
 
 	const toggleTheme = useCallback(() => {
-		setTheme(readStoredTheme() === "dark" ? "light" : "dark");
-	}, [setTheme]);
+		applyTheme(readAppliedTheme() === "dark" ? "light" : "dark");
+	}, []);
 
 	return { theme, setTheme, toggleTheme };
 }

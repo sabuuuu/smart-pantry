@@ -58,10 +58,11 @@ export function useCreateCustomProduct() {
 	return useMutation({
 		mutationFn: (input: CreateCustomProductInput) =>
 			createCustomProductFn({ data: input }),
-		onSuccess: (_data, variables) => {
-			queryClient.invalidateQueries({
-				queryKey: [...productKeys.all, variables.householdId],
-			});
+		onSuccess: () => {
+			// Real keys are ["products","search",...] / ["products","staples",...].
+			// Prefixing with householdId compared index 1 against "search" and
+			// matched nothing, so a new custom product never appeared in the list.
+			queryClient.invalidateQueries({ queryKey: productKeys.all });
 		},
 	});
 }

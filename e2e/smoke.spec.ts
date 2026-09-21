@@ -18,6 +18,9 @@ test("signed-out visitors get the landing page, with theme tokens applied", asyn
 
 test("the theme toggle survives a reload", async ({ page }) => {
 	await page.goto("/");
+	// The button is in the SSR markup before React attaches its handler; without
+	// this the click lands on inert HTML and silently does nothing.
+	await page.waitForLoadState("networkidle");
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
 	await page.getByRole("button", { name: /switch to dark/i }).click();

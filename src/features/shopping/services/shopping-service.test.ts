@@ -71,9 +71,10 @@ describe("shopping-service", () => {
 				checkedAt: new Date(),
 				createdAt: new Date(),
 			};
-			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue(
-				updatedRow,
-			);
+			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue({
+				item: updatedRow,
+				changed: true,
+			});
 			vi.spyOn(pantryServer, "upsertPantryItem").mockResolvedValue({} as never);
 			// Milk already lives in the fridge — checking it off must flip that row,
 			// not create a second one at a hardcoded "pantry" location.
@@ -110,9 +111,10 @@ describe("shopping-service", () => {
 				checkedAt: null,
 				createdAt: new Date(),
 			};
-			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue(
-				updatedRow,
-			);
+			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue({
+				item: updatedRow,
+				changed: true,
+			});
 
 			await toggleShoppingItem(mockCtx, "item-1", false);
 			expect(pantryServer.upsertPantryItem).not.toHaveBeenCalled();
@@ -134,9 +136,10 @@ describe("shopping-service", () => {
 				checkedAt: new Date(),
 				createdAt: new Date(),
 			};
-			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue(
-				updatedRow,
-			);
+			vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue({
+				item: updatedRow,
+				changed: true,
+			});
 
 			await toggleShoppingItem(mockCtx, "item-2", true);
 			expect(pantryServer.upsertPantryItem).not.toHaveBeenCalled();
@@ -149,5 +152,36 @@ describe("shopping-service", () => {
 			const result = await clearChecked(mockCtx);
 			expect(result).toEqual({ clearedCount: 3 });
 		});
+	});
+});
+
+describe("toggleShoppingItem — redundant toggles", () => {
+	it("does not re-stock the pantry when nothing transitioned", async () => {
+		const row = {
+			id: "item-1",
+			householdId: mockCtx.householdId,
+			productId: "prod-milk",
+			label: "Milk",
+			reason: "recipe" as const,
+			sourceRecipeId: null,
+			quantity: null,
+			unit: null,
+			isChecked: true,
+			addedBy: mockCtx.userId,
+			checkedBy: mockCtx.userId,
+			checkedAt: new Date(),
+			createdAt: new Date(),
+		};
+		vi.spyOn(queries, "updateShoppingItemChecked").mockResolvedValue({
+			item: row,
+			changed: false,
+		});
+		vi.spyOn(pantryServer, "upsertPantryItem").mockResolvedValue({} as never);
+
+		const res = await toggleShoppingItem(mockCtx, "item-1", true);
+
+		expect(res).toEqual(row);
+		// Otherwise every re-check appends another `bought` row to consumption_log.
+		expect(pantryServer.upsertPantryItem).not.toHaveBeenCalled();
 	});
 });

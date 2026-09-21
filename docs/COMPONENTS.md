@@ -59,13 +59,14 @@ change the token it points at.
 |---|---|---|---|
 | `AppShell` | Page frame: safe-area padding, sticky header slot, banner slot. | `header` · `banner` · `className` | login, onboarding, household |
 | `EmptyState` | Icon + title + body + optional action. Receives resolved strings, never keys. | `icon` · `title` · `body` · `action` | onboarding |
-| `OfflineBanner` | "You're offline" strip for `AppShell`'s banner slot. | `message` | `AppShell` |
+| `OfflineBanner` | "You're offline" strip. Reads `useOnlineStatus()` itself and renders nothing when online. | `className` | `AppShell` |
 | `NotFound` | The router's `defaultNotFoundComponent`. `EmptyState` + link home. | — | `router.tsx` |
 | `ResponsiveModal` | Adaptive modal: `Dialog` on desktop (`>= 768px`), `Drawer` on mobile (`< 768px`). | `open` · `onOpenChange` · `title` · `description` · `children` · `hideHeader` · `showCloseButton` · `className` | modals, collections |
+| `MenuToggleIcon` | Animated hamburger ↔ close mark for the mobile nav trigger. | `open` · `duration` · `className` | `Navbar` |
 | `Navbar` | Sticky responsive navbar with scroll elevation, mobile animated drawer, and theme toggle. | `brand` · `links` · `children` · `showAuthButtons` · `className` · `maxWidth` | landing, app-shell |
 
-> `AppShell` has **no bottom navigation yet** (Phase 2, when there is more than
-> one destination) and nothing fills its `banner` slot yet (Phase 4, offline).
+> `AppShell` has **no bottom navigation yet** — `Navbar` covers navigation for
+> now. Its `banner` slot carries `OfflineBanner` since Phase 4.
 
 ---
 

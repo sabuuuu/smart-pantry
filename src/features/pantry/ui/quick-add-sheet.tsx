@@ -6,6 +6,7 @@ import {
 	useProductSearch,
 	useStaples,
 } from "~/features/products";
+import { useDebounced } from "~/shared/hooks/use-debounced";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
@@ -36,7 +37,12 @@ export function QuickAddSheet({
 	const addMutation = useAddPantryItem();
 
 	const isSearching = query.trim().length > 0;
-	const searchQuery = useProductSearch(householdId, query, selectedKind);
+	const debouncedQuery = useDebounced(query);
+	const searchQuery = useProductSearch(
+		householdId,
+		debouncedQuery,
+		selectedKind,
+	);
 	const staplesQuery = useStaples(householdId, selectedKind);
 
 	const results = isSearching

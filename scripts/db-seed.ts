@@ -53,6 +53,8 @@ async function seed() {
 			await db
 				.insert(productAliases)
 				.values({
+					// Seeded aliases are global: null household, matchable by everyone.
+					householdId: null,
 					productId: existing.id,
 					alias: aliasItem.alias,
 					lang: aliasItem.lang ?? "fr",

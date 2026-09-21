@@ -2,6 +2,7 @@ import { Search, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { ProductKind } from "~/db/schema/products.ts";
+import { useDebounced } from "~/shared/hooks/use-debounced";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
@@ -28,7 +29,10 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 		new Set(),
 	);
 
-	const search = useInShopSearch(householdId, query, selectedKind);
+	// Debounced: the raw value drives the input, the settled one drives the
+	// trigram scan. Typing "tomates" used to issue seven searches.
+	const debouncedQuery = useDebounced(query);
+	const search = useInShopSearch(householdId, debouncedQuery, selectedKind);
 	const addMutation = useAddPantryItem();
 	const setStatusMutation = useSetPantryItemStatus();
 

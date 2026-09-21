@@ -195,3 +195,23 @@ away:
   restore resolves.
 **Cost:** any mutation that must survive a reload has to be given a
 `mutationKey` and a registered default. Ordinary online-only mutations do not.
+
+### D19 — Learned aliases are household-scoped; seeded ones are global
+`product_aliases.householdId` is nullable, exactly like `products.householdId`:
+**NULL is a seeded alias every household matches on**, a value is one a household
+taught by confirming an ingredient mapping. Unique is
+`(householdId, productId, aliasNorm)` with `NULLS NOT DISTINCT` so the seeded
+rows still dedupe, and both trigram searches filter
+`household_id is null or household_id = ctx`.
+
+Before this, every confirmed mapping wrote a global row. One household mapping
+"spaghettis" changed what every other household's search returned, with nothing
+to indicate it — a search returning one extra product looks like a search
+working. `insertProductAlias` now takes a `Ctx` like every other
+household-scoped write, so the omission is a compile error rather than a leak.
+
+Aliases are written from the cleaned search term, never the raw ingredient line:
+`"400 g de spaghettis"` would never trigram-match a later search for
+`"spaghettis"`, so the learning layer was storing noise.
+**Cost:** two households confirming the same synonym store two rows. That is the
+point — the alternative is one household deciding for everyone.

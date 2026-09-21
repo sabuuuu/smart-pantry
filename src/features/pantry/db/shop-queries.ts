@@ -78,7 +78,10 @@ export async function findInShopProducts(
 				alias,
 				similarity(alias_norm, norm(${trimmed})) as sim
 			from product_aliases
-			where alias_norm % norm(${trimmed}) or alias ilike '%' || ${trimmed} || '%'
+			-- Seeded aliases (household_id is null) plus the ones this household
+			-- taught. Another household's learned synonyms must not leak in.
+			where (household_id is null or household_id = ${ctx.householdId})
+				and (alias_norm % norm(${trimmed}) or alias ilike '%' || ${trimmed} || '%')
 			order by product_id, sim desc
 		),
 		matched_products as (

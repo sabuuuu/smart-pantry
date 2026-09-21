@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
 import { products, recipes, shoppingItems } from "~/db/schema";
 import type { Ctx } from "~/features/household";
@@ -158,6 +158,9 @@ export async function updateShoppingItemChecked(
 	isChecked: boolean,
 	exec: Executor = getDb(),
 ) {
+	// `ne(isChecked)` makes this a real transition, not an idempotent write:
+	// a redundant toggle returns null, so the caller does not re-stock the
+	// pantry or append another `bought` row to the consumption log.
 	const [updated] = await exec
 		.update(shoppingItems)
 		.set({
@@ -169,11 +172,27 @@ export async function updateShoppingItemChecked(
 			and(
 				eq(shoppingItems.id, itemId),
 				eq(shoppingItems.householdId, ctx.householdId),
+				ne(shoppingItems.isChecked, isChecked),
 			),
 		)
 		.returning();
 
-	return updated ?? null;
+	if (updated) return { item: updated, changed: true as const };
+
+	// Already in the requested state — hand it back, but tell the caller nothing
+	// transitioned so it skips the pantry write and the consumption row.
+	const [current] = await exec
+		.select()
+		.from(shoppingItems)
+		.where(
+			and(
+				eq(shoppingItems.id, itemId),
+				eq(shoppingItems.householdId, ctx.householdId),
+			),
+		)
+		.limit(1);
+
+	return current ? { item: current, changed: false as const } : null;
 }
 
 export async function deleteCheckedShoppingItems(

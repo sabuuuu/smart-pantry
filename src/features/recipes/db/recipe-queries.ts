@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
 import { products } from "~/db/schema/products";
 import {
@@ -34,7 +34,9 @@ export async function findRecipesByHousehold(
 
 	if (recipeList.length === 0) return [];
 
-	const recipeIds = new Set(recipeList.map((r) => r.id));
+	const recipeIds = recipeList.map((r) => r.id);
+	// Scoped in SQL, not in JS: without the `where` this pulled every household's
+	// ingredient rows across the wire and filtered them here.
 	const allIngredientsRows = await db
 		.select({
 			ingredient: recipeIngredients,
@@ -46,12 +48,12 @@ export async function findRecipesByHousehold(
 		})
 		.from(recipeIngredients)
 		.leftJoin(products, eq(recipeIngredients.productId, products.id))
+		.where(inArray(recipeIngredients.recipeId, recipeIds))
 		.orderBy(recipeIngredients.position);
 
 	// Group ingredients by recipeId
 	const ingredientsByRecipe = new Map<string, RecipeIngredientDetail[]>();
 	for (const row of allIngredientsRows) {
-		if (!recipeIds.has(row.ingredient.recipeId)) continue;
 		const list = ingredientsByRecipe.get(row.ingredient.recipeId) ?? [];
 		list.push({
 			...row.ingredient,

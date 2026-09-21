@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { pantryKeys } from "~/features/pantry";
 import { recipeKeys } from "~/features/recipes";
 import type {
@@ -16,6 +21,18 @@ import {
 } from "../server/shopping-fns";
 
 import type { ShoppingItemWithProduct } from "../types";
+
+/** See `registerPantryMutationDefaults` — same reason: paused mutations carry no fn. */
+export const shoppingMutationKeys = {
+	toggle: ["shopping", "toggle"] as const,
+};
+
+export function registerShoppingMutationDefaults(queryClient: QueryClient) {
+	queryClient.setMutationDefaults(shoppingMutationKeys.toggle, {
+		mutationFn: (input: ToggleShoppingItemInput) =>
+			toggleShoppingItemFn({ data: input }),
+	});
+}
 
 export const shoppingKeys = {
 	all: ["shopping"] as const,
@@ -62,9 +79,37 @@ export function useToggleShoppingItem() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		mutationKey: shoppingMutationKeys.toggle,
 		mutationFn: (input: ToggleShoppingItemInput) =>
 			toggleShoppingItemFn({ data: input }),
-		onSuccess: () => {
+		// Ticking items off happens in the shop, which is where the signal is
+		// worst. Offline the mutation pauses, so the row must tick immediately.
+		onMutate: async (input) => {
+			await queryClient.cancelQueries({ queryKey: shoppingKeys.all });
+			const previous = queryClient.getQueriesData({
+				queryKey: shoppingKeys.all,
+			});
+
+			for (const [key, data] of previous) {
+				if (!Array.isArray(data)) continue;
+				queryClient.setQueryData(
+					key,
+					data.map((row) =>
+						isShoppingRow(row) && row.id === input.itemId
+							? { ...row, isChecked: input.isChecked }
+							: row,
+					),
+				);
+			}
+
+			return { previous };
+		},
+		onError: (_error, _input, context) => {
+			for (const [key, data] of context?.previous ?? []) {
+				queryClient.setQueryData(key, data);
+			}
+		},
+		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 			// Checking off an item updates pantry item status to in_stock
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
@@ -83,4 +128,10 @@ export function useClearCheckedShoppingItems() {
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 		},
 	});
+}
+
+function isShoppingRow(
+	row: unknown,
+): row is { id: string; isChecked: boolean } {
+	return typeof row === "object" && row !== null && "id" in row;
 }

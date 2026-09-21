@@ -6,6 +6,9 @@ Always applies.
 
 - **200 lines** = soft limit. Look for a split.
 - **300 lines** = hard limit. Split before committing.
+- **Seed data and other generated/tabular constants are exempt.** A catalog is a
+  list, not a function; splitting `db/seeds/*.ts` at an arbitrary row makes it
+  harder to scan, not easier.
 - One React component per file. Sub-components only if private and tiny.
 - A function longer than 50 lines needs a reason.
 

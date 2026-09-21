@@ -147,7 +147,7 @@ export async function mapIngredient(
 	const aliasToWrite =
 		input.alias?.trim() || extractSearchTermFromIngredient(updated.rawText);
 	if (aliasToWrite && aliasToWrite.length >= 2) {
-		await insertProductAlias(input.productId, aliasToWrite, lang);
+		await insertProductAlias(ctx, input.productId, aliasToWrite, lang);
 	}
 
 	return updated;

@@ -8,7 +8,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 import { getSessionOrNull } from "~/features/household";
 import type { RouterContext } from "~/router";
-import { DEFAULT_THEME, THEME_STORAGE_KEY } from "~/shared/hooks/use-theme";
+import { THEME_STORAGE_KEY, useTheme } from "~/shared/hooks/use-theme";
 import { DEFAULT_LOCALE, LocaleProvider } from "~/shared/i18n";
 
 import appCss from "../styles/app.css?url";
@@ -59,10 +59,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootDocument({ children }: { children: ReactNode }) {
 	const { session } = Route.useRouteContext();
 	const locale = session?.locale ?? DEFAULT_LOCALE;
+	// Rendered from the store, not hardcoded: React owns this attribute, so a
+	// re-render cannot write the default back over a toggled theme.
+	const { theme } = useTheme();
 
 	return (
-		// The inline script below rewrites data-theme before React hydrates.
-		<html lang={locale} data-theme={DEFAULT_THEME} suppressHydrationWarning>
+		// The inline script below sets data-theme before React hydrates; SSR always
+		// renders the default, hence suppressHydrationWarning.
+		<html lang={locale} data-theme={theme} suppressHydrationWarning>
 			<head>
 				<HeadContent />
 				{/* Runs before first paint, so a dark-mode user never sees an oat flash. */}

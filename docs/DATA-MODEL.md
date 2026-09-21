@@ -39,10 +39,21 @@ Index on `userId` for "my households".
   `shelfLifeOpened`.
 - `brand`, `imageUrl`, `defaultUnit`, `defaultLocation`.
 
-**productAliases** — `productId`, `alias`, `aliasNorm` (generated, GIN trigram),
-`lang`. Unique on `(productId, aliasNorm)`.
+**productAliases** — `householdId` **nullable**, `productId`, `alias`,
+`aliasNorm` (generated, GIN trigram), `lang`.
+Unique on `(householdId, productId, aliasNorm)` with `NULLS NOT DISTINCT`, so
+seeded aliases dedupe too.
+
 This is the learning layer: every confirmed fuzzy match writes a row, so the
-system stops asking.
+system stops asking. `householdId` is scoped the same way `products.householdId`
+is — **NULL means a seeded alias everyone matches on**, a value means one
+household taught it. Searches match `household_id is null or household_id = ctx`.
+Without that split, confirming "spaghettis → Spaghetti" silently changed what
+every other household's search returned, and nothing errored to say so.
+
+Aliases are written from the cleaned search term, never the raw ingredient line:
+storing "400 g de spaghettis" would never trigram-match a later search for
+"spaghettis".
 
 ## Pantry — `schema/pantry.ts`
 

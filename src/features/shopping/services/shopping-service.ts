@@ -44,12 +44,14 @@ export async function toggleShoppingItem(
 	itemId: string,
 	isChecked: boolean,
 ) {
-	const updated = await updateShoppingItemChecked(ctx, itemId, isChecked);
-	if (!updated) return null;
+	const result = await updateShoppingItemChecked(ctx, itemId, isChecked);
+	if (!result) return null;
 
-	// When checked off, flip the product's existing pantry row to in_stock rather
-	// than creating a second one at a hardcoded location.
-	if (isChecked && updated.productId) {
+	const { item: updated, changed } = result;
+
+	// Only on a real transition, and into the product's existing pantry row
+	// rather than a second one at a hardcoded location.
+	if (changed && isChecked && updated.productId) {
 		const location = await findTargetLocationForProduct(ctx, updated.productId);
 		await upsertPantryItem(ctx, {
 			productId: updated.productId,

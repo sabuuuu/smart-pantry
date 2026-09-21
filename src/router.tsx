@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { registerPantryMutationDefaults } from "~/features/pantry/queries/use-pantry";
+import { registerShoppingMutationDefaults } from "~/features/shopping/queries/use-shopping";
 import { initQueryPersister } from "~/shared/lib/persist-client";
 import { registerServiceWorker } from "~/shared/lib/register-sw";
 import { NotFound } from "~/shared/ui/not-found";
@@ -28,6 +29,7 @@ export function getRouter() {
 	// Defaults must be registered before restore, or a rehydrated paused
 	// mutation has no function to resume with.
 	registerPantryMutationDefaults(queryClient);
+	registerShoppingMutationDefaults(queryClient);
 	initQueryPersister(queryClient);
 	registerServiceWorker();
 
