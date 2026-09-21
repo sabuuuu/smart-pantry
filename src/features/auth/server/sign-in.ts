@@ -1,11 +1,32 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestUrl } from "@tanstack/react-start/server";
+import { getRequestHeader, getRequestUrl } from "@tanstack/react-start/server";
+import { getEnv } from "~/env";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import { signInSchema } from "../schema";
 import { getSupabaseServerClient } from "./supabase-server";
 
+/**
+ * The origin Supabase should send the user back to.
+ */
+function siteOrigin(): string {
+	const configured = getEnv().SITE_URL;
+	if (configured) return configured;
+
+	const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
+	if (host) {
+		const proto =
+			getRequestHeader("x-forwarded-proto") ??
+			(host.startsWith("localhost") || host.startsWith("127.0.0.1")
+				? "http"
+				: "https");
+		return `${proto}://${host}`;
+	}
+
+	return getRequestUrl().origin;
+}
+
 function callbackUrl(): string {
-	return new URL("/auth/callback", getRequestUrl()).toString();
+	return new URL("/auth/callback", siteOrigin()).toString();
 }
 
 export const requestMagicLink = createServerFn({ method: "POST" })

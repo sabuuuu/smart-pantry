@@ -7,6 +7,8 @@ import { Card } from "~/shared/ui/card";
 import { ThemeToggle } from "~/shared/ui/theme-toggle";
 
 export const Route = createFileRoute("/login")({
+	validateSearch: (search: Record<string, unknown>): { reason?: string } =>
+		typeof search.reason === "string" ? { reason: search.reason } : {},
 	loader: ({ context }) => {
 		if (!context.session) return;
 
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
 	const { t } = useTranslation();
+	const { reason } = Route.useSearch();
 
 	return (
 		<div className="flex min-h-dvh flex-col bg-surface text-content">
@@ -112,7 +115,7 @@ function LoginPage() {
 								</p>
 							</div>
 
-							<SignInForm />
+							<SignInForm reason={reason} />
 						</Card>
 					</div>
 				</div>

@@ -24,6 +24,10 @@ export const auth = {
 	stat3Value: "Shared",
 	stat3Label: "whole household",
 	footerTagline: "Smart Pantry · One glance, sorted.",
+	linkProblemTitle: "That link didn't work",
+	linkExpired:
+		"Magic links are single-use and expire after an hour. Request a new one below.",
+	linkGeneric: "Something went wrong signing you in. Request a new link below.",
 } satisfies MessageTree;
 
 export type Auth = typeof auth;

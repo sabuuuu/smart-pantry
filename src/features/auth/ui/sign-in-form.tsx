@@ -7,7 +7,7 @@ import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
 import { requestMagicLink, startGoogleOAuth } from "../server/sign-in";
 
-export function SignInForm() {
+export function SignInForm({ reason }: { reason?: string }) {
 	const { t } = useTranslation();
 	const [email, setEmail] = useState("");
 
@@ -32,6 +32,21 @@ export function SignInForm() {
 
 	return (
 		<div className="flex flex-col gap-4">
+			{reason ? (
+				<div
+					role="alert"
+					className="squircle border border-destructive/30 bg-destructive/10 px-4 py-3"
+				>
+					<p className="text-sm font-medium text-destructive">
+						{t("auth.linkProblemTitle")}
+					</p>
+					<p className="mt-0.5 text-sm text-content-muted">
+						{reason === "otp_expired"
+							? t("auth.linkExpired")
+							: t("auth.linkGeneric")}
+					</p>
+				</div>
+			) : null}
 			<form
 				className="flex flex-col gap-4"
 				onSubmit={(event) => {

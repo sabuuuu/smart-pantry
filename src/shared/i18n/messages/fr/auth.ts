@@ -25,4 +25,8 @@ export const auth: Auth = {
 	stat3Value: "Partagé",
 	stat3Label: "tout le foyer",
 	footerTagline: "Smart Pantry · Un coup d'œil, réglé.",
+	linkProblemTitle: "Ce lien n'a pas fonctionné",
+	linkExpired:
+		"Les liens sont à usage unique et expirent au bout d'une heure. Demandez-en un nouveau ci-dessous.",
+	linkGeneric: "La connexion a échoué. Demandez un nouveau lien ci-dessous.",
 };

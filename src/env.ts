@@ -5,6 +5,12 @@ const schema = z.object({
 	DIRECT_URL: z.url(),
 	SUPABASE_URL: z.url(),
 	SUPABASE_ANON_KEY: z.string().min(1),
+	/**
+	 * The public origin this deployment answers on, e.g.
+	 * `https://smart-pantry-sigma.vercel.app`. Optional: falls back to the
+	 * request's forwarded origin.
+	 */
+	SITE_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
