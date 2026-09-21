@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { ProductKind } from "~/db/schema/products.ts";
 import type { AddPantryItemInput, RemovePantryItemInput } from "../schema";
@@ -10,6 +15,28 @@ import {
 	searchInShopFn,
 	setPantryItemStatusFn,
 } from "../server/pantry-fns";
+
+/**
+ * Mutation keys are needed so a mutation paused offline can be matched back to
+ * its `mutationFn` after a reload — a dehydrated mutation carries no function.
+ */
+export const pantryMutationKeys = {
+	setStatus: ["pantry", "setStatus"] as const,
+};
+
+/** Called once at client start, so persisted mutations know what to re-run. */
+export function registerPantryMutationDefaults(queryClient: QueryClient) {
+	queryClient.setMutationDefaults(pantryMutationKeys.setStatus, {
+		mutationFn: (input: SetStatusInput) =>
+			setPantryItemStatusFn({ data: input }),
+	});
+}
+
+export type SetStatusInput = {
+	householdId: string;
+	itemId: string;
+	status: StockStatus;
+};
 
 export const pantryKeys = {
 	all: ["pantry"] as const,
@@ -61,15 +88,49 @@ export function useSetPantryItemStatus() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (input: {
-			householdId: string;
-			itemId: string;
-			status: StockStatus;
-		}) => setPantryItemStatusFn({ data: input }),
-		onSuccess: () => {
+		mutationKey: pantryMutationKeys.setStatus,
+		mutationFn: (input: SetStatusInput) =>
+			setPantryItemStatusFn({ data: input }),
+		// Offline the mutation pauses, so without this the tap does nothing
+		// visible — the one interaction most likely to happen on a commute.
+		onMutate: async (input) => {
+			await queryClient.cancelQueries({ queryKey: pantryKeys.all });
+			const previous = queryClient.getQueriesData({ queryKey: pantryKeys.all });
+
+			for (const [key, data] of previous) {
+				if (!Array.isArray(data)) continue;
+				queryClient.setQueryData(
+					key,
+					data.map((row) =>
+						isPantryRow(row) && row.item.id === input.itemId
+							? { ...row, item: { ...row.item, status: input.status } }
+							: row,
+					),
+				);
+			}
+
+			return { previous };
+		},
+		onError: (_error, _input, context) => {
+			for (const [key, data] of context?.previous ?? []) {
+				queryClient.setQueryData(key, data);
+			}
+		},
+		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
 	});
+}
+
+function isPantryRow(
+	row: unknown,
+): row is { item: { id: string; status: StockStatus } } {
+	return (
+		typeof row === "object" &&
+		row !== null &&
+		"item" in row &&
+		typeof (row as { item: unknown }).item === "object"
+	);
 }
 
 export function useOpenPantryItem() {

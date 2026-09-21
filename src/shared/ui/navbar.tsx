@@ -131,7 +131,7 @@ export function Navbar({
 										className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10"
 										onClick={() => setOpen(!open)}
 										aria-expanded={open}
-										aria-label={open ? t("common.close") : t("common.search")}
+										aria-label={open ? t("common.close") : t("common.menu")}
 									>
 										<MenuToggleIcon
 											open={open}

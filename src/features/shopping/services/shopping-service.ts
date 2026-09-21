@@ -1,5 +1,8 @@
 import type { Ctx } from "~/features/household";
-import { upsertPantryItem } from "~/features/pantry/server";
+import {
+	findTargetLocationForProduct,
+	upsertPantryItem,
+} from "~/features/pantry/server";
 import { getMissingForRecipe } from "~/features/recipes/server";
 import {
 	deleteCheckedShoppingItems,
@@ -44,11 +47,13 @@ export async function toggleShoppingItem(
 	const updated = await updateShoppingItemChecked(ctx, itemId, isChecked);
 	if (!updated) return null;
 
-	// When checked off, if item is mapped to a product, update pantry status to in_stock
+	// When checked off, flip the product's existing pantry row to in_stock rather
+	// than creating a second one at a hardcoded location.
 	if (isChecked && updated.productId) {
+		const location = await findTargetLocationForProduct(ctx, updated.productId);
 		await upsertPantryItem(ctx, {
 			productId: updated.productId,
-			location: "pantry",
+			location,
 			status: "in_stock",
 		});
 	}

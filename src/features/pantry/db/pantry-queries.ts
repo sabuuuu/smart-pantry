@@ -210,3 +210,37 @@ export async function deletePantryItem(
 
 	return deleted.length > 0;
 }
+
+/**
+ * Where a product should land in the pantry.
+ *
+ * `pantry_items` is unique on (household, product, location), so writing a
+ * hardcoded location creates a *second* row for a product already stocked
+ * somewhere else — the list then shows it twice with conflicting statuses.
+ * Prefer the row that already exists, then the product's default, then pantry.
+ */
+export async function findTargetLocationForProduct(
+	ctx: Ctx,
+	productId: string,
+	exec: Executor = getDb(),
+): Promise<StorageLocation> {
+	const [existing] = await exec
+		.select({ location: pantryItems.location })
+		.from(pantryItems)
+		.where(
+			and(
+				eq(pantryItems.householdId, ctx.householdId),
+				eq(pantryItems.productId, productId),
+			),
+		)
+		.limit(1);
+	if (existing) return existing.location;
+
+	const [product] = await exec
+		.select({ defaultLocation: products.defaultLocation })
+		.from(products)
+		.where(eq(products.id, productId))
+		.limit(1);
+
+	return product?.defaultLocation ?? "pantry";
+}

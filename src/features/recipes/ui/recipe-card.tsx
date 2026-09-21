@@ -45,7 +45,7 @@ export function RecipeCard({
 	return (
 		<div
 			className={cn(
-				"group relative flex flex-col justify-between gap-3 p-4 text-left bg-surface-card border border-border-subtle squircle squircle-m22 shadow-soft hover:shadow-hover hover:border-brand/40 transition-all",
+				"group relative flex flex-col justify-between gap-3 p-4 text-left bg-surface-raised border border-line squircle squircle-m2 shadow-soft hover:shadow-card hover:border-brand/40 transition-all",
 				className,
 			)}
 		>
@@ -109,7 +109,7 @@ export function RecipeCard({
 				) : null}
 			</div>
 
-			<div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border-subtle/60">
+			<div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line/60">
 				<Badge tone={verdictConfig.tone} className="gap-1.5 py-1 px-2.5">
 					<VerdictIcon className="size-3.5" aria-hidden="true" />
 					<span>{verdictConfig.label}</span>

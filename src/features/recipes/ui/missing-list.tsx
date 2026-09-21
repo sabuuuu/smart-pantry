@@ -46,8 +46,8 @@ export function MissingList({
 	if (isLoading) {
 		return (
 			<div className={cn("flex flex-col gap-2 py-4", className)}>
-				<div className="h-10 bg-surface-sunken squircle squircle-m14 animate-pulse" />
-				<div className="h-10 bg-surface-sunken squircle squircle-m14 animate-pulse" />
+				<div className="h-10 bg-surface-sunken squircle squircle-m15 animate-pulse" />
+				<div className="h-10 bg-surface-sunken squircle squircle-m15 animate-pulse" />
 			</div>
 		);
 	}
@@ -78,7 +78,7 @@ export function MissingList({
 				{missing.map((item: MissingIngredient) => (
 					<div
 						key={item.ingredientId}
-						className="flex items-center justify-between gap-3 p-3 bg-surface-card border border-border-subtle squircle squircle-m18 shadow-soft"
+						className="flex items-center justify-between gap-3 p-3 bg-surface-raised border border-line squircle squircle-m18 shadow-soft"
 					>
 						<div className="flex flex-col min-w-0">
 							<span className="text-sm font-medium text-content-strong truncate">

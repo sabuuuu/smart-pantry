@@ -25,10 +25,15 @@ export function createIdbPersister(
 export function initQueryPersister(queryClient: QueryClient) {
 	if (typeof window === "undefined") return;
 
-	persistQueryClient({
+	const [, restored] = persistQueryClient({
 		queryClient,
 		persister: createIdbPersister(),
 		maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days retention for offline commute
 		buster: "v1",
 	});
+
+	// Mutations paused offline are dehydrated to IndexedDB, but hydrate() alone
+	// never runs them again — without this the write made on the commute is
+	// restored into the cache and then silently forgotten.
+	void restored.then(() => queryClient.resumePausedMutations());
 }

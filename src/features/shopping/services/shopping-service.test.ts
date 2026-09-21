@@ -75,12 +75,21 @@ describe("shopping-service", () => {
 				updatedRow,
 			);
 			vi.spyOn(pantryServer, "upsertPantryItem").mockResolvedValue({} as never);
+			// Milk already lives in the fridge — checking it off must flip that row,
+			// not create a second one at a hardcoded "pantry" location.
+			vi.spyOn(pantryServer, "findTargetLocationForProduct").mockResolvedValue(
+				"fridge",
+			);
 
 			const res = await toggleShoppingItem(mockCtx, "item-1", true);
 			expect(res).toEqual(updatedRow);
+			expect(pantryServer.findTargetLocationForProduct).toHaveBeenCalledWith(
+				mockCtx,
+				"prod-milk",
+			);
 			expect(pantryServer.upsertPantryItem).toHaveBeenCalledWith(mockCtx, {
 				productId: "prod-milk",
-				location: "pantry",
+				location: "fridge",
 				status: "in_stock",
 			});
 		});

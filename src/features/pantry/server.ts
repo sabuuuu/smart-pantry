@@ -6,6 +6,7 @@ export {
 	deletePantryItem,
 	findPantryItemById,
 	findPantryItemsWithProduct,
+	findTargetLocationForProduct,
 	updatePantryItemOpened,
 	updatePantryItemStatus,
 	upsertPantryItem,
@@ -14,6 +15,7 @@ export { findInShopProducts } from "./db/shop-queries";
 export {
 	type ComputeExpiryInput,
 	computeExpiresAt,
+	computeOpenedExpiresAt,
 	getDaysUntilExpiry,
 	isExpired,
 	isExpiringSoon,

@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Leaf, Users } from "lucide-react";
-import Footer16 from "@/components/ui/footer-16";
 import { LandingFaq } from "~/features/landing/ui/landing-faq";
 import { LandingStats } from "~/features/landing/ui/landing-stats";
 import { PantrySimulator } from "~/features/landing/ui/pantry-simulator";
@@ -10,6 +9,7 @@ import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { Card } from "~/shared/ui/card";
 import { Navbar } from "~/shared/ui/navbar";
+import Footer16 from "./landing-footer";
 
 export function LandingPage() {
 	const { t } = useTranslation();

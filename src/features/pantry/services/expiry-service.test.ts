@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	computeExpiresAt,
+	computeOpenedExpiresAt,
 	getDaysUntilExpiry,
 	isExpired,
 	isExpiringSoon,
@@ -112,5 +113,58 @@ describe("getDaysUntilExpiry & status checks", () => {
 		expect(isExpiringSoon("2026-09-21", 3, today)).toBe(true); // in 3 days
 		expect(isExpiringSoon("2026-09-22", 3, today)).toBe(false); // in 4 days
 		expect(isExpiringSoon(null, 3, today)).toBe(false);
+	});
+});
+
+describe("computeOpenedExpiresAt", () => {
+	it("keeps the existing date when the product has no opened shelf life", () => {
+		// Regression: this used to return existingExpiry + locationShelfLife.
+		expect(
+			computeOpenedExpiresAt({
+				shelfLifeOpened: null,
+				openedAt: "2026-09-21",
+				currentExpiresAt: "2026-10-01",
+			}),
+		).toBe("2026-10-01");
+	});
+
+	it("never wipes a user-entered date", () => {
+		expect(
+			computeOpenedExpiresAt({
+				shelfLifeOpened: undefined,
+				openedAt: "2026-09-21",
+				currentExpiresAt: "2026-12-24",
+			}),
+		).toBe("2026-12-24");
+	});
+
+	it("shortens to the opened date when that is sooner", () => {
+		expect(
+			computeOpenedExpiresAt({
+				shelfLifeOpened: 3,
+				openedAt: "2026-09-21",
+				currentExpiresAt: "2026-10-01",
+			}),
+		).toBe("2026-09-24");
+	});
+
+	it("never extends past the sealed date", () => {
+		expect(
+			computeOpenedExpiresAt({
+				shelfLifeOpened: 90,
+				openedAt: "2026-09-21",
+				currentExpiresAt: "2026-10-01",
+			}),
+		).toBe("2026-10-01");
+	});
+
+	it("uses the opened date when there was none", () => {
+		expect(
+			computeOpenedExpiresAt({
+				shelfLifeOpened: 5,
+				openedAt: "2026-09-21",
+				currentExpiresAt: null,
+			}),
+		).toBe("2026-09-26");
 	});
 });

@@ -227,7 +227,7 @@ function RecipeDetailModal({
 
 				{/* All Ingredients */}
 				{recipe.ingredients.length > 0 ? (
-					<div className="flex flex-col gap-2 pt-4 border-t border-border-subtle">
+					<div className="flex flex-col gap-2 pt-4 border-t border-line">
 						<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
 							{t("recipe.ingredientCount", {
 								count: recipe.ingredients.length,
@@ -246,7 +246,7 @@ function RecipeDetailModal({
 
 				{/* Instructions if present */}
 				{recipe.instructions ? (
-					<div className="flex flex-col gap-2 pt-4 border-t border-border-subtle">
+					<div className="flex flex-col gap-2 pt-4 border-t border-line">
 						<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
 							{t("recipe.instructionsLabel")}
 						</span>

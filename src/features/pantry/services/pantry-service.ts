@@ -14,6 +14,7 @@ import type { AddPantryItemInput } from "../schema";
 import type { PantryItemDetail } from "../types";
 import {
 	computeExpiresAt,
+	computeOpenedExpiresAt,
 	formatIsoDate,
 	getDaysUntilExpiry,
 	isExpired,
@@ -83,18 +84,11 @@ export async function openItem(ctx: Ctx, itemId: string, openedAt?: string) {
 
 	const effectiveOpenedAt = openedAt ?? formatIsoDate(new Date());
 
-	// Derive new expiration date using shelfLifeOpened
-	const newExpiresAt = computeExpiresAt({
-		shelfLife: {
-			shelfLifePantry: row.product.shelfLifePantry,
-			shelfLifeFridge: row.product.shelfLifeFridge,
-			shelfLifeFreezer: row.product.shelfLifeFreezer,
-			shelfLifeOpened: row.product.shelfLifeOpened,
-		},
-		location: row.item.location,
+	// Opening only shortens. Never extends, never wipes an existing date.
+	const newExpiresAt = computeOpenedExpiresAt({
+		shelfLifeOpened: row.product.shelfLifeOpened,
 		openedAt: effectiveOpenedAt,
-		// If existing sealed expiresAt is sooner than opened expiry, computeExpiresAt caps it
-		referenceDate: row.item.expiresAt ?? undefined,
+		currentExpiresAt: row.item.expiresAt,
 	});
 
 	const updated = await updatePantryItemOpened(

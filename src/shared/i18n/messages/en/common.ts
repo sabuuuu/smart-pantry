@@ -7,6 +7,7 @@ export const common = {
 	save: "Save",
 	delete: "Delete",
 	search: "Search",
+	menu: "Open menu",
 	retry: "Try again",
 	offline: "You're offline. Showing the last saved view.",
 	loading: "Loading…",

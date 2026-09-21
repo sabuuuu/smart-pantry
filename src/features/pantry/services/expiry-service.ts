@@ -120,6 +120,36 @@ export function computeExpiresAt(input: ComputeExpiryInput): string | null {
 }
 
 /**
+ * Expiry for an item that has just been opened.
+ *
+ * Opening only ever shortens a date. `computeExpiresAt` is the wrong tool here:
+ * its `referenceDate` is the base it *adds* shelf life to, so feeding it the
+ * current expiry pushes the date further out instead of capping it.
+ *
+ * - no `shelfLifeOpened` -> keep the existing date untouched
+ * - otherwise -> the earlier of (openedAt + shelfLifeOpened) and the existing date
+ */
+export function computeOpenedExpiresAt(input: {
+	shelfLifeOpened?: number | null;
+	openedAt: string | Date;
+	currentExpiresAt?: string | null;
+}): string | null {
+	const current = input.currentExpiresAt ?? null;
+
+	if (input.shelfLifeOpened == null || input.shelfLifeOpened <= 0) {
+		return current;
+	}
+
+	const opened = addDays(parseIsoDate(input.openedAt), input.shelfLifeOpened);
+	if (!current) return formatIsoDate(opened);
+
+	const existing = parseIsoDate(current);
+	return formatIsoDate(
+		opened.getTime() < existing.getTime() ? opened : existing,
+	);
+}
+
+/**
  * Calculates days remaining until expiration (negative means already expired).
  */
 export function getDaysUntilExpiry(

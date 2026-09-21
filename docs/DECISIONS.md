@@ -170,3 +170,28 @@ sees an oat flash.
 **Cost:** two sources for the visual language. `DESIGN.md` is the intent,
 `app.css` is the truth; when they disagree, `app.css` wins and `DESIGN.md`
 should be corrected.
+
+### D18 — PWA, offline persistence and the drawer library
+Phases 2–4 added four runtime dependencies. Three were already prescribed:
+`vite-plugin-pwa`, `idb-keyval` and `@tanstack/react-query-persist-client`
+implement the offline plan in `ARCHITECTURE.md`. The fourth, **`vaul`**, arrives
+with shadcn's `drawer` and is what the bottom sheets are built on; it is a
+dependency of a registry component rather than a direct choice, and replacing it
+means replacing `drawer`.
+
+Two things about the offline setup are not obvious and must not be "simplified"
+away:
+
+- **The service worker is registered manually** (`shared/lib/register-sw.ts`).
+  `vite-plugin-pwa`'s `injectRegister: "auto"` patches a built `index.html`;
+  TanStack Start renders the document at request time and emits none, so
+  auto-registration silently does nothing. For the same reason `navigateFallback`
+  is null — `createHandlerBoundToURL("/")` would throw `non-precached-url` — and
+  documents are cached network-first at runtime instead.
+- **Mutation defaults are registered before the persister restores.** A mutation
+  paused offline is dehydrated to IndexedDB, but a dehydrated mutation carries no
+  `mutationFn`; without `setMutationDefaults` keyed the same way, `hydrate()`
+  restores it and it never runs. `resumePausedMutations()` is called once the
+  restore resolves.
+**Cost:** any mutation that must survive a reload has to be given a
+`mutationKey` and a registered default. Ordinary online-only mutations do not.

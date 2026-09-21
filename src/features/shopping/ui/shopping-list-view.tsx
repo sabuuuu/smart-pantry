@@ -127,7 +127,7 @@ export function ShoppingListView({
 
 					{/* Completed Section */}
 					{completedItems.length > 0 ? (
-						<div className="flex flex-col gap-2 pt-4 border-t border-border-subtle">
+						<div className="flex flex-col gap-2 pt-4 border-t border-line">
 							<div className="flex items-center justify-between">
 								<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
 									{t("shopping.completed")} ({completedItems.length})
@@ -189,7 +189,7 @@ function ShoppingItemRow({
 	return (
 		<div
 			className={cn(
-				"flex items-center justify-between gap-3 p-3 bg-surface-card border border-border-subtle squircle squircle-m18 transition-opacity shadow-soft min-h-12",
+				"flex items-center justify-between gap-3 p-3 bg-surface-raised border border-line squircle squircle-m18 transition-opacity shadow-soft min-h-12",
 				item.isChecked && "opacity-60 bg-surface-sunken/60",
 			)}
 		>
@@ -204,10 +204,10 @@ function ShoppingItemRow({
 				<div
 					aria-hidden="true"
 					className={cn(
-						"flex size-6 shrink-0 items-center justify-center squircle squircle-m14 border transition-colors",
+						"flex size-6 shrink-0 items-center justify-center squircle squircle-m15 border transition-colors",
 						item.isChecked
 							? "bg-status-have border-status-have text-content-inverted"
-							: "border-border-strong bg-surface-card hover:border-brand",
+							: "border-content/25 bg-surface-raised hover:border-brand",
 					)}
 				>
 					{item.isChecked ? <Check className="size-3.5 stroke-[3]" /> : null}

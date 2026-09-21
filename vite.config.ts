@@ -17,6 +17,10 @@ const config = defineConfig({
 		VitePWA({
 			outDir: ".output/public",
 			registerType: "autoUpdate",
+			// TanStack Start renders the document at request time, so there is no
+			// static index.html for vite-plugin-pwa to inject a registration into.
+			// We register the worker ourselves from the client entry instead.
+			injectRegister: null,
 			manifest: {
 				name: "Smart Pantry",
 				short_name: "Pantry",
@@ -47,9 +51,22 @@ const config = defineConfig({
 				],
 			},
 			workbox: {
-				globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
-				navigateFallback: "/",
-				navigateFallbackDenylist: [/^\/_serverFn/],
+				globPatterns: ["**/*.{js,css,ico,png,svg,webp,woff,woff2}"],
+				// No static HTML is emitted, so there is nothing to fall back to:
+				// createHandlerBoundToURL("/") would throw non-precached-url.
+				// Documents are served network-first and cached as they are visited.
+				navigateFallback: null,
+				runtimeCaching: [
+					{
+						urlPattern: ({ request }) => request.mode === "navigate",
+						handler: "NetworkFirst",
+						options: {
+							cacheName: "smart-pantry-documents",
+							networkTimeoutSeconds: 3,
+							expiration: { maxEntries: 32, maxAgeSeconds: 7 * 24 * 60 * 60 },
+						},
+					},
+				],
 			},
 		}),
 	],
