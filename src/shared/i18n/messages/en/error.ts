@@ -10,6 +10,9 @@ export const error = {
 	inviteUsed: "This invitation has already been used.",
 	inviteWrongEmail: "This invitation was issued to a different email address.",
 	householdNameTaken: "You already have a household with that name.",
+	rateLimited:
+		"Too many sign-in emails requested. Wait a few minutes and try again.",
+	emailSendFailed: "We couldn't send the email. Try again shortly.",
 } satisfies MessageTree;
 
 export type ErrorMessages = typeof error;

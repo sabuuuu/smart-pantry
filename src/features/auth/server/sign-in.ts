@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestUrl } from "@tanstack/react-start/server";
 import { getEnv } from "~/env";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
+import { ConflictError } from "~/shared/lib/errors";
 import { signInSchema } from "../schema";
 import { getSupabaseServerClient } from "./supabase-server";
 
@@ -37,7 +38,14 @@ export const requestMagicLink = createServerFn({ method: "POST" })
 			email: data.email,
 			options: { emailRedirectTo: callbackUrl() },
 		});
-		if (error) throw new Error(`Magic link request failed: ${error.message}`);
+		if (error) {
+			const rateLimited =
+				error.status === 429 || error.code === "over_email_send_rate_limit";
+			throw new ConflictError(
+				rateLimited ? "error.rateLimited" : "error.emailSendFailed",
+				`Magic link request failed: ${error.status} ${error.code} — ${error.message}`,
+			);
+		}
 
 		// Deliberately unconditional: telling the caller whether the address is
 		// registered turns the sign-in form into an account enumerator.

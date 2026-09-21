@@ -11,4 +11,7 @@ export const error: ErrorMessages = {
 	inviteWrongEmail:
 		"Cette invitation a été émise pour une autre adresse e-mail.",
 	householdNameTaken: "Vous avez déjà un foyer portant ce nom.",
+	rateLimited:
+		"Trop d'e-mails de connexion demandés. Patientez quelques minutes.",
+	emailSendFailed: "Impossible d'envoyer l'e-mail. Réessayez dans un instant.",
 };
