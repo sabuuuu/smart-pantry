@@ -40,6 +40,14 @@ change the token it points at.
 | `Dialog` | Modal dialog on Radix Dialog. Squircle corners, theme tokens. | `open` · `onOpenChange` · `children` | `ResponsiveModal` |
 | `Drawer` | Bottom sheet on Vaul. Theme tokens, drag handle, safe-area inset. | `open` · `onOpenChange` · `children` | `ResponsiveModal` |
 
+> `Button` takes `loading` — it swaps the leading icon for a spinner, sets
+> `aria-busy` and disables the button, without resizing it so the target does not
+> move under the thumb. Prefer it over `disabled={mutation.isPending}`.
+>
+> Toasts go through `useNotify()`, which takes message keys rather than strings,
+> so a toast can never ship untranslated text. `notify.error(err)` maps a thrown
+> server error to its key via `toMessageKey`.
+
 > `size="xl"` (h-12 / 48px) is the floor for anything a thumb presses, and
 > `size="2xl"` (h-14) is the hero CTA. `lg` and below are dense desktop rows.
 >
@@ -62,6 +70,7 @@ change the token it points at.
 | `OfflineBanner` | "You're offline" strip. Reads `useOnlineStatus()` itself and renders nothing when online. | `className` | `AppShell` |
 | `NotFound` | The router's `defaultNotFoundComponent`. `EmptyState` + link home. | — | `router.tsx` |
 | `ResponsiveModal` | Adaptive modal: `Dialog` on desktop (`>= 768px`), `Drawer` on mobile (`< 768px`). | `open` · `onOpenChange` · `title` · `description` · `children` · `hideHeader` · `showCloseButton` · `className` | modals, collections |
+| `Toaster` | react-hot-toast, themed via `className` so colours stay tokens. Bottom-right, clear of the safe-area inset. Mounted once in `router.tsx`'s `Wrap`. | — | `router.tsx` |
 | `MenuToggleIcon` | Animated hamburger ↔ close mark for the mobile nav trigger. | `open` · `duration` · `className` | `Navbar` |
 | `Navbar` | Sticky responsive navbar with scroll elevation, mobile animated drawer, and theme toggle. | `brand` · `links` · `children` · `showAuthButtons` · `className` · `maxWidth` | landing, app-shell |
 

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { ProductKind } from "~/db/schema/products.ts";
+import { useNotify } from "~/shared/hooks/use-notify";
 import type { AddPantryItemInput, RemovePantryItemInput } from "../schema";
 import {
 	addPantryItemFn,
@@ -86,6 +87,7 @@ export function usePantry(householdId: string, collectionId?: string) {
 
 export function useSetPantryItemStatus() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationKey: pantryMutationKeys.setStatus,
@@ -112,6 +114,7 @@ export function useSetPantryItemStatus() {
 			return { previous };
 		},
 		onError: (_error, _input, context) => {
+			notify.error(_error);
 			for (const [key, data] of context?.previous ?? []) {
 				queryClient.setQueryData(key, data);
 			}
@@ -135,6 +138,7 @@ function isPantryRow(
 
 export function useOpenPantryItem() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: {
@@ -143,30 +147,38 @@ export function useOpenPantryItem() {
 			openedAt?: string;
 		}) => openPantryItemFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.pantryItemOpened");
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useAddPantryItem() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: AddPantryItemInput) => addPantryItemFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.pantryItemAdded");
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useRemovePantryItem() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: RemovePantryItemInput) =>
 			removePantryItemFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.pantryItemRemoved");
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }

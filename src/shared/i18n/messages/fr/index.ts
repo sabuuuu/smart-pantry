@@ -9,6 +9,7 @@ import { pantry } from "./pantry";
 import { recipe } from "./recipe";
 import { shopping } from "./shopping";
 import { status } from "./status";
+import { toast } from "./toast";
 
 export const fr: Messages = {
 	app,
@@ -21,4 +22,5 @@ export const fr: Messages = {
 	recipe,
 	shopping,
 	status,
+	toast,
 };

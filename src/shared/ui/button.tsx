@@ -1,5 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { cn } from "~/shared/lib/utils";
@@ -51,16 +52,47 @@ function Button({
 	variant,
 	size,
 	asChild = false,
+	loading = false,
+	children,
+	disabled,
 	...props
 }: ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+	VariantProps<typeof buttonVariants> & {
+		asChild?: boolean;
+		/**
+		 * Swaps the leading icon for a spinner and blocks input. The label stays
+		 * put so the button does not resize mid-press and move under the thumb.
+		 */
+		loading?: boolean;
+	}) {
 	const Comp = asChild ? Slot : "button";
+
+	// `asChild` forwards to a single child element; injecting a spinner sibling
+	// would break that contract, so links render unchanged.
+	if (asChild) {
+		return (
+			<Comp
+				data-slot="button"
+				className={cn(buttonVariants({ variant, size, className }))}
+				{...props}
+			>
+				{children}
+			</Comp>
+		);
+	}
+
 	return (
-		<Comp
+		<button
 			data-slot="button"
+			data-loading={loading || undefined}
+			aria-busy={loading || undefined}
+			disabled={disabled || loading}
 			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
-		/>
+		>
+			{loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+			{children}
+		</button>
 	);
 }
 

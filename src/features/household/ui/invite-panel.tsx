@@ -1,17 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
+import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
-import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
 import { createInviteFn } from "../index";
 
 export function InvitePanel({ householdId }: { householdId: string }) {
 	const { t } = useTranslation();
+	const notify = useNotify();
 
 	const invite = useMutation({
 		mutationFn: () =>
 			createInviteFn({ data: { householdId, email: null, role: "member" } }),
+		onSuccess: () => notify.success("toast.inviteCreated"),
+		onError: (error) => notify.error(error),
 	});
 
 	if (invite.data) {
@@ -37,18 +40,13 @@ export function InvitePanel({ householdId }: { householdId: string }) {
 			action={
 				<div className="flex flex-col items-center gap-2">
 					<Button
-						disabled={invite.isPending}
+						loading={invite.isPending}
 						onClick={() => invite.mutate()}
 						className="gap-2"
 					>
 						<UserPlus className="size-4" aria-hidden="true" />
 						<span>{t("household.invite")}</span>
 					</Button>
-					{invite.error ? (
-						<p role="alert" className="text-sm text-danger mt-1">
-							{t(toMessageKey(invite.error))}
-						</p>
-					) : null}
 				</div>
 			}
 		/>

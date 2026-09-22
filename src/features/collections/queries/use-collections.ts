@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNotify } from "~/shared/hooks/use-notify";
 import type {
 	AssignProductToCollectionInput,
 	CreateCollectionInput,
@@ -44,15 +45,18 @@ export function useProductCollections(householdId: string, productId: string) {
 
 export function useCreateCollection() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: CreateCollectionInput) =>
 			createCollectionFn({ data: input }),
 		onSuccess: (_data, variables) => {
+			notify.success("toast.collectionCreated");
 			queryClient.invalidateQueries({
 				queryKey: collectionKeys.list(variables.householdId),
 			});
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
@@ -72,15 +76,18 @@ export function useUpdateCollection() {
 
 export function useDeleteCollection() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: DeleteCollectionInput) =>
 			deleteCollectionFn({ data: input }),
 		onSuccess: (_data, variables) => {
+			notify.success("toast.collectionDeleted");
 			queryClient.invalidateQueries({
 				queryKey: collectionKeys.list(variables.householdId),
 			});
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
@@ -104,11 +111,13 @@ export function useAssignProductToCollection() {
 
 export function useRemoveProductFromCollection() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: RemoveProductFromCollectionInput) =>
 			removeProductFromCollectionFn({ data: input }),
 		onSuccess: (_data, variables) => {
+			notify.success("toast.productRemovedFromCollection");
 			queryClient.invalidateQueries({ queryKey: ["pantry"] });
 			queryClient.invalidateQueries({
 				queryKey: collectionKeys.productCollections(
@@ -117,5 +126,6 @@ export function useRemoveProductFromCollection() {
 				),
 			});
 		},
+		onError: (error) => notify.error(error),
 	});
 }

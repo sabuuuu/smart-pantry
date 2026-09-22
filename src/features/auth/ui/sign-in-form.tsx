@@ -1,18 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useState } from "react";
+import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
-import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
 import { requestMagicLink, startGoogleOAuth } from "../server/sign-in";
 
 export function SignInForm({ reason }: { reason?: string }) {
 	const { t } = useTranslation();
+	const notify = useNotify();
 	const [email, setEmail] = useState("");
 
 	const magicLink = useMutation({
 		mutationFn: (value: string) => requestMagicLink({ data: { email: value } }),
+		onSuccess: () => notify.success("toast.magicLinkSent"),
+		onError: (error) => notify.error(error),
 	});
 
 	const google = useMutation({
@@ -20,6 +23,7 @@ export function SignInForm({ reason }: { reason?: string }) {
 		onSuccess: ({ url }) => {
 			window.location.assign(url);
 		},
+		onError: (error) => notify.error(error),
 	});
 
 	if (magicLink.isSuccess) {
@@ -63,9 +67,8 @@ export function SignInForm({ reason }: { reason?: string }) {
 					required
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
-					error={magicLink.error ? t(toMessageKey(magicLink.error)) : undefined}
 				/>
-				<Button type="submit" size="xl" disabled={magicLink.isPending}>
+				<Button type="submit" size="xl" loading={magicLink.isPending}>
 					<Mail aria-hidden="true" />
 					{magicLink.isPending ? t("auth.sending") : t("auth.sendMagicLink")}
 				</Button>
@@ -81,7 +84,7 @@ export function SignInForm({ reason }: { reason?: string }) {
 				type="button"
 				variant="outline"
 				size="xl"
-				disabled={google.isPending}
+				loading={google.isPending}
 				onClick={() => google.mutate()}
 			>
 				{t("auth.continueWithGoogle")}

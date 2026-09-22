@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { pantryKeys } from "~/features/pantry";
 import { recipeKeys } from "~/features/recipes";
+import { useNotify } from "~/shared/hooks/use-notify";
 import type {
 	AddCustomShoppingItemInput,
 	AddMissingToShoppingInput,
@@ -52,31 +53,38 @@ export function useShoppingItems(householdId: string) {
 
 export function useAddMissingToShopping() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: AddMissingToShoppingInput) =>
 			addMissingToShoppingFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.missingAdded");
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useAddCustomShoppingItem() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: AddCustomShoppingItemInput) =>
 			addCustomShoppingItemFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.shoppingAdded");
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useToggleShoppingItem() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationKey: shoppingMutationKeys.toggle,
@@ -105,6 +113,7 @@ export function useToggleShoppingItem() {
 			return { previous };
 		},
 		onError: (_error, _input, context) => {
+			notify.error(_error);
 			for (const [key, data] of context?.previous ?? []) {
 				queryClient.setQueryData(key, data);
 			}
@@ -120,13 +129,16 @@ export function useToggleShoppingItem() {
 
 export function useClearCheckedShoppingItems() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: ClearCheckedShoppingItemsInput) =>
 			clearCheckedShoppingItemsFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.shoppingCleared");
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 

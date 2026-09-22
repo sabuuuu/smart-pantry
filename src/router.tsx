@@ -5,6 +5,7 @@ import { registerShoppingMutationDefaults } from "~/features/shopping/queries/us
 import { initQueryPersister } from "~/shared/lib/persist-client";
 import { registerServiceWorker } from "~/shared/lib/register-sw";
 import { NotFound } from "~/shared/ui/not-found";
+import { Toaster } from "~/shared/ui/toaster";
 import { routeTree } from "./routeTree.gen";
 
 export type RouterContext = { queryClient: QueryClient };
@@ -41,8 +42,13 @@ export function getRouter() {
 		defaultPreloadStaleTime: 0,
 		defaultNotFoundComponent: NotFound,
 		// The locale provider lives in __root, where the session is resolved.
+		// Toaster lives here rather than in __root's shellComponent: shell children
+		// do not reach the client DOM, so a Toaster mounted there never renders.
 		Wrap: ({ children }) => (
-			<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+			<QueryClientProvider client={queryClient}>
+				{children}
+				<Toaster />
+			</QueryClientProvider>
 		),
 	});
 }

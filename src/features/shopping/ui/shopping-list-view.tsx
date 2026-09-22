@@ -135,7 +135,7 @@ export function ShoppingListView({
 								<Button
 									variant="ghost"
 									size="sm"
-									disabled={clearChecked.isPending}
+									loading={clearChecked.isPending}
 									onClick={() => clearChecked.mutate({ householdId })}
 									className="h-8 text-xs text-content-muted hover:text-status-out gap-1.5"
 								>

@@ -22,6 +22,7 @@ import { InvitePanel } from "~/features/household/ui/invite-panel";
 import { InShopSearch, PantryList } from "~/features/pantry";
 import { RecipeList, TonightView } from "~/features/recipes";
 import { ShoppingListView } from "~/features/shopping";
+import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
@@ -54,13 +55,16 @@ function HouseholdPage() {
 	const router = useRouter();
 	const { householdId } = Route.useParams();
 	const { session } = Route.useLoaderData();
+	const notify = useNotify();
 
 	const leave = useMutation({
 		mutationFn: () => signOut(),
 		onSuccess: async () => {
+			notify.success("toast.signedOut");
 			await router.invalidate();
 			router.navigate({ to: "/login" });
 		},
+		onError: (error) => notify.error(error),
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
@@ -94,7 +98,7 @@ function HouseholdPage() {
 							size="icon"
 							className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10"
 							aria-label={t("auth.signOut")}
-							disabled={leave.isPending}
+							loading={leave.isPending}
 							onClick={() => leave.mutate()}
 						>
 							<LogOut className="size-4.5" aria-hidden="true" />

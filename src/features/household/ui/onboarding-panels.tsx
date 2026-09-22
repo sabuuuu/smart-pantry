@@ -1,23 +1,26 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
-import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
 import { acceptInviteFn, createHouseholdFn } from "../index";
 
 export function CreateHouseholdPanel() {
 	const { t } = useTranslation();
+	const notify = useNotify();
 	const router = useRouter();
 	const [name, setName] = useState("");
 
 	const create = useMutation({
 		mutationFn: (value: string) => createHouseholdFn({ data: { name: value } }),
 		onSuccess: async ({ householdId }) => {
+			notify.success("toast.householdCreated");
 			await router.invalidate();
 			router.navigate({ to: "/h/$householdId", params: { householdId } });
 		},
+		onError: (error) => notify.error(error),
 	});
 
 	return (
@@ -44,9 +47,8 @@ export function CreateHouseholdPanel() {
 				maxLength={60}
 				value={name}
 				onChange={(event) => setName(event.target.value)}
-				error={create.error ? t(toMessageKey(create.error)) : undefined}
 			/>
-			<Button type="submit" size="xl" disabled={create.isPending}>
+			<Button type="submit" size="xl" loading={create.isPending}>
 				{t("household.createAction")}
 			</Button>
 		</form>
@@ -55,15 +57,18 @@ export function CreateHouseholdPanel() {
 
 export function JoinHouseholdPanel() {
 	const { t } = useTranslation();
+	const notify = useNotify();
 	const router = useRouter();
 	const [code, setCode] = useState("");
 
 	const join = useMutation({
 		mutationFn: (value: string) => acceptInviteFn({ data: { code: value } }),
 		onSuccess: async ({ householdId }) => {
+			notify.success("toast.inviteAccepted");
 			await router.invalidate();
 			router.navigate({ to: "/h/$householdId", params: { householdId } });
 		},
+		onError: (error) => notify.error(error),
 	});
 
 	return (
@@ -91,13 +96,12 @@ export function JoinHouseholdPanel() {
 				className="[&_input]:text-center [&_input]:font-display [&_input]:font-bold [&_input]:tracking-[0.25em] [&_input]:uppercase"
 				value={code}
 				onChange={(event) => setCode(event.target.value.toUpperCase())}
-				error={join.error ? t(toMessageKey(join.error)) : undefined}
 			/>
 			<Button
 				type="submit"
 				size="xl"
 				variant="outline"
-				disabled={join.isPending}
+				loading={join.isPending}
 			>
 				{t("household.joinAction")}
 			</Button>

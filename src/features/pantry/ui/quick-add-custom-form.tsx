@@ -118,7 +118,7 @@ export function QuickAddCustomForm({
 					type="button"
 					variant="ghost"
 					onClick={onCancel}
-					disabled={createMutation.isPending}
+					loading={createMutation.isPending}
 				>
 					{t("pantry.close")}
 				</Button>

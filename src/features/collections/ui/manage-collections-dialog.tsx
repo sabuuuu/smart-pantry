@@ -123,7 +123,7 @@ export function ManageCollectionsDialog({
 											size="sm"
 											className="h-8 w-8 p-0 shrink-0"
 											onClick={() => handleSaveEdit(c.id)}
-											disabled={updateMutation.isPending}
+											loading={updateMutation.isPending}
 										>
 											<Check className="size-3.5" />
 										</Button>
@@ -156,7 +156,7 @@ export function ManageCollectionsDialog({
 												size="sm"
 												className="h-8 w-8 p-0 text-status-out/80 hover:text-status-out"
 												onClick={() => handleDelete(c.id)}
-												disabled={deleteMutation.isPending}
+												loading={deleteMutation.isPending}
 												aria-label={t("pantry.deleteCollection")}
 											>
 												<Trash2 className="size-3.5" />

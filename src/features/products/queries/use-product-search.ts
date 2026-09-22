@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNotify } from "~/shared/hooks/use-notify";
 import type { CreateCustomProductInput } from "../schema";
 import {
 	createCustomProductFn,
@@ -54,15 +55,18 @@ export function useStaples(householdId: string, kind?: ProductKind) {
 
 export function useCreateCustomProduct() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: CreateCustomProductInput) =>
 			createCustomProductFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.productCreated");
 			// Real keys are ["products","search",...] / ["products","staples",...].
 			// Prefixing with householdId compared index 1 against "search" and
 			// matched nothing, so a new custom product never appeared in the list.
 			queryClient.invalidateQueries({ queryKey: productKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }

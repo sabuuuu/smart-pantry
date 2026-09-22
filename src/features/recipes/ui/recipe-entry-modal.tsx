@@ -228,7 +228,7 @@ export function RecipeEntryModal({
 					</Button>
 					<Button
 						type="submit"
-						disabled={createRecipe.isPending}
+						loading={createRecipe.isPending}
 						className="gap-2"
 					>
 						<Plus className="size-4" />

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNotify } from "~/shared/hooks/use-notify";
 import type {
 	CreateRecipeInput,
 	DeleteRecipeInput,
@@ -111,17 +112,21 @@ export function useMissingForRecipe(
 
 export function useCreateRecipe() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: CreateRecipeInput) => createRecipeFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.recipeCreated");
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useToggleFavouriteRecipe() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: ToggleFavouriteRecipeInput) =>
@@ -129,39 +134,49 @@ export function useToggleFavouriteRecipe() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useDeleteRecipe() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: DeleteRecipeInput) => deleteRecipeFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.recipeDeleted");
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useMapIngredient() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: MapIngredientInput) => mapIngredientFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.ingredientMapped");
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }
 
 export function useUnmapIngredient() {
 	const queryClient = useQueryClient();
+	const notify = useNotify();
 
 	return useMutation({
 		mutationFn: (input: UnmapIngredientInput) =>
 			unmapIngredientFn({ data: input }),
 		onSuccess: () => {
+			notify.success("toast.ingredientUnmapped");
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
+		onError: (error) => notify.error(error),
 	});
 }

@@ -8,6 +8,7 @@ import { pantry } from "./pantry";
 import { recipe } from "./recipe";
 import { shopping } from "./shopping";
 import { status } from "./status";
+import { toast } from "./toast";
 
 /**
  * One namespace per functionality, one file each. A new feature adds a file here
@@ -25,6 +26,7 @@ export const en = {
 	recipe,
 	shopping,
 	status,
+	toast,
 };
 
 export type Messages = typeof en;
