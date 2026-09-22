@@ -57,4 +57,7 @@ export const pantry: Pantry = {
 	notInPantry: "Pas au garde-manger",
 	markBought: "+ Acheté",
 	boughtFeedback: "Ajouté au garde-manger",
+	emptyCatalogTitle: "Aucun produit pour l'instant",
+	emptyCatalogBody: "Ajoutez le premier, ou chargez le catalogue de départ.",
+	searchPrompt: "Saisissez un nom pour chercher",
 };

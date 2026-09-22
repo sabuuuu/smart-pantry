@@ -135,6 +135,14 @@ because `PRODUCT.md` expects a second person eventually.
 **Cost:** the tenancy guard is only verified when you opt in. The `Ctx` type,
 not the suite, is what actually prevents the leak.
 
+`prepareTestDatabase` refuses any host that is not obviously local unless
+`TEST_DATABASE_ALLOW_REMOTE=1` is set. `resetDatabase` truncates every table, and
+`DIRECT_URL` sits in `.env` within easy reach — pointing the suite at the real
+project wipes the household, the pantry and the seeded catalog. That happened
+once; the guard is a positive allowlist rather than a comparison against the
+app's own URLs, because Vitest does not load `.env` and so has nothing to
+compare against.
+
 ### D16 — Features expose two surfaces: `index.ts` and `server.ts`
 `index.ts` is client-safe — server *functions* (whose handlers the bundler
 strips) and types. `server.ts` holds plain server-side functions like

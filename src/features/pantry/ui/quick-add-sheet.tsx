@@ -178,9 +178,18 @@ export function QuickAddSheet({
 								</div>
 							) : results.length === 0 ? (
 								<div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-									<p className="text-sm text-content-muted">
-										{t("pantry.noResults", { query })}
+									{/* An empty box is not a failed search — saying
+									    'no products found for ""' reads as a bug. */}
+									<p className="text-sm font-medium text-content">
+										{isSearching
+											? t("pantry.noResults", { query })
+											: t("pantry.emptyCatalogTitle")}
 									</p>
+									{!isSearching ? (
+										<p className="text-sm text-content-muted">
+											{t("pantry.emptyCatalogBody")}
+										</p>
+									) : null}
 									<Button
 										variant="outline"
 										size="sm"

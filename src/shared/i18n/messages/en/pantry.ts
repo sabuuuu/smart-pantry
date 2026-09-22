@@ -58,6 +58,9 @@ export const pantry = {
 	notInPantry: "Not in pantry",
 	markBought: "+ Bought",
 	boughtFeedback: "Added to pantry",
+	emptyCatalogTitle: "No products yet",
+	emptyCatalogBody: "Add your first one, or seed the starter catalog.",
+	searchPrompt: "Type to search your products",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

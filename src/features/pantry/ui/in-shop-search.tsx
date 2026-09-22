@@ -137,8 +137,12 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 			) : items.length === 0 ? (
 				<div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
 					<ShoppingBag className="size-10 text-content-subtle" />
+					{/* With an empty box this screen is waiting for input, not
+					    reporting a miss. */}
 					<p className="text-sm font-medium text-content-muted">
-						{t("pantry.noResults", { query })}
+						{query.trim()
+							? t("pantry.noResults", { query })
+							: t("pantry.searchPrompt")}
 					</p>
 				</div>
 			) : (
