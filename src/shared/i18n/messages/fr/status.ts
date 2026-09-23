@@ -6,4 +6,7 @@ export const status: Status = {
 	out: "Épuisé",
 	expired: "Périmé",
 	unknown: "À associer",
+	haveShort: "Dispo",
+	lowShort: "Bientôt",
+	outShort: "Épuisé",
 };

@@ -20,6 +20,11 @@ export const openPantryItemSchema = z.object({
 		.optional(),
 });
 
+export const closePantryItemSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+});
+
 export const addPantryItemSchema = z.object({
 	householdId: z.string().uuid(),
 	productId: z.string().uuid(),
@@ -54,6 +59,7 @@ export type SetPantryItemStatusInput = z.infer<
 	typeof setPantryItemStatusSchema
 >;
 export type OpenPantryItemInput = z.infer<typeof openPantryItemSchema>;
+export type ClosePantryItemInput = z.infer<typeof closePantryItemSchema>;
 export type AddPantryItemInput = z.input<typeof addPantryItemSchema>;
 export type AddPantryItemOutput = z.infer<typeof addPantryItemSchema>;
 export type RemovePantryItemInput = z.infer<typeof removePantryItemSchema>;

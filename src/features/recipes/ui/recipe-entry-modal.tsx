@@ -7,6 +7,11 @@ import { Input } from "~/shared/ui/input";
 import { Label } from "~/shared/ui/label";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import { useCreateRecipe } from "../queries/use-recipes";
+import {
+	emptyIngredient,
+	type IngredientDraft,
+	IngredientRows,
+} from "./ingredient-rows";
 
 interface RecipeEntryModalProps {
 	householdId: string;
@@ -28,7 +33,9 @@ export function RecipeEntryModal({
 	const [prepMinutes, setPrepMinutes] = useState<number | undefined>(15);
 	const [servings, setServings] = useState<number | undefined>(2);
 	const [sourceUrl, setSourceUrl] = useState("");
-	const [ingredientsText, setIngredientsText] = useState("");
+	const [ingredients, setIngredients] = useState<IngredientDraft[]>(() => [
+		emptyIngredient(),
+	]);
 	const [instructions, setInstructions] = useState("");
 	const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +44,7 @@ export function RecipeEntryModal({
 		setPrepMinutes(15);
 		setServings(2);
 		setSourceUrl("");
-		setIngredientsText("");
+		setIngredients([emptyIngredient()]);
 		setInstructions("");
 		setError(null);
 	};
@@ -48,8 +55,9 @@ export function RecipeEntryModal({
 			setError(t("recipe.titleLabel"));
 			return;
 		}
-		if (!ingredientsText.trim()) {
-			setError(t("recipe.ingredientsLabel"));
+		const named = ingredients.filter((row) => row.name.trim().length > 0);
+		if (named.length === 0) {
+			setError(t("recipe.ingredientsRequired"));
 			return;
 		}
 
@@ -62,7 +70,12 @@ export function RecipeEntryModal({
 				servings: servings ?? null,
 				sourceUrl: sourceUrl.trim() || null,
 				instructions: instructions.trim() || null,
-				ingredientsText: ingredientsText.trim(),
+				ingredients: named.map((row) => ({
+					name: row.name.trim(),
+					quantity: row.quantity.trim() || undefined,
+					unit: row.unit.trim() || undefined,
+					optional: row.optional,
+				})),
 			});
 			resetForm();
 			onOpenChange(false);
@@ -80,7 +93,7 @@ export function RecipeEntryModal({
 			}}
 			title={t("recipe.modalTitle")}
 			description={t("recipe.modalDescription")}
-			className="max-w-lg"
+			size="xl"
 		>
 			<form onSubmit={handleSubmit} className="flex flex-col gap-5 p-4 sm:p-6">
 				{error ? (
@@ -170,30 +183,7 @@ export function RecipeEntryModal({
 					))}
 				</div>
 
-				{/* Free-text ingredients */}
-				<div className="flex flex-col gap-2">
-					<div className="flex items-center justify-between">
-						<Label htmlFor="recipe-ingredients" className="text-content-strong">
-							{t("recipe.ingredientsLabel")} *
-						</Label>
-					</div>
-					<textarea
-						id="recipe-ingredients"
-						rows={5}
-						value={ingredientsText}
-						onChange={(e) => setIngredientsText(e.target.value)}
-						placeholder={t("recipe.ingredientsPlaceholder")}
-						className={cn(
-							"squircle squircle-m18 w-full p-3.5 text-sm font-normal text-foreground",
-							"border border-primary/20 bg-card/50 placeholder:text-primary/40",
-							"outline-none transition-all focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/30",
-						)}
-						required
-					/>
-					<p className="text-xs text-content-subtle">
-						{t("recipe.ingredientsHelp")}
-					</p>
-				</div>
+				<IngredientRows rows={ingredients} onChange={setIngredients} />
 
 				{/* Instructions (optional) */}
 				<div className="flex flex-col gap-2">

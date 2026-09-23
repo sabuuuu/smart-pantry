@@ -7,6 +7,9 @@ export const status = {
 	out: "Out of stock",
 	expired: "Expired",
 	unknown: "Needs mapping",
+	haveShort: "Have",
+	lowShort: "Low",
+	outShort: "Out",
 } satisfies MessageTree;
 
 export type Status = typeof status;

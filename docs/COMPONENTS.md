@@ -35,6 +35,7 @@ change the token it points at.
 | `Field` | Label + input + error, wired by a generated id. | `label` · `error` · native `input` props | sign-in, onboarding |
 | `Card` | The pillowed white container. `rounded-card`, `shadow-soft`. | `className` · native `div` props | landing, login, invite |
 | `Badge` | Capsule tag. The **shape** status badges will be built on. | `tone`: have \| low \| out \| expired \| unknown \| brand | landing, household |
+| `StatusSegmented` | Three-way stock switch (DESIGN.md §5.3). Always visible, labelled, one tap. | `value`: in_stock \| low \| out · `onChange` · `disabled` · `className` | pantry rows |
 | `StatusBadge` | Domain status pill. Single source of truth for status colour and icon. | `status`: have \| in_stock \| low \| out \| expired \| unknown · `showIcon` · `iconOnly` · `label` · `className` | pantry, tonight, shopping |
 | `ThemeToggle` | Light/dark switch. Writes `data-theme` and `localStorage`. | `className` | landing, login, household |
 | `Dialog` | Modal dialog on Radix Dialog. Squircle corners, theme tokens. | `open` · `onOpenChange` · `children` | `ResponsiveModal` |

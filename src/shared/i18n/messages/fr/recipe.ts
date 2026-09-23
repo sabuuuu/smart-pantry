@@ -10,8 +10,7 @@ export const recipe: Recipe = {
 		"Ajoutez vos plats du quotidien pour savoir instantanément ce que vous pouvez cuisiner ce soir.",
 	emptyAction: "Ajouter ma première recette",
 	modalTitle: "Nouvelle recette",
-	modalDescription:
-		"Renseignez les détails du plat et collez vos ingrédients, un par ligne.",
+	modalDescription: "Nommez le plat, puis ajoutez une ligne par ingrédient.",
 	titleLabel: "Nom de la recette",
 	titlePlaceholder: "ex. Pâtes au citron",
 	prepTimeLabel: "Temps de préparation (minutes)",
@@ -20,11 +19,6 @@ export const recipe: Recipe = {
 	servingsPlaceholder: "ex. 2",
 	sourceUrlLabel: "Lien de la recette (optionnel)",
 	sourceUrlPlaceholder: "https://...",
-	ingredientsLabel: "Ingrédients (un par ligne)",
-	ingredientsPlaceholder:
-		"400g de spaghettis\n2 citrons\n50g de beurre\nparmesan\nsel\npoivre noir",
-	ingredientsHelp:
-		"Un ingrédient par ligne. Les quantités et unités sont conservées telles quelles.",
 	instructionsLabel: "Instructions (optionnel)",
 	instructionsPlaceholder:
 		"Porter l'eau salée à ébullition. Émulsionner le beurre avec le zeste de citron et l'eau des pâtes…",
@@ -88,4 +82,18 @@ export const recipe: Recipe = {
 	tonightEmptyTitle: "Aucune recette pour ce soir",
 	tonightEmptyBody:
 		"Ajoutez des recettes et associez leurs ingrédients pour voir ce que vous pouvez cuisiner ce soir.",
+	ingredientsLabel: "Ingrédients",
+	ingredientsHint: "Une ligne par ingrédient. Quantité et unité facultatives.",
+	ingredientName: "Ingrédient",
+	ingredientNamePlaceholder: "Farine",
+	ingredientQuantity: "Qté",
+	ingredientQuantityPlaceholder: "200",
+	ingredientUnit: "Unité",
+	ingredientUnitPlaceholder: "g",
+	ingredientOptional: "Facultatif",
+	ingredientOptionalHint:
+		"Un ingrédient facultatif ne compte jamais comme manquant",
+	addIngredientRow: "Ajouter un ingrédient",
+	removeIngredientRow: "Retirer l'ingrédient",
+	ingredientsRequired: "Ajoutez au moins un ingrédient",
 };

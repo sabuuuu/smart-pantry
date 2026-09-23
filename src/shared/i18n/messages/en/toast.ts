@@ -28,6 +28,10 @@ export const toast = {
 	collectionCreated: "Collection created",
 	collectionDeleted: "Collection deleted",
 	productRemovedFromCollection: "Removed from the collection",
+	markedInStock: "Marked in stock",
+	markedLow: "Marked running low",
+	markedOut: "Marked out of stock",
+	pantryItemClosed: "Marked as not opened",
 } satisfies MessageTree;
 
 export type Toast = typeof toast;

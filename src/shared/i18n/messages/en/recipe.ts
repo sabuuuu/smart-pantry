@@ -9,8 +9,7 @@ export const recipe = {
 		"Add your favorite meals to instantly see if you can cook them tonight.",
 	emptyAction: "Add your first recipe",
 	modalTitle: "New recipe",
-	modalDescription:
-		"Enter your dish details and paste or type your ingredients, one per line.",
+	modalDescription: "Name the dish, then add one row per ingredient.",
 	titleLabel: "Recipe name",
 	titlePlaceholder: "e.g. Pasta al limone",
 	prepTimeLabel: "Prep time (minutes)",
@@ -19,11 +18,6 @@ export const recipe = {
 	servingsPlaceholder: "e.g. 2",
 	sourceUrlLabel: "Recipe link (optional)",
 	sourceUrlPlaceholder: "https://...",
-	ingredientsLabel: "Ingredients (one per line)",
-	ingredientsPlaceholder:
-		"400g spaghetti\n2 lemons\n50g butter\nparmesan\nsalt\nblack pepper",
-	ingredientsHelp:
-		"One item per line. Quantities and units are kept just as you type them.",
 	instructionsLabel: "Instructions (optional)",
 	instructionsPlaceholder:
 		"Bring salted water to a boil. Emulsify butter with lemon zest and pasta water…",
@@ -83,6 +77,19 @@ export const recipe = {
 	tonightEmptyTitle: "No cookable recipes yet",
 	tonightEmptyBody:
 		"Add recipes and map their ingredients to see what you can make tonight.",
+	ingredientsLabel: "Ingredients",
+	ingredientsHint: "One row per ingredient. Quantity and unit are optional.",
+	ingredientName: "Ingredient",
+	ingredientNamePlaceholder: "Farine",
+	ingredientQuantity: "Qty",
+	ingredientQuantityPlaceholder: "200",
+	ingredientUnit: "Unit",
+	ingredientUnitPlaceholder: "g",
+	ingredientOptional: "Optional",
+	ingredientOptionalHint: "Optional ingredients never count as missing",
+	addIngredientRow: "Add ingredient",
+	removeIngredientRow: "Remove ingredient",
+	ingredientsRequired: "Add at least one ingredient",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

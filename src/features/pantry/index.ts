@@ -5,6 +5,7 @@
 export {
 	pantryKeys,
 	useAddPantryItem,
+	useClosePantryItem,
 	useInShopSearch,
 	useOpenPantryItem,
 	usePantry,
@@ -27,6 +28,7 @@ export {
 } from "./schema";
 export {
 	addPantryItemFn,
+	closePantryItemFn,
 	getPantryFn,
 	openPantryItemFn,
 	removePantryItemFn,

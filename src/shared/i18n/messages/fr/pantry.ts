@@ -60,4 +60,12 @@ export const pantry: Pantry = {
 	emptyCatalogTitle: "Aucun produit pour l'instant",
 	emptyCatalogBody: "Ajoutez le premier, ou chargez le catalogue de départ.",
 	searchPrompt: "Saisissez un nom pour chercher",
+	statusGroupLabel: "Niveau de stock",
+	moreActions: "Plus d'actions",
+	fewerActions: "Masquer les actions",
+	markOpened: "Marquer entamé",
+	collections: "Collections",
+	inCollections: "Dans les collections : {names}",
+	collectionsMore: "+{count}",
+	markNotOpened: "Marquer non entamé",
 };

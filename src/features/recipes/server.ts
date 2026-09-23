@@ -24,12 +24,12 @@ export {
 } from "./services/readiness-service";
 
 export {
+	composeIngredientLine,
 	createRecipe,
 	getIngredientCandidates,
 	getRecipe,
 	listRecipes,
 	mapIngredient,
-	parseIngredientLines,
 	removeRecipe,
 	toggleFavourite,
 	unmapIngredient,

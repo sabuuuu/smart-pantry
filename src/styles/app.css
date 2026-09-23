@@ -261,6 +261,32 @@
 	}
 }
 
+@utility pop-in {
+	/*
+	 * A short scale-up when a control becomes the selected one. Motion that
+	 * answers a tap, showing what changed — not decoration.
+	 */
+	animation: pop-in 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop-in {
+	0% {
+		transform: scale(0.92);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@keyframes pop-in {
+		0%,
+		100% {
+			transform: none;
+		}
+	}
+}
+
 @utility tap-spring {
 	/* Touch-down feedback. DESIGN.md §7: no confirmation steps, just response. */
 	transition:

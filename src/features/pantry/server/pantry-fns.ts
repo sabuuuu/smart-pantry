@@ -3,6 +3,7 @@ import { requireHousehold } from "~/features/household/server";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
 	addPantryItemSchema,
+	closePantryItemSchema,
 	listPantrySchema,
 	openPantryItemSchema,
 	removePantryItemSchema,
@@ -11,6 +12,7 @@ import {
 } from "../schema";
 import {
 	addPantryItem,
+	closeItem,
 	listPantry,
 	openItem,
 	removePantryItem,
@@ -46,6 +48,19 @@ export const openPantryItemFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
 		const updated = await openItem(ctx, data.itemId, data.openedAt);
+		return {
+			...updated,
+			createdAt: updated.createdAt.toISOString(),
+			updatedAt: updated.updatedAt.toISOString(),
+		};
+	});
+
+export const closePantryItemFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => closePantryItemSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		const updated = await closeItem(ctx, data.itemId);
 		return {
 			...updated,
 			createdAt: updated.createdAt.toISOString(),

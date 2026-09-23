@@ -1,34 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { parseIngredientLines } from "./recipe-service";
+import { composeIngredientLine } from "./recipe-service";
 
-describe("parseIngredientLines", () => {
-	it("parses single and multiline ingredients", () => {
-		const text = `
-400g spaghetti
-2 lemons
-
-50g butter
-parmesan
-  salt
-black pepper
-`;
-		const lines = parseIngredientLines(text);
-		expect(lines).toEqual([
-			"400g spaghetti",
-			"2 lemons",
-			"50g butter",
-			"parmesan",
-			"salt",
-			"black pepper",
-		]);
+describe("composeIngredientLine", () => {
+	it("joins quantity, unit and name in reading order", () => {
+		expect(
+			composeIngredientLine({ name: "farine", quantity: "200", unit: "g" }),
+		).toBe("200 g farine");
 	});
 
-	it("returns empty array for whitespace-only input", () => {
-		expect(parseIngredientLines("   \n\n  \t ")).toEqual([]);
+	it("drops the parts that were left blank", () => {
+		expect(composeIngredientLine({ name: "sel" })).toBe("sel");
+		expect(composeIngredientLine({ name: "oeufs", quantity: "3" })).toBe(
+			"3 oeufs",
+		);
+		expect(composeIngredientLine({ name: "lait", unit: "ml" })).toBe("ml lait");
 	});
 
-	it("handles CRLF windows line endings", () => {
-		const text = "item 1\r\nitem 2\r\n\r\nitem 3";
-		expect(parseIngredientLines(text)).toEqual(["item 1", "item 2", "item 3"]);
+	it("trims each part so a stray space does not double up", () => {
+		expect(
+			composeIngredientLine({
+				name: "  tomates  ",
+				quantity: " 4 ",
+				unit: "  ",
+			}),
+		).toBe("4 tomates");
 	});
 });

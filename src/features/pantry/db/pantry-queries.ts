@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
-import { collectionProducts } from "~/db/schema/collections.ts";
+import { collectionProducts, collections } from "~/db/schema/collections.ts";
 import {
 	type PantryItem,
 	pantryItems,
@@ -63,6 +63,39 @@ export async function findPantryItemsWithProduct(
 	return rows;
 }
 
+/**
+ * Collection membership for every product in the household, in one query.
+ *
+ * Each row shows the collections its product belongs to, so asking per product
+ * would cost one round trip per line of the pantry.
+ */
+export async function findCollectionNamesByProduct(
+	ctx: Ctx,
+	exec: Executor = getDb(),
+): Promise<Map<string, string[]>> {
+	const rows = await exec
+		.select({
+			productId: collectionProducts.productId,
+			name: collections.name,
+		})
+		.from(collectionProducts)
+		.innerJoin(collections, eq(collections.id, collectionProducts.collectionId))
+		.where(eq(collections.householdId, ctx.householdId))
+		.orderBy(collections.position);
+
+	const byProduct = new Map<string, string[]>();
+	for (const row of rows) {
+		const names = byProduct.get(row.productId);
+		if (names) {
+			names.push(row.name);
+		} else {
+			byProduct.set(row.productId, [row.name]);
+		}
+	}
+
+	return byProduct;
+}
+
 export async function findPantryItemById(
 	ctx: Ctx,
 	itemId: string,
@@ -109,18 +142,25 @@ export async function updatePantryItemStatus(
 	return updated ?? null;
 }
 
-export async function updatePantryItemOpened(
+/**
+ * Writes the three fields that move together when an item is opened or
+ * un-opened. They are always set as one patch: an `openedAt` without the
+ * matching `sealedExpiresAt` is a row that can no longer be reverted.
+ */
+export async function updatePantryItemOpenState(
 	ctx: Ctx,
 	itemId: string,
-	openedAt: string,
-	expiresAt: string | null,
+	patch: {
+		openedAt: string | null;
+		expiresAt: string | null;
+		sealedExpiresAt: string | null;
+	},
 	exec: Executor = getDb(),
 ): Promise<PantryItem | null> {
 	const [updated] = await exec
 		.update(pantryItems)
 		.set({
-			openedAt,
-			expiresAt,
+			...patch,
 			updatedAt: new Date(),
 		})
 		.where(

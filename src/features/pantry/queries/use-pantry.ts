@@ -7,15 +7,21 @@ import {
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { ProductKind } from "~/db/schema/products.ts";
 import { useNotify } from "~/shared/hooks/use-notify";
-import type { AddPantryItemInput, RemovePantryItemInput } from "../schema";
+import type {
+	AddPantryItemInput,
+	ClosePantryItemInput,
+	RemovePantryItemInput,
+} from "../schema";
 import {
 	addPantryItemFn,
+	closePantryItemFn,
 	getPantryFn,
 	openPantryItemFn,
 	removePantryItemFn,
 	searchInShopFn,
 	setPantryItemStatusFn,
 } from "../server/pantry-fns";
+import type { PantryItemDetail } from "../types";
 
 /**
  * Mutation keys are needed so a mutation paused offline can be matched back to
@@ -104,8 +110,8 @@ export function useSetPantryItemStatus() {
 				queryClient.setQueryData(
 					key,
 					data.map((row) =>
-						isPantryRow(row) && row.item.id === input.itemId
-							? { ...row, item: { ...row.item, status: input.status } }
+						isPantryItem(row) && row.id === input.itemId
+							? { ...row, status: input.status }
 							: row,
 					),
 				);
@@ -119,20 +125,30 @@ export function useSetPantryItemStatus() {
 				queryClient.setQueryData(key, data);
 			}
 		},
+		onSuccess: (_data, input) => {
+			notify.success(STATUS_TOAST[input.status]);
+		},
 		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
 	});
 }
 
-function isPantryRow(
-	row: unknown,
-): row is { item: { id: string; status: StockStatus } } {
+/** Confirms which way the switch went — the row itself only shows the result. */
+const STATUS_TOAST = {
+	in_stock: "toast.markedInStock",
+	low: "toast.markedLow",
+	out: "toast.markedOut",
+} as const;
+
+/**
+ * `pantryKeys.all` also covers the in-shop cache, whose rows are a different
+ * shape and carry no `id` — they are skipped here and refreshed by the
+ * invalidation in `onSettled`.
+ */
+function isPantryItem(row: unknown): row is PantryItemDetail {
 	return (
-		typeof row === "object" &&
-		row !== null &&
-		"item" in row &&
-		typeof (row as { item: unknown }).item === "object"
+		typeof row === "object" && row !== null && "id" in row && "status" in row
 	);
 }
 
@@ -148,6 +164,22 @@ export function useOpenPantryItem() {
 		}) => openPantryItemFn({ data: input }),
 		onSuccess: () => {
 			notify.success("toast.pantryItemOpened");
+			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
+}
+
+/** The other half of `useOpenPantryItem` — see `closeItem` for why it exists. */
+export function useClosePantryItem() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: ClosePantryItemInput) =>
+			closePantryItemFn({ data: input }),
+		onSuccess: () => {
+			notify.success("toast.pantryItemClosed");
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
 		onError: (error) => notify.error(error),

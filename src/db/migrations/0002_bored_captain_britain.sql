@@ -1,0 +1,1 @@
+ALTER TABLE "pantry_items" ADD COLUMN "sealed_expires_at" date;

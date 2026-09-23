@@ -120,10 +120,17 @@ export type NewRecipeData = {
 	rawText?: string | null;
 };
 
+export type NewIngredientRow = {
+	rawText: string;
+	quantity: string | null;
+	unit: string | null;
+	optional: boolean;
+};
+
 export async function insertRecipeWithIngredients(
 	ctx: Ctx,
 	data: NewRecipeData,
-	ingredientLines: string[],
+	ingredientRows: NewIngredientRow[],
 ): Promise<RecipeWithIngredientsRow> {
 	const db = getDb();
 
@@ -147,13 +154,16 @@ export async function insertRecipeWithIngredients(
 		}
 
 		let ingredients: RecipeIngredientDetail[] = [];
-		if (ingredientLines.length > 0) {
+		if (ingredientRows.length > 0) {
 			const inserted = await tx
 				.insert(recipeIngredients)
 				.values(
-					ingredientLines.map((line, idx) => ({
+					ingredientRows.map((row, idx) => ({
 						recipeId: recipe.id,
-						rawText: line,
+						rawText: row.rawText,
+						quantity: row.quantity,
+						unit: row.unit,
+						optional: row.optional,
 						position: idx,
 						productId: null,
 					})),

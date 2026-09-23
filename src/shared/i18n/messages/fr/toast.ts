@@ -27,4 +27,8 @@ export const toast: Toast = {
 	collectionCreated: "Collection créée",
 	collectionDeleted: "Collection supprimée",
 	productRemovedFromCollection: "Retiré de la collection",
+	markedInStock: "Marqué en stock",
+	markedLow: "Marqué bientôt fini",
+	markedOut: "Marqué épuisé",
+	pantryItemClosed: "Marqué comme non entamé",
 };

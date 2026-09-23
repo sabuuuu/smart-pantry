@@ -7,10 +7,24 @@ export const createRecipeSchema = z.object({
 	servings: z.coerce.number().int().min(1).max(100).optional().nullable(),
 	sourceUrl: z.string().trim().url().optional().nullable().or(z.literal("")),
 	instructions: z.string().trim().max(5000).optional().nullable(),
-	ingredientsText: z
-		.string()
-		.trim()
-		.min(1, "At least one ingredient is required"),
+	/**
+	 * Structured rows, not a blob. `recipeIngredients` already has `quantity`,
+	 * `unit` and `optional` columns; the free-text path never filled them, so
+	 * "200 g de farine" was stored whole and the quantity was lost. Capturing the
+	 * parts at entry means the readiness engine can honour optional ingredients
+	 * and the mapper gets a clean name to match on.
+	 */
+	ingredients: z
+		.array(
+			z.object({
+				name: z.string().trim().min(1).max(120),
+				quantity: z.string().trim().max(20).optional(),
+				unit: z.string().trim().max(20).optional(),
+				optional: z.boolean().optional(),
+			}),
+		)
+		.min(1, "At least one ingredient is required")
+		.max(60),
 });
 
 export const listRecipesSchema = z.object({

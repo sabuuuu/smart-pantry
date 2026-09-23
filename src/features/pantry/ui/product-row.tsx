@@ -1,16 +1,17 @@
-import { AlertTriangle, Check, PackageOpen, Tag, X } from "lucide-react";
-import { type TouchEvent, useState } from "react";
+import { PackageOpen, Tag } from "lucide-react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
+import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
-import { StatusBadge } from "~/shared/ui/status-badge";
-import type { PantryItemDetail, StorageLocation } from "../types";
+import { StatusSegmented } from "~/shared/ui/status-segmented";
+import type { PantryItemDetail } from "../types";
 
 export type ProductRowProps = {
 	item: PantryItemDetail;
 	onSetStatus: (itemId: string, status: StockStatus) => void;
-	onOpen: (itemId: string) => void;
+	/** `opened` is the state being moved to, so a mistap can be walked back. */
+	onSetOpened: (itemId: string, opened: boolean) => void;
 	onManageCollections?: (productId: string, productName: string) => void;
 	isPending?: boolean;
 	className?: string;
@@ -21,215 +22,169 @@ const LOCATION_KEYS = {
 	fridge: "pantry.locationFridge",
 	freezer: "pantry.locationFreezer",
 	counter: "pantry.locationCounter",
-} as const satisfies Record<StorageLocation, string>;
+} as const;
 
-export function ProductRow({
-	item,
-	onSetStatus,
-	onOpen,
-	onManageCollections,
-	isPending = false,
-	className,
-}: ProductRowProps) {
+/** Beyond this, a date is shelf-life trivia rather than something to act on. */
+const META_EXPIRY_DAYS = 30;
+
+/**
+ * Expiry is its own axis, not a status.
+ *
+ * The old row rendered `isExpired ? "expired" : status` in a single badge, so an
+ * expired item's stock level became invisible — you could not tell whether the
+ * yoghurt at the back was full or nearly gone. What you have and how long it
+ * lasts are separate questions and now have separate slots.
+ */
+function useExpiryNote(item: PantryItemDetail) {
 	const { t } = useTranslation();
-	const [touchStartX, setTouchStartX] = useState<number | null>(null);
-	const [swipeOffset, setSwipeOffset] = useState<number>(0);
-	const [showActions, setShowActions] = useState<boolean>(false);
 
-	const handleTouchStart = (e: TouchEvent) => {
-		const touch = e.touches[0];
-		if (!touch) return;
-		setTouchStartX(touch.clientX);
-	};
-
-	const handleTouchMove = (e: TouchEvent) => {
-		if (touchStartX === null) return;
-		const touch = e.touches[0];
-		if (!touch) return;
-		const diff = touch.clientX - touchStartX;
-		// Constrain swipe offset between -120 and 0
-		if (diff < 0) {
-			setSwipeOffset(Math.max(-120, diff));
-		} else if (diff > 0 && showActions) {
-			setSwipeOffset(Math.min(0, -120 + diff));
-		}
-	};
-
-	const handleTouchEnd = () => {
-		if (swipeOffset < -50) {
-			setShowActions(true);
-			setSwipeOffset(-120);
-		} else {
-			setShowActions(false);
-			setSwipeOffset(0);
-		}
-		setTouchStartX(null);
-	};
-
-	const toggleActions = () => {
-		setShowActions((prev) => !prev);
-		setSwipeOffset((prev) => (prev !== 0 ? 0 : -120));
-	};
-
-	// Expiry status computation
-	let expiryHint: { text: string; className: string } | null = null;
 	if (item.isExpired && item.daysUntilExpiry != null) {
-		const days = Math.abs(item.daysUntilExpiry);
-		expiryHint = {
-			text: t("pantry.expiredAgo", { days: String(days) }),
-			className: "text-status-expired font-semibold",
+		return {
+			text: t("pantry.expiredAgo", {
+				days: String(Math.abs(item.daysUntilExpiry)),
+			}),
+			tone: "text-status-expired",
 		};
-	} else if (item.isExpiringSoon && item.daysUntilExpiry != null) {
-		expiryHint = {
+	}
+	if (item.isExpiringSoon && item.daysUntilExpiry != null) {
+		return {
 			text:
 				item.daysUntilExpiry === 0
 					? t("pantry.expiresToday")
 					: t("pantry.expiresIn", { days: String(item.daysUntilExpiry) }),
-			className: "text-status-low font-semibold",
-		};
-	} else if (
-		item.expiresAt &&
-		item.daysUntilExpiry != null &&
-		item.daysUntilExpiry > 0
-	) {
-		expiryHint = {
-			text: t("pantry.expiresIn", { days: String(item.daysUntilExpiry) }),
-			className: "text-content-muted",
+			tone: "text-status-low",
 		};
 	}
+	// Anything further out is context, not a warning — it stays in the meta line.
+	return null;
+}
 
-	const isItemOpened = Boolean(item.openedAt);
+export function ProductRow({
+	item,
+	onSetStatus,
+	onSetOpened,
+	onManageCollections,
+	isPending,
+	className,
+}: ProductRowProps) {
+	const { t } = useTranslation();
+	const expiry = useExpiryNote(item);
+	const isOpened = Boolean(item.openedAt);
+	const hasCollections = item.collections.length > 0;
+
+	const meta = [
+		item.productBrand,
+		t(LOCATION_KEYS[item.location]),
+		// The icon marks it too, but an icon alone is a thing to decode.
+		isOpened ? t("pantry.opened") : null,
+		// Only within the month. "Expires in 120d" is true and useless — it reads
+		// as noise on every shelf-stable item in the list.
+		!expiry &&
+		item.daysUntilExpiry != null &&
+		item.daysUntilExpiry > 0 &&
+		item.daysUntilExpiry <= META_EXPIRY_DAYS
+			? t("pantry.expiresIn", { days: String(item.daysUntilExpiry) })
+			: null,
+	].filter((part): part is string => Boolean(part));
 
 	return (
 		<div
 			className={cn(
-				"relative overflow-hidden squircle squircle-m3 border border-line/30 bg-surface-raised shadow-soft transition-all",
+				"squircle squircle-m3 flex flex-col gap-1.5 border border-line/50 bg-surface-raised py-2.5 pr-1 pl-3.5 shadow-soft",
 				className,
 			)}
 		>
-			{/* Background Actions Revealed by Swipe */}
-			<div className="absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 px-3 bg-surface-sunken">
-				{item.status !== "low" && (
-					<Button
-						variant="outline"
-						size="icon"
-						aria-label={t("pantry.markLow")}
-						disabled={isPending}
-						onClick={() => onSetStatus(item.id, "low")}
-						className="bg-status-low-soft text-status-low border-status-low/30 h-10 w-10"
-					>
-						<AlertTriangle className="size-4" aria-hidden="true" />
-					</Button>
-				)}
+			<div className="flex items-center gap-1">
+				<div className="flex min-w-0 flex-1 items-center gap-1.5">
+					<p className="min-w-0 truncate font-semibold text-content-strong">
+						{item.productName}
+					</p>
 
-				{item.status !== "out" ? (
-					<Button
-						variant="outline"
-						size="icon"
-						aria-label={t("pantry.markOut")}
-						disabled={isPending}
-						onClick={() => onSetStatus(item.id, "out")}
-						className="bg-status-out-soft text-status-out border-status-out/30 h-10 w-10"
-					>
-						<X className="size-4" aria-hidden="true" />
-					</Button>
-				) : (
-					<Button
-						variant="outline"
-						size="icon"
-						aria-label={t("pantry.markInStock")}
-						disabled={isPending}
-						onClick={() => onSetStatus(item.id, "in_stock")}
-						className="bg-status-have-soft text-status-have border-status-have/30 h-10 w-10"
-					>
-						<Check className="size-4" aria-hidden="true" />
-					</Button>
-				)}
+					{/* Collections are the household's own grouping, so the badge sits
+					    with the name rather than in the meta line of system facts. */}
+					{hasCollections ? (
+						<Badge
+							tone="brand"
+							title={t("pantry.inCollections", {
+								names: item.collections.join(", "),
+							})}
+							className="max-w-14 gap-0.5 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-normal normal-case"
+						>
+							<span className="truncate">{item.collections[0]}</span>
+							{item.collections.length > 1 ? (
+								<span className="shrink-0 opacity-70">
+									{t("pantry.collectionsMore", {
+										count: String(item.collections.length - 1),
+									})}
+								</span>
+							) : null}
+						</Badge>
+					) : null}
+				</div>
 
-				{!isItemOpened && (
-					<Button
-						variant="secondary"
-						size="icon"
-						aria-label={t("pantry.open")}
-						disabled={isPending}
-						onClick={() => onOpen(item.id)}
-						className="h-10 w-10"
-					>
-						<PackageOpen className="size-4" aria-hidden="true" />
-					</Button>
-				)}
+				<StatusSegmented
+					value={item.status}
+					onChange={(next) => onSetStatus(item.id, next)}
+					disabled={isPending}
+					className="shrink-0"
+				/>
 
+				{/* 2.375rem is the segmented control's outer height (32px track + its
+				    padding and border), so these read as its siblings rather than as
+				    a smaller second tier of actions. */}
 				{onManageCollections ? (
 					<Button
-						variant="secondary"
+						variant="ghost"
 						size="icon"
-						aria-label={t("pantry.assignCollection")}
+						title={t("pantry.collections")}
+						aria-label={t("pantry.collections")}
 						disabled={isPending}
 						onClick={() =>
 							onManageCollections(item.productId, item.productName)
 						}
-						className="h-10 w-10"
+						className="size-9.5 shrink-0 border-line bg-surface-sunken text-content-muted hover:bg-brand-muted hover:text-brand"
 					>
-						<Tag className="size-4" aria-hidden="true" />
+						<Tag aria-hidden="true" />
 					</Button>
 				) : null}
+
+				{/* One button, both directions. It sits under the thumb on a
+				    crowded row, so it gets mistapped; tapping again puts the item
+				    back, sealed expiry and all. Tinted while open, so the row
+				    still shows the state at a glance. */}
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t(isOpened ? "pantry.markNotOpened" : "pantry.markOpened")}
+					aria-label={t(
+						isOpened ? "pantry.markNotOpened" : "pantry.markOpened",
+					)}
+					aria-pressed={isOpened}
+					disabled={isPending}
+					onClick={() => onSetOpened(item.id, !isOpened)}
+					className={cn(
+						"size-9.5 shrink-0 hover:bg-brand-muted hover:text-brand",
+						isOpened ? "text-brand" : "text-content-muted",
+					)}
+				>
+					<PackageOpen aria-hidden="true" />
+				</Button>
 			</div>
 
-			{/* Foreground Interactive Card Surface */}
-			<button
-				type="button"
-				onTouchStart={handleTouchStart}
-				onTouchMove={handleTouchMove}
-				onTouchEnd={handleTouchEnd}
-				style={{
-					transform: `translateX(${swipeOffset}px)`,
-					transition:
-						touchStartX === null ? "transform 0.25s ease-out" : "none",
-				}}
-				className="relative z-10 flex flex-col gap-2 p-3.5 bg-surface-raised cursor-pointer select-none text-left w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary border-none font-normal"
-				onClick={toggleActions}
-			>
-				<div className="flex items-start justify-between gap-3">
-					<div className="flex flex-col gap-0.5 min-w-0">
-						<span className="font-semibold text-content-strong text-base truncate">
-							{item.productName}
+			{/* Context under the controls: none of it is actionable, and the expiry
+			    note keeps its colour so an urgent one still carries. */}
+			{meta.length > 0 || expiry ? (
+				<div className="flex min-w-0 items-center gap-2 text-xs">
+					{meta.length > 0 ? (
+						<p className="truncate text-content-muted">{meta.join(" · ")}</p>
+					) : null}
+					{expiry ? (
+						<span className={cn("shrink-0 font-semibold", expiry.tone)}>
+							{expiry.text}
 						</span>
-						<div className="flex items-center gap-2 text-xs text-content-muted">
-							{item.productBrand ? (
-								<span className="font-medium text-content">
-									{item.productBrand}
-								</span>
-							) : null}
-							<span>•</span>
-							<span>{t(LOCATION_KEYS[item.location])}</span>
-							{isItemOpened ? (
-								<>
-									<span>•</span>
-									<span className="text-brand font-medium">
-										{t("pantry.opened")}
-									</span>
-								</>
-							) : null}
-						</div>
-					</div>
-
-					<div className="shrink-0 flex items-center gap-1.5">
-						<StatusBadge status={item.isExpired ? "expired" : item.status} />
-					</div>
+					) : null}
 				</div>
-
-				{/* Expiry Hint or Extra Context */}
-				{expiryHint ? (
-					<div className="flex items-center justify-between text-xs pt-1 border-t border-line/20">
-						<span className={expiryHint.className}>{expiryHint.text}</span>
-						{item.quantity ? (
-							<span className="text-content-subtle text-xs">
-								{item.quantity} {item.unit ?? ""}
-							</span>
-						) : null}
-					</div>
-				) : null}
-			</button>
+			) : null}
 		</div>
 	);
 }

@@ -16,6 +16,23 @@ import {
 	DrawerTitle,
 } from "./drawer";
 
+/**
+ * Width is a prop, not a class.
+ *
+ * Both this component and `DialogContent` carry their own `max-w-*`, so setting
+ * width through `className` depends on `twMerge` resolving three competing
+ * classes correctly — it works, but it is invisible and easy to get wrong. A
+ * named size is the surface the design system should expose.
+ */
+const SIZES = {
+	sm: "sm:max-w-sm",
+	md: "sm:max-w-lg",
+	lg: "sm:max-w-2xl",
+	xl: "sm:max-w-4xl",
+} as const;
+
+export type ResponsiveModalSize = keyof typeof SIZES;
+
 export interface ResponsiveModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -23,6 +40,8 @@ export interface ResponsiveModalProps {
 	description?: string;
 	children: React.ReactNode;
 	className?: string;
+	/** Desktop width. Drawers are always full width on mobile. */
+	size?: ResponsiveModalSize;
 	hideHeader?: boolean;
 	showCloseButton?: boolean;
 }
@@ -34,6 +53,7 @@ export function ResponsiveModal({
 	description,
 	children,
 	className,
+	size = "md",
 	hideHeader = false,
 	showCloseButton = true,
 }: ResponsiveModalProps) {
@@ -78,7 +98,8 @@ export function ResponsiveModal({
 			<DialogContent
 				showCloseButton={showCloseButton}
 				className={cn(
-					"max-w-lg overflow-hidden border border-line bg-surface-raised p-0 text-content shadow-float squircle squircle-m3 outline-none",
+					"w-[calc(100vw-2rem)] overflow-hidden border border-line bg-surface-raised p-0 text-content shadow-float squircle squircle-m3 outline-none",
+					SIZES[size],
 					className,
 				)}
 			>

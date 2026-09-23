@@ -75,7 +75,7 @@ Goal: your real kitchen is in the app, and logging is fast.
 - [x] Service: expiry computation from shelf-life defaults, overridable
 - [x] Pantry list, filtered by collection
 - [x] `StatusBadge` — the single source of truth for status colour
-- [x] `ProductRow` with swipe: mark low / mark out / open
+- [x] `ProductRow` — status is an always-visible three-way switch (`StatusSegmented`), not a swipe drawer: hidden unlabelled icons were undiscoverable, and the reveal width never matched the number of buttons
 - [x] `QuickAddSheet` — search, recents, one-tap add
 - [x] Collection CRUD + assign products to collections
 - [x] In-shop search screen: type → have / low / out, instantly

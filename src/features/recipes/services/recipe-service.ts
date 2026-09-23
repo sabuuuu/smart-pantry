@@ -22,23 +22,37 @@ import type {
 import { extractSearchTermFromIngredient } from "./ingredient-cleaner";
 
 /**
- * Parses multiline ingredients text into clean individual rawText lines.
- * Strips empty lines and trims whitespace.
+ * Renders a structured row back into the single line a human would write.
+ *
+ * `rawText` stays the display string and the mapper's input - it is what the
+ * ingredient list shows and what `extractSearchTermFromIngredient` reads - while
+ * quantity and unit are now also kept in their own columns instead of being
+ * flattened into the sentence and lost.
  */
-export function parseIngredientLines(text: string): string[] {
-	return text
-		.split(/\r?\n/)
-		.map((line) => line.trim())
-		.filter((line) => line.length > 0);
+export function composeIngredientLine(row: {
+	name: string;
+	quantity?: string;
+	unit?: string;
+}): string {
+	return [row.quantity?.trim(), row.unit?.trim(), row.name.trim()]
+		.filter((part): part is string => Boolean(part && part.length > 0))
+		.join(" ");
 }
 
 export async function createRecipe(
 	ctx: Ctx,
 	input: CreateRecipeInput,
 ): Promise<RecipeWithIngredients> {
-	const ingredientLines = parseIngredientLines(input.ingredientsText);
+	const rows = input.ingredients
+		.filter((row) => row.name.trim().length > 0)
+		.map((row) => ({
+			rawText: composeIngredientLine(row),
+			quantity: row.quantity?.trim() || null,
+			unit: row.unit?.trim() || null,
+			optional: row.optional ?? false,
+		}));
 
-	if (ingredientLines.length === 0) {
+	if (rows.length === 0) {
 		throw new Error("At least one ingredient is required");
 	}
 
@@ -50,9 +64,9 @@ export async function createRecipe(
 			servings: input.servings ?? null,
 			sourceUrl: input.sourceUrl?.trim() || null,
 			instructions: input.instructions?.trim() || null,
-			rawText: input.ingredientsText,
+			rawText: rows.map((row) => row.rawText).join("\n"),
 		},
-		ingredientLines,
+		rows,
 	);
 
 	return {

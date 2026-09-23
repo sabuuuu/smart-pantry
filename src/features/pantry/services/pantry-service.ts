@@ -4,9 +4,10 @@ import { findProduct } from "~/features/products/server";
 import { NotFoundError } from "~/shared/lib/errors";
 import {
 	deletePantryItem,
+	findCollectionNamesByProduct,
 	findPantryItemById,
 	findPantryItemsWithProduct,
-	updatePantryItemOpened,
+	updatePantryItemOpenState,
 	updatePantryItemStatus,
 	upsertPantryItem,
 } from "../db/pantry-queries";
@@ -28,7 +29,10 @@ export async function listPantry(
 	ctx: Ctx,
 	options: { collectionId?: string } = {},
 ): Promise<PantryItemDetail[]> {
-	const rows = await findPantryItemsWithProduct(ctx, options);
+	const [rows, collectionsByProduct] = await Promise.all([
+		findPantryItemsWithProduct(ctx, options),
+		findCollectionNamesByProduct(ctx),
+	]);
 
 	return rows.map(({ item, product }): PantryItemDetail => {
 		const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
@@ -53,6 +57,7 @@ export async function listPantry(
 			daysUntilExpiry,
 			isExpired: isExpired(item.expiresAt),
 			isExpiringSoon: isExpiringSoon(item.expiresAt),
+			collections: collectionsByProduct.get(item.productId) ?? [],
 		};
 	});
 }
@@ -91,12 +96,43 @@ export async function openItem(ctx: Ctx, itemId: string, openedAt?: string) {
 		currentExpiresAt: row.item.expiresAt,
 	});
 
-	const updated = await updatePantryItemOpened(
-		ctx,
-		itemId,
-		effectiveOpenedAt,
-		newExpiresAt,
-	);
+	const updated = await updatePantryItemOpenState(ctx, itemId, {
+		openedAt: effectiveOpenedAt,
+		expiresAt: newExpiresAt,
+		// Re-opening an already-open item must not overwrite the sealed date with
+		// the shortened one it was replaced by.
+		sealedExpiresAt: row.item.sealedExpiresAt ?? row.item.expiresAt,
+	});
+	if (!updated) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
+	return updated;
+}
+
+/**
+ * Undoes `openItem`.
+ *
+ * Opening is one tap on a crowded row, so it gets mistapped. Reverting puts
+ * back the expiry the item had while sealed rather than recomputing one, which
+ * would silently replace a date the user typed. Already-sealed items are
+ * returned untouched so a double tap is harmless.
+ */
+export async function closeItem(ctx: Ctx, itemId: string) {
+	const row = await findPantryItemById(ctx, itemId);
+	if (!row) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
+	if (!row.item.openedAt) {
+		return row.item;
+	}
+
+	const updated = await updatePantryItemOpenState(ctx, itemId, {
+		openedAt: null,
+		expiresAt: row.item.sealedExpiresAt ?? row.item.expiresAt,
+		sealedExpiresAt: null,
+	});
 	if (!updated) {
 		throw new NotFoundError(`Pantry item ${itemId} not found`);
 	}

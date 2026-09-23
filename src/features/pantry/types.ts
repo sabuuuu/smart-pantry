@@ -24,6 +24,8 @@ export type PantryItemDetail = {
 	daysUntilExpiry: number | null;
 	isExpired: boolean;
 	isExpiringSoon: boolean;
+	/** Household collection names this product belongs to, in display order. */
+	collections: string[];
 };
 
 export type InShopItem = {

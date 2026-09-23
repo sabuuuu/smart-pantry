@@ -29,7 +29,11 @@ export function initQueryPersister(queryClient: QueryClient) {
 		queryClient,
 		persister: createIdbPersister(),
 		maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days retention for offline commute
-		buster: "v1",
+		// Bump whenever a cached payload's SHAPE changes, not when its values do.
+		// A cache written before a field existed restores rows without it, and the
+		// component that reads the field crashes the route it lives on.
+		// v2: pantry rows gained `collections`.
+		buster: "v2",
 	});
 
 	// Mutations paused offline are dehydrated to IndexedDB, but hydrate() alone

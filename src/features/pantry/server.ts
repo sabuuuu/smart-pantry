@@ -7,7 +7,7 @@ export {
 	findPantryItemById,
 	findPantryItemsWithProduct,
 	findTargetLocationForProduct,
-	updatePantryItemOpened,
+	updatePantryItemOpenState,
 	updatePantryItemStatus,
 	upsertPantryItem,
 } from "./db/pantry-queries";
@@ -23,6 +23,7 @@ export {
 } from "./services/expiry-service";
 export {
 	addPantryItem,
+	closeItem,
 	listPantry,
 	openItem,
 	removePantryItem,

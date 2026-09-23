@@ -32,6 +32,15 @@ export const pantryItems = pgTable(
 		openedAt: date(),
 		/** Derived from the product's shelf life in the service layer, overridable. */
 		expiresAt: date(),
+		/**
+		 * The expiry this item had before it was opened.
+		 *
+		 * Opening only ever shortens `expiresAt`, so the sealed date is gone once
+		 * it is applied. Un-opening a misclick has to put something back, and
+		 * recomputing it would quietly discard a date the user typed themselves.
+		 * Null whenever the item is not open.
+		 */
+		sealedExpiresAt: date(),
 		barcode: text(),
 		note: text(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

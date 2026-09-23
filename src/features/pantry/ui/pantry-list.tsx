@@ -11,6 +11,7 @@ import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
 import {
+	useClosePantryItem,
 	useOpenPantryItem,
 	usePantry,
 	useSetPantryItemStatus,
@@ -39,6 +40,7 @@ export function PantryList({ householdId, className }: PantryListProps) {
 	const pantryQuery = usePantry(householdId, selectedCollectionId);
 	const setStatusMutation = useSetPantryItemStatus();
 	const openItemMutation = useOpenPantryItem();
+	const closeItemMutation = useClosePantryItem();
 
 	const collections = collectionsQuery.data ?? [];
 	const items = pantryQuery.data ?? [];
@@ -51,11 +53,9 @@ export function PantryList({ householdId, className }: PantryListProps) {
 		});
 	};
 
-	const handleOpen = (itemId: string) => {
-		openItemMutation.mutate({
-			householdId,
-			itemId,
-		});
+	const handleSetOpened = (itemId: string, opened: boolean) => {
+		const mutation = opened ? openItemMutation : closeItemMutation;
+		mutation.mutate({ householdId, itemId });
 	};
 
 	return (
@@ -127,12 +127,14 @@ export function PantryList({ householdId, className }: PantryListProps) {
 							key={item.id}
 							item={item}
 							onSetStatus={handleSetStatus}
-							onOpen={handleOpen}
+							onSetOpened={handleSetOpened}
 							onManageCollections={(productId, productName) =>
 								setAssigningProduct({ id: productId, name: productName })
 							}
 							isPending={
-								setStatusMutation.isPending || openItemMutation.isPending
+								setStatusMutation.isPending ||
+								openItemMutation.isPending ||
+								closeItemMutation.isPending
 							}
 						/>
 					))}

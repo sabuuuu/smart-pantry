@@ -11,6 +11,17 @@ const schema = z.object({
 	 * request's forwarded origin.
 	 */
 	SITE_URL: z.url().optional(),
+
+	/**
+	 * OpenRouter credentials for the recipe-import LLM fallback (Phase 5).
+	 *
+	 * Optional on purpose: JSON-LD `schema.org/Recipe` handles most sites and must
+	 * keep working with no key configured. The LLM only runs when a page has no
+	 * structured data, so an absent key degrades the feature rather than breaking
+	 * the app.
+	 */
+	OPENROUTER_API_KEY: z.string().min(1).optional(),
+	OPENROUTER_MODEL: z.string().min(1).default("anthropic/claude-opus-5"),
 });
 
 export type Env = z.infer<typeof schema>;
