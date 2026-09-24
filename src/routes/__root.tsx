@@ -5,22 +5,42 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
+import { readLocaleCookie } from "~/features/auth";
 import { getSessionOrNull } from "~/features/household";
 import type { RouterContext } from "~/router";
 import { THEME_STORAGE_KEY, useTheme } from "~/shared/hooks/use-theme";
-import { DEFAULT_LOCALE, LocaleProvider } from "~/shared/i18n";
+import {
+	DEFAULT_LOCALE,
+	LocaleProvider,
+	parseLocaleCookie,
+} from "~/shared/i18n";
 
 import appCss from "../styles/app.css?url";
 
 const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t}}catch(e){}`;
+
+/**
+ * On the server this is the request's cookie. In the browser it is
+ * `document.cookie`, so switching language re-renders without a round trip.
+ */
+const readChosenLocale = createIsomorphicFn()
+	.server(async () => readLocaleCookie())
+	.client(async () => parseLocaleCookie(document.cookie));
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	/**
 	 * Resolved once here and shared through context, so child loaders do not each
 	 * re-fetch it — and so the locale is known before anything renders.
 	 */
-	beforeLoad: async () => ({ session: await getSessionOrNull() }),
+	beforeLoad: async () => {
+		const [session, chosenLocale] = await Promise.all([
+			getSessionOrNull(),
+			readChosenLocale(),
+		]);
+		return { session, chosenLocale };
+	},
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
@@ -57,8 +77,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
-	const { session } = Route.useRouteContext();
-	const locale = session?.locale ?? DEFAULT_LOCALE;
+	const { session, chosenLocale } = Route.useRouteContext();
+	// This browser's choice wins over the profile, like the theme: the toggle
+	// is per device.
+	const locale = chosenLocale ?? session?.locale ?? DEFAULT_LOCALE;
 	// Rendered from the store, not hardcoded: React owns this attribute, so a
 	// re-render cannot write the default back over a toggled theme.
 	const { theme } = useTheme();

@@ -223,3 +223,41 @@ Aliases are written from the cleaned search term, never the raw ingredient line:
 `"spaghettis"`, so the learning layer was storing noise.
 **Cost:** two households confirming the same synonym store two rows. That is the
 point — the alternative is one household deciding for everyone.
+
+### D20 — The recipe-import LLM fallback goes through OpenRouter
+Phase 5's unstructured-recipe fallback calls a model through OpenRouter's
+OpenAI-compatible HTTP API, configured by `OPENROUTER_API_KEY` and
+`OPENROUTER_MODEL` in `src/env.ts`. It is a plain `fetch` from a server route —
+no SDK dependency — and its output is parsed with Zod before anything touches
+the database, like any other boundary. One key and one endpoint cover every
+provider, so the model is an env var, not a code change.
+
+The key is **optional on purpose**. JSON-LD `schema.org/Recipe` is tried first
+and handles most recipe sites; it must keep working with no key configured. An
+absent key disables the fallback — the import reports "no structured recipe
+found" — rather than failing the app at boot.
+**Cost:** a third party between us and the model provider — one more outage
+surface, and its per-request margin on top of the model's price. Prompts carry
+recipe text only, never household data.
+
+### D21 — The UI language is a per-device cookie, switched from the navbar
+D11 wrote French but rendered English. `LocaleToggle` now switches between the
+two, and the choice is a cookie (`smart-pantry-locale`), not `localStorage` like
+the theme: copy is rendered on the server, so the server must know the locale
+before the first byte. A theme can be patched in by an inline script before
+paint; a page of text cannot.
+
+The root route resolves `cookie ?? profile.locale ?? "en"`. The cookie is read
+through `createIsomorphicFn` — the request's `Cookie` header on the server,
+`document.cookie` in the browser — so a switch is `router.invalidate()` with no
+round trip, and works offline. Do **not** wrap the server read in a
+`createServerFn`: one that is only ever called from the server branch is never
+registered with the client manifest, and SSR fails with "Server function info not
+found". `createHouseholdFn` seeds collection names from the same cookie, so a
+French user does not get "Fridge" and "Pantry".
+
+The toggle does not write `profiles.locale`: it lives in `shared/ui` and may not
+import a feature's server functions, and a per-device choice matches the theme.
+**Cost:** the profile's locale goes stale once someone switches. Phase 6's digest
+is sent with no cookie to read, so it must decide which one it trusts — most
+likely by having the toggle write the profile after all.

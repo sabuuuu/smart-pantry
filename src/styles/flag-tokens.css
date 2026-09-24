@@ -1,0 +1,16 @@
+/*
+ * Flag colours for `LocaleFlag`.
+ *
+ * The one place a colour is named by what it depicts rather than what it
+ * means: a flag is a fact, not a design choice. For the same reason these are
+ * not redefined under dark mode — the French flag does not invert at night.
+ *
+ * A partial so `app.css` stays the palette; imported from there.
+ */
+@theme {
+	--color-flag-white: oklch(100% 0 0); /* #FFFFFF */
+	--color-flag-fr-blue: oklch(29.7% 0.206 264.1); /* #000091 bleu, 2020 spec */
+	--color-flag-fr-red: oklch(57.2% 0.234 28.1); /* #E1000F rouge, 2020 spec */
+	--color-flag-uk-blue: oklch(28.5% 0.131 262.3); /* #012169 */
+	--color-flag-uk-red: oklch(53% 0.207 22.3); /* #C8102E */
+}

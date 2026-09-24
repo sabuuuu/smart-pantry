@@ -4,6 +4,11 @@ export {
 	type TranslateFn,
 	useTranslation,
 } from "./locale-context";
+export {
+	LOCALE_COOKIE,
+	parseLocaleCookie,
+	writeLocaleCookie,
+} from "./locale-cookie";
 export { translate } from "./translate";
 export {
 	DEFAULT_LOCALE,

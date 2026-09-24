@@ -14,6 +14,8 @@ export const common = {
 	goHome: "Back to start",
 	themeDark: "Switch to dark",
 	themeLight: "Switch to light",
+	switchToEnglish: "Switch to English",
+	switchToFrench: "Passer en français",
 } satisfies MessageTree;
 
 export type Common = typeof common;

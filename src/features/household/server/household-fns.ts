@@ -1,5 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import { ensureProfile, getCurrentUser, requireUser } from "~/features/auth";
+import {
+	ensureProfile,
+	getCurrentUser,
+	readLocaleCookie,
+	requireUser,
+} from "~/features/auth";
 import type { Locale } from "~/shared/i18n";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
@@ -56,7 +61,8 @@ export const createHouseholdFn = createServerFn({ method: "POST" })
 		const profile = await ensureProfile(user);
 		const ctx = await createHousehold(user.id, {
 			name: data.name,
-			locale: profile.locale,
+			// Seed collection names in the language the user is looking at.
+			locale: readLocaleCookie() ?? profile.locale,
 		});
 		return { householdId: ctx.householdId };
 	});

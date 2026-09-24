@@ -27,6 +27,7 @@ import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
+import { LocaleToggle } from "~/shared/ui/locale-toggle";
 import { ThemeToggle } from "~/shared/ui/theme-toggle";
 
 const ROLE_KEYS = {
@@ -92,6 +93,7 @@ function HouseholdPage() {
 						/>
 					</div>
 					<div className="ml-auto flex items-center gap-1">
+						<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 						<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 						<Button
 							variant="ghost"

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button, buttonVariants } from "~/shared/ui/button";
+import { LocaleToggle } from "~/shared/ui/locale-toggle";
 import { MenuToggleIcon } from "~/shared/ui/menu-toggle-icon";
 import { ThemeToggle } from "~/shared/ui/theme-toggle";
 import { useScroll } from "~/shared/ui/use-scroll";
@@ -108,6 +109,7 @@ export function Navbar({
 								))}
 
 								{rightContent}
+								<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 								<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 
 								{showAuthButtons ? (
@@ -124,6 +126,7 @@ export function Navbar({
 							{/* Mobile controls */}
 							{hasNavItems ? (
 								<div className="flex items-center gap-1 md:hidden">
+									<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 									<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 									<Button
 										size="icon"
@@ -142,6 +145,7 @@ export function Navbar({
 								</div>
 							) : (
 								<div className="md:hidden">
+									<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 									<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 								</div>
 							)}

@@ -14,4 +14,6 @@ export const common: Common = {
 	goHome: "Retour à l'accueil",
 	themeDark: "Passer en sombre",
 	themeLight: "Passer en clair",
+	switchToEnglish: "Switch to English",
+	switchToFrench: "Passer en français",
 };

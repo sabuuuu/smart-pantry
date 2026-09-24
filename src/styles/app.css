@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tailwind-squircle-plugin.css";
+@import "./flag-tokens.css";
 
 /*
  * Palette from DESIGN.md, expressed as Tailwind v4 `@theme` tokens rather than

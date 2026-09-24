@@ -4,6 +4,7 @@ import { SignInForm } from "~/features/auth/ui/sign-in-form";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Card } from "~/shared/ui/card";
+import { LocaleToggle } from "~/shared/ui/locale-toggle";
 import { ThemeToggle } from "~/shared/ui/theme-toggle";
 
 export const Route = createFileRoute("/login")({
@@ -37,7 +38,8 @@ function LoginPage() {
 						<ArrowLeft aria-hidden="true" />
 					</Link>
 				</Button>
-				<ThemeToggle className="ml-auto" />
+				<LocaleToggle className="ml-auto" />
+				<ThemeToggle />
 			</header>
 
 			<main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-2 pb-[max(2rem,env(safe-area-inset-bottom))]">

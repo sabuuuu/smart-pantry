@@ -42,7 +42,8 @@ TanStack Query · TanStack Form · Zod · Drizzle ORM · PostgreSQL (Supabase-ho
 Biome · Vitest · Playwright · pnpm
 
 Auth: Supabase Auth (magic link + Google OAuth). No passwords.
-UI language: **English**, via a zero-dependency typed catalog in `shared/i18n`.
+UI language: **English** by default, **French** via the navbar `LocaleToggle` (D21),
+both from a zero-dependency typed catalog in `shared/i18n`.
 Strings live in `shared/i18n/messages/<locale>/<namespace>.ts` — never in JSX.
 Adding a string means adding it to **every** locale. Do not add an i18n library — D11.
 Data access: **Drizzle only.** No `supabase-js` query builder, no RPC, no Edge

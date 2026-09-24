@@ -31,7 +31,7 @@ Goal: a repo that builds, lints, types, tests, and talks to a database.
 - [x] i18n scaffold: English + French catalogs split per functionality, typed `t()`, `LocaleProvider` (D11)
 - [x] TanStack Query client wired into the router
 - [x] Vitest + Playwright installed, one real smoke test each
-- [x] GitHub Actions: typecheck → lint → test
+- [ ] GitHub Actions: typecheck → lint → test — **deferred**: the workflow was removed in `55fbadc` and will come back later; run the three checks locally until then
 - [x] `AGENTS.md` and `.agents/rules/` committed
 - [x] `pnpm db:setup` applied against the Supabase project — 13 tables, 3 trigram/expression indexes, `norm()` verified end to end
 
@@ -80,7 +80,7 @@ Goal: your real kitchen is in the app, and logging is fast.
 - [x] Collection CRUD + assign products to collections
 - [x] In-shop search screen: type → have / low / out, instantly
 
-**Exit:** met. Global catalog seeded with staples and aliases (Sim, Fleurial, Le Berbère, etc.). Trigram search, expiry derivation, StatusBadge, collection-filtered pantry with touch-swipe actions, QuickAddSheet (≤ 2 taps), collection CRUD, and in-shop stock check all delivered and verified.
+**Exit:** met. Global catalog seeded with staples and aliases (Sim, Fleurial, Le Berbère, etc.). Trigram search, expiry derivation, StatusBadge, collection-filtered pantry with an always-visible stock switch (the swipe drawer was replaced by decision, see `ProductRow` above), QuickAddSheet (≤ 2 taps), collection CRUD, and in-shop stock check all delivered and verified.
 
 ---
 
@@ -128,6 +128,7 @@ Goal: adding things stops being work.
 - [ ] LLM fallback for unstructured recipe text (server route, Zod-validated output)
 - [ ] Alias confirmation flow writes `productAliases` on every confirm
 - [ ] Rate limiting + error states on both import paths
+- [x] Language switcher in the navbar, English ⇄ French (added on request, outside the original plan — D21)
 
 **Exit:** a recipe goes from URL to mapped ingredients in under 30 seconds, and scanning a product adds it without typing.
 
