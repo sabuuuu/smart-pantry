@@ -22,7 +22,7 @@ The palette is two colours plus derivations:
 | Token | Light | Dark |
 |---|---|---|
 | `surface` | `#F0E7D5` oat canvas | `#322522` deep roast |
-| `surface-raised` | `#FFFFFF` white card | `#4B3935` lifted card |
+| `surface-raised` | `#FBF7F0` warm off-white card | `#4B3935` lifted card |
 | `surface-sunken` | `#F7F2EA` input well | `oklch(32% .024 33)` |
 | `navbar-bg` | `#322522` roast espresso | `oklch(34% .025 33)` lifted roast |
 | `navbar-fg` | `#F0E7D5` oat linen | `#F0E7D5` oat linen |

@@ -72,9 +72,9 @@ Secondary surface, search bar input background
 
 --color-surface-white
 
-#FFFFFF
+#FBF7F0
 
-Primary elevated cards (pop against Oat background)
+Primary elevated cards (pop against Oat background). Warm off-white, not pure white: a long list of #FFFFFF cards on oat glared.
 
 2.2 Semantic Verdict & Status Palette
 
@@ -252,7 +252,7 @@ Rendered instantly from cache. Designed for quick thumb navigation.
 +-------------------------------------------------------------+
 
 
-Card Container: Surface white (#FFFFFF) on top of canvas (#F0E7D5).
+Card Container: Surface white (#FBF7F0, warm off-white) on top of canvas (#F0E7D5).
 
 Verdict Badges:
 

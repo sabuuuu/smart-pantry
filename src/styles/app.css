@@ -12,9 +12,10 @@
  * before paint by the inline script in __root.tsx.
  */
 @theme {
-	/* --- surfaces: oat canvas, white cards lift off it --- */
+	/* --- surfaces: oat canvas, warm off-white cards lift off it --- */
 	--color-surface: oklch(93.0% 0.026 84.6); /* #F0E7D5 oat base */
-	--color-surface-raised: oklch(100% 0 0); /* #FFFFFF elevated card */
+	/* Not pure white: a long stack of #FFFFFF rows on oat glared. */
+	--color-surface-raised: oklch(97.7% 0.01 81.8); /* #FBF7F0 elevated card */
 	--color-surface-sunken: oklch(96.3% 0.012 79.8); /* #F7F2EA input well */
 
 	/* --- content: roast espresso --- */
