@@ -37,6 +37,7 @@ export const addPantryItemSchema = z.object({
 		.regex(/^\d{4}-\d{2}-\d{2}$/)
 		.optional()
 		.nullable(),
+	barcode: z.string().max(64).optional().nullable(),
 	note: z.string().max(250).optional().nullable(),
 });
 

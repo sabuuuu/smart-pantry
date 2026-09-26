@@ -89,7 +89,7 @@ change the token it points at.
 | `QuickAddSheet` | 2 (Done) | Bottom sheet, search + recents. Lives in `features/pantry/ui/quick-add-sheet.tsx`. |
 | `RecipeCard` | 3 (Done) | Title, prep time, readiness badge, missing count. Lives in `features/recipes/ui/recipe-card.tsx`. |
 | `MissingList` | 3 (Done) | Missing products + "tout ajouter à la liste". Lives in `features/recipes/ui/missing-list.tsx`. |
-| `ScannerSheet` | 5 | Camera barcode capture |
+| `ScannerSheet` | 5 (Done) | Camera barcode capture with native BarcodeDetector + @zxing/browser fallback, OpenFoodFacts resolution. Lives in `features/pantry/ui/scanner-sheet.tsx`. |
 
 ---
 

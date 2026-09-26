@@ -53,3 +53,4 @@ export { InShopSearch, type InShopSearchProps } from "./ui/in-shop-search";
 export { PantryList } from "./ui/pantry-list";
 export { ProductRow } from "./ui/product-row";
 export { QuickAddSheet, type QuickAddSheetProps } from "./ui/quick-add-sheet";
+export { ScannerSheet, type ScannerSheetProps } from "./ui/scanner-sheet";

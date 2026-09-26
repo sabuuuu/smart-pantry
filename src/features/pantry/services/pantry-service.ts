@@ -177,6 +177,7 @@ export async function addPantryItem(
 		quantity: input.quantity ?? null,
 		unit: input.unit ?? product.defaultUnit ?? null,
 		expiresAt,
+		barcode: input.barcode ?? null,
 		note: input.note ?? null,
 	});
 }

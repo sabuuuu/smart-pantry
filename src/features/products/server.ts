@@ -13,6 +13,10 @@ export {
 	insertProductAlias,
 } from "./db/product-queries";
 export {
+	fetchOpenFoodFactsProduct,
+	parseOpenFoodFactsProduct,
+} from "./services/openfoodfacts-service";
+export {
 	createCustomProduct,
 	findProduct,
 	getStaplesOrRecent,

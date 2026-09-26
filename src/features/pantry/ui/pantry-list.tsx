@@ -1,4 +1,4 @@
-import { Package, Plus, SlidersHorizontal } from "lucide-react";
+import { Package, Plus, ScanBarcode, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import {
@@ -18,6 +18,7 @@ import {
 } from "../queries/use-pantry";
 import { ProductRow } from "./product-row";
 import { QuickAddSheet } from "./quick-add-sheet";
+import { ScannerSheet } from "./scanner-sheet";
 
 export type PantryListProps = {
 	householdId: string;
@@ -30,6 +31,7 @@ export function PantryList({ householdId, className }: PantryListProps) {
 		string | undefined
 	>(undefined);
 	const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+	const [isScannerOpen, setIsScannerOpen] = useState(false);
 	const [isManageCollectionsOpen, setIsManageCollectionsOpen] = useState(false);
 	const [assigningProduct, setAssigningProduct] = useState<{
 		id: string;
@@ -83,14 +85,27 @@ export function PantryList({ householdId, className }: PantryListProps) {
 					</Button>
 				</div>
 
-				<Button
-					size="sm"
-					className="shrink-0 h-9 px-3 gap-1.5"
-					onClick={() => setIsQuickAddOpen(true)}
-				>
-					<Plus className="size-4" aria-hidden="true" />
-					<span className="text-xs font-semibold">{t("pantry.quickAdd")}</span>
-				</Button>
+				<div className="flex items-center gap-1.5 shrink-0">
+					<Button
+						variant="outline"
+						size="sm"
+						className="h-9 w-9 p-0"
+						onClick={() => setIsScannerOpen(true)}
+						aria-label={t("pantry.scanBarcode")}
+					>
+						<ScanBarcode className="size-4" />
+					</Button>
+					<Button
+						size="sm"
+						className="h-9 px-3 gap-1.5"
+						onClick={() => setIsQuickAddOpen(true)}
+					>
+						<Plus className="size-4" aria-hidden="true" />
+						<span className="text-xs font-semibold">
+							{t("pantry.quickAdd")}
+						</span>
+					</Button>
+				</div>
 			</div>
 
 			{/* Pantry Items List */}
@@ -145,6 +160,12 @@ export function PantryList({ householdId, className }: PantryListProps) {
 				householdId={householdId}
 				isOpen={isQuickAddOpen}
 				onClose={() => setIsQuickAddOpen(false)}
+			/>
+
+			<ScannerSheet
+				householdId={householdId}
+				isOpen={isScannerOpen}
+				onClose={() => setIsScannerOpen(false)}
 			/>
 
 			<ManageCollectionsDialog

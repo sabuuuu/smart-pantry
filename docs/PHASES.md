@@ -122,8 +122,8 @@ Goal: works on the commute.
 
 Goal: adding things stops being work.
 
-- [ ] `BarcodeDetector` with `@zxing/browser` fallback, `ScannerSheet`
-- [ ] OpenFoodFacts lookup → prefill name, brand, category, image
+- [x] `BarcodeDetector` with `@zxing/browser` fallback, `ScannerSheet`
+- [x] OpenFoodFacts lookup → prefill name, brand, category, image
 - [ ] Recipe import from URL: **JSON-LD `schema.org/Recipe` first**
 - [ ] LLM fallback for unstructured recipe text (server route, Zod-validated output)
 - [ ] Alias confirmation flow writes `productAliases` on every confirm

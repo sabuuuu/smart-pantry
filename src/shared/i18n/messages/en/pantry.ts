@@ -69,6 +69,22 @@ export const pantry = {
 	inCollections: "In collections: {names}",
 	collectionsMore: "+{count}",
 	markNotOpened: "Mark not opened",
+	scanBarcode: "Scan barcode",
+	scannerTitle: "Scan barcode",
+	scannerPrompt: "Point camera at a barcode",
+	scannerLookingUp: "Looking up barcode...",
+	scannerFoundOff: "Product found on OpenFoodFacts",
+	scannerFoundCatalog: "Product found in catalog",
+	scannerFoundPantry: "Already in your pantry",
+	scannerNotFound: "No product found for barcode {barcode}",
+	scannerManualInput: "Enter barcode manually",
+	scannerManualPlaceholder: "Barcode digits (e.g. 5449000000996)",
+	scannerPermissionDenied:
+		"Camera access was denied. Please allow camera access to scan barcodes.",
+	scannerNoCamera: "No camera found on this device.",
+	scannerScanNext: "Scan next item",
+	scannerAddProduct: "Add to pantry",
+	scannerUpdateStock: "Mark in stock",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

@@ -261,3 +261,8 @@ import a feature's server functions, and a per-device choice matches the theme.
 **Cost:** the profile's locale goes stale once someone switches. Phase 6's digest
 is sent with no cookie to read, so it must decide which one it trusts — most
 likely by having the toggle write the profile after all.
+
+### D22 — Barcode scanning: native `BarcodeDetector` with `@zxing/browser` fallback
+The camera barcode scanner prefers the browser's native `BarcodeDetector` API when available (`'BarcodeDetector' in window`), which is hardware-accelerated and requires no WASM or JS decoding overhead. Browsers lacking native support (e.g. desktop Firefox, older Safari) fall back to `@zxing/browser`. OpenFoodFacts API is queried via a server function with a required User-Agent header, bypassing CORS and rate limiting.
+**Cost:** `@zxing/browser` adds ~100kB to the client bundle (lazily loaded on demand when scanning).
+

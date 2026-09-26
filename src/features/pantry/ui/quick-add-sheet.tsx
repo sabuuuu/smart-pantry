@@ -1,4 +1,4 @@
-import { Search, Sparkles, X } from "lucide-react";
+import { ScanBarcode, Search, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import {
 	type ProductKind,
@@ -14,6 +14,7 @@ import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import { useAddPantryItem } from "../queries/use-pantry";
 import { QuickAddCustomForm } from "./quick-add-custom-form";
 import { QuickAddItemCard } from "./quick-add-item-card";
+import { ScannerSheet } from "./scanner-sheet";
 
 export type QuickAddSheetProps = {
 	householdId: string;
@@ -33,6 +34,7 @@ export function QuickAddSheet({
 	);
 	const [showCustomForm, setShowCustomForm] = useState(false);
 	const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
+	const [isScannerOpen, setIsScannerOpen] = useState(false);
 
 	const addMutation = useAddPantryItem();
 
@@ -84,31 +86,42 @@ export function QuickAddSheet({
 			<div className="flex flex-col gap-4">
 				{/* Search & Kind Filters */}
 				<div className="flex flex-col gap-3 pt-1">
-					<div className="relative flex items-center">
-						<Search
-							className="absolute left-3.5 size-4 text-content-subtle pointer-events-none"
-							aria-hidden="true"
-						/>
-						<Input
-							value={query}
-							onChange={(e) => {
-								setQuery(e.target.value);
-								if (showCustomForm) setShowCustomForm(false);
-							}}
-							placeholder={t("pantry.searchPlaceholder")}
-							className="pl-10 pr-9 h-11 text-sm bg-surface-raised"
-							autoFocus
-						/>
-						{query ? (
-							<Button
-								variant="ghost"
-								size="sm"
-								className="absolute right-1.5 h-7 w-7 p-0"
-								onClick={() => setQuery("")}
-							>
-								<X className="size-3.5" aria-hidden="true" />
-							</Button>
-						) : null}
+					<div className="flex items-center gap-2">
+						<div className="relative flex-1 flex items-center">
+							<Search
+								className="absolute left-3.5 size-4 text-content-subtle pointer-events-none"
+								aria-hidden="true"
+							/>
+							<Input
+								value={query}
+								onChange={(e) => {
+									setQuery(e.target.value);
+									if (showCustomForm) setShowCustomForm(false);
+								}}
+								placeholder={t("pantry.searchPlaceholder")}
+								className="pl-10 pr-9 h-11 text-sm bg-surface-raised"
+								autoFocus
+							/>
+							{query ? (
+								<Button
+									variant="ghost"
+									size="sm"
+									className="absolute right-1.5 h-7 w-7 p-0"
+									onClick={() => setQuery("")}
+								>
+									<X className="size-3.5" aria-hidden="true" />
+								</Button>
+							) : null}
+						</div>
+						<Button
+							variant="outline"
+							size="icon"
+							className="size-11 shrink-0 bg-surface-raised border-line text-content hover:text-content-strong"
+							onClick={() => setIsScannerOpen(true)}
+							aria-label={t("pantry.scanBarcode")}
+						>
+							<ScanBarcode className="size-5" />
+						</Button>
 					</div>
 
 					{/* Category chips */}
@@ -228,6 +241,13 @@ export function QuickAddSheet({
 					)}
 				</div>
 			</div>
+
+			<ScannerSheet
+				householdId={householdId}
+				isOpen={isScannerOpen}
+				onClose={() => setIsScannerOpen(false)}
+				onCreatedCustom={handleCustomCreated}
+			/>
 		</ResponsiveModal>
 	);
 }

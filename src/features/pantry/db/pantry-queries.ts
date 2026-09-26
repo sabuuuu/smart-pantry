@@ -183,6 +183,7 @@ export async function upsertPantryItem(
 		quantity?: string | null;
 		unit?: string | null;
 		expiresAt?: string | null;
+		barcode?: string | null;
 		note?: string | null;
 	},
 	exec: Executor = getDb(),
@@ -197,6 +198,7 @@ export async function upsertPantryItem(
 			quantity: input.quantity ?? null,
 			unit: input.unit ?? null,
 			expiresAt: input.expiresAt ?? null,
+			barcode: input.barcode ?? null,
 			note: input.note ?? null,
 		})
 		.onConflictDoUpdate({
@@ -210,6 +212,7 @@ export async function upsertPantryItem(
 				quantity: input.quantity ?? pantryItems.quantity,
 				unit: input.unit ?? pantryItems.unit,
 				expiresAt: input.expiresAt ?? pantryItems.expiresAt,
+				barcode: input.barcode ?? pantryItems.barcode,
 				openedAt: null,
 				updatedAt: new Date(),
 			},
