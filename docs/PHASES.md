@@ -124,10 +124,10 @@ Goal: adding things stops being work.
 
 - [x] `BarcodeDetector` with `@zxing/browser` fallback, `ScannerSheet`
 - [x] OpenFoodFacts lookup → prefill name, brand, category, image
-- [ ] Recipe import from URL: **JSON-LD `schema.org/Recipe` first**
-- [ ] LLM fallback for unstructured recipe text (server route, Zod-validated output)
-- [ ] Alias confirmation flow writes `productAliases` on every confirm
-- [ ] Rate limiting + error states on both import paths
+- [x] Recipe import from URL: **JSON-LD `schema.org/Recipe` first**
+- [x] LLM fallback for unstructured recipe text (server route, Zod-validated output)
+- [x] Alias confirmation flow writes `productAliases` on every confirm
+- [x] Rate limiting + error states on both import paths
 - [x] Language switcher in the navbar, English ⇄ French (added on request, outside the original plan — D21)
 
 **Exit:** a recipe goes from URL to mapped ingredients in under 30 seconds, and scanning a product adds it without typing.

@@ -1,5 +1,6 @@
 import {
 	Clock,
+	Globe,
 	Plus,
 	Sparkles,
 	Star,
@@ -21,6 +22,7 @@ import {
 import type { RecipeWithIngredients } from "../types";
 import { IngredientMappingModal } from "./ingredient-mapping-modal";
 import { RecipeEntryModal } from "./recipe-entry-modal";
+import { RecipeImportModal } from "./recipe-import-modal";
 
 interface RecipeListProps {
 	householdId: string;
@@ -29,6 +31,7 @@ interface RecipeListProps {
 export function RecipeList({ householdId }: RecipeListProps) {
 	const { t } = useTranslation();
 	const [entryModalOpen, setEntryModalOpen] = useState(false);
+	const [importModalOpen, setImportModalOpen] = useState(false);
 	const [mappingRecipe, setMappingRecipe] =
 		useState<RecipeWithIngredients | null>(null);
 
@@ -64,14 +67,25 @@ export function RecipeList({ householdId }: RecipeListProps) {
 					</h2>
 					<p className="text-xs text-content-subtle">{t("recipe.subtitle")}</p>
 				</div>
-				<Button
-					onClick={() => setEntryModalOpen(true)}
-					className="gap-1.5 shadow-soft"
-					size="sm"
-				>
-					<Plus className="size-4" />
-					<span>{t("recipe.addRecipe")}</span>
-				</Button>
+				<div className="flex items-center gap-2">
+					<Button
+						variant="outline"
+						onClick={() => setImportModalOpen(true)}
+						className="gap-1.5 shadow-soft"
+						size="sm"
+					>
+						<Globe className="size-4" />
+						<span>{t("recipe.importUrl")}</span>
+					</Button>
+					<Button
+						onClick={() => setEntryModalOpen(true)}
+						className="gap-1.5 shadow-soft"
+						size="sm"
+					>
+						<Plus className="size-4" />
+						<span>{t("recipe.addRecipe")}</span>
+					</Button>
+				</div>
 			</div>
 
 			{/* Content list or EmptyState */}
@@ -81,10 +95,20 @@ export function RecipeList({ householdId }: RecipeListProps) {
 					title={t("recipe.emptyTitle")}
 					body={t("recipe.emptyBody")}
 					action={
-						<Button onClick={() => setEntryModalOpen(true)} className="gap-2">
-							<Plus className="size-4" />
-							<span>{t("recipe.emptyAction")}</span>
-						</Button>
+						<div className="flex flex-wrap items-center justify-center gap-2">
+							<Button
+								variant="outline"
+								onClick={() => setImportModalOpen(true)}
+								className="gap-2"
+							>
+								<Globe className="size-4" />
+								<span>{t("recipe.importUrl")}</span>
+							</Button>
+							<Button onClick={() => setEntryModalOpen(true)} className="gap-2">
+								<Plus className="size-4" />
+								<span>{t("recipe.emptyAction")}</span>
+							</Button>
+						</div>
 					}
 				/>
 			) : (
@@ -165,7 +189,7 @@ export function RecipeList({ householdId }: RecipeListProps) {
 										{item.ingredients.slice(0, 4).map((ing) => (
 											<span
 												key={ing.id}
-												className="inline-block max-w-[150px] truncate px-2 py-0.5 text-[11px] bg-surface-sunken text-content-muted squircle squircle-m18"
+												className="inline-block max-w-37.5 truncate px-2 py-0.5 text-[11px] bg-surface-sunken text-content-muted squircle squircle-m18"
 											>
 												{ing.rawText}
 											</span>
@@ -238,6 +262,13 @@ export function RecipeList({ householdId }: RecipeListProps) {
 				householdId={householdId}
 				open={entryModalOpen}
 				onOpenChange={setEntryModalOpen}
+			/>
+
+			<RecipeImportModal
+				householdId={householdId}
+				open={importModalOpen}
+				onOpenChange={setImportModalOpen}
+				onSuccess={(imported) => setMappingRecipe(imported)}
 			/>
 
 			<IngredientMappingModal

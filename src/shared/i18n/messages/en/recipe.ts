@@ -90,6 +90,22 @@ export const recipe = {
 	addIngredientRow: "Add ingredient",
 	removeIngredientRow: "Remove ingredient",
 	ingredientsRequired: "Add at least one ingredient",
+	importUrl: "Import from link",
+	importUrlTitle: "Import recipe from link",
+	importUrlDescription:
+		"Paste a recipe link. Ingredients and steps will be extracted automatically.",
+	importUrlPlaceholder: "https://www.example.com/recipe...",
+	importing: "Importing recipe…",
+	importAction: "Import",
+	importSuccess: "Recipe imported successfully",
+	importErrorInvalidUrl: "Please enter a valid recipe URL (https://…)",
+	importErrorFetchFailed:
+		"Could not fetch the recipe from this link. Please check the URL or enter it manually.",
+	importErrorNoRecipe:
+		"No recipe found on this page. You can enter it manually.",
+	importErrorRateLimited:
+		"Too many import requests. Please wait a moment and try again.",
+	aliasLearned: "Learned alias for future recipes",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

@@ -22,7 +22,7 @@ export {
 	getHouseholdReadiness,
 	getMissingForRecipe,
 } from "./services/readiness-service";
-
+export { importRecipeFromUrl } from "./services/recipe-import-service";
 export {
 	composeIngredientLine,
 	createRecipe,

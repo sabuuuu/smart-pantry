@@ -96,4 +96,20 @@ export const recipe: Recipe = {
 	addIngredientRow: "Ajouter un ingrédient",
 	removeIngredientRow: "Retirer l'ingrédient",
 	ingredientsRequired: "Ajoutez au moins un ingrédient",
+	importUrl: "Importer depuis un lien",
+	importUrlTitle: "Importer une recette",
+	importUrlDescription:
+		"Collez le lien d'une recette. Les ingrédients et étapes seront extraits automatiquement.",
+	importUrlPlaceholder: "https://www.exemple.fr/recette...",
+	importing: "Importation en cours…",
+	importAction: "Importer",
+	importSuccess: "Recette importée avec succès",
+	importErrorInvalidUrl: "Veuillez entrer une URL valide (https://…)",
+	importErrorFetchFailed:
+		"Impossible de récupérer la page. Vérifiez le lien ou saisissez la recette manuellement.",
+	importErrorNoRecipe:
+		"Aucune recette trouvée à cette adresse. Vous pouvez la saisir manuellement.",
+	importErrorRateLimited:
+		"Trop de requêtes. Veuillez patienter un instant avant de réessayer.",
+	aliasLearned: "Équivalence enregistrée pour vos prochaines recettes",
 };

@@ -72,6 +72,11 @@ export const getMissingForRecipeSchema = z.object({
 	recipeId: z.string().uuid(),
 });
 
+export const importRecipeSchema = z.object({
+	householdId: z.string().uuid(),
+	url: z.string().trim().url(),
+});
+
 export type CreateRecipeInput = z.infer<typeof createRecipeSchema>;
 export type ListRecipesInput = z.infer<typeof listRecipesSchema>;
 export type ToggleFavouriteRecipeInput = z.infer<
@@ -87,3 +92,4 @@ export type GetHouseholdReadinessInput = z.infer<
 export type GetMissingForRecipeInput = z.infer<
 	typeof getMissingForRecipeSchema
 >;
+export type ImportRecipeInput = z.infer<typeof importRecipeSchema>;

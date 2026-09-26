@@ -2,6 +2,7 @@
  * The recipes feature's client-safe public surface (per D16).
  */
 
+export { useImportRecipe } from "./queries/use-recipe-import";
 export {
 	recipeKeys,
 	useCreateRecipe,
@@ -21,6 +22,8 @@ export {
 	deleteRecipeSchema,
 	getHouseholdReadinessSchema,
 	getMissingForRecipeSchema,
+	type ImportRecipeInput,
+	importRecipeSchema,
 	listRecipesSchema,
 	mapIngredientSchema,
 	suggestCandidatesSchema,
@@ -40,6 +43,7 @@ export {
 	toggleFavouriteRecipeFn,
 	unmapIngredientFn,
 } from "./server/recipe-fns";
+export { importRecipeFromUrlFn } from "./server/recipe-import-fns";
 
 export type {
 	CreateRecipeInput,
@@ -65,5 +69,6 @@ export { IngredientMappingRow } from "./ui/ingredient-mapping-row";
 export { MissingList } from "./ui/missing-list";
 export { RecipeCard } from "./ui/recipe-card";
 export { RecipeEntryModal } from "./ui/recipe-entry-modal";
+export { RecipeImportModal } from "./ui/recipe-import-modal";
 export { RecipeList } from "./ui/recipe-list";
 export { TonightView } from "./ui/tonight-view";
