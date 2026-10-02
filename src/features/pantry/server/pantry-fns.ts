@@ -4,6 +4,7 @@ import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
 	addPantryItemSchema,
 	closePantryItemSchema,
+	getExpiringPantrySchema,
 	listPantrySchema,
 	openPantryItemSchema,
 	removePantryItemSchema,
@@ -13,6 +14,7 @@ import {
 import {
 	addPantryItem,
 	closeItem,
+	listExpiringPantry,
 	listPantry,
 	openItem,
 	removePantryItem,
@@ -27,6 +29,14 @@ export const getPantryFn = createServerFn({ method: "GET" })
 	.handler(async ({ data }): Promise<PantryItemDetail[]> => {
 		const ctx = await requireHousehold(data.householdId);
 		return listPantry(ctx, { collectionId: data.collectionId });
+	});
+
+export const getExpiringPantryFn = createServerFn({ method: "GET" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => getExpiringPantrySchema.parse(data))
+	.handler(async ({ data }): Promise<PantryItemDetail[]> => {
+		const ctx = await requireHousehold(data.householdId);
+		return listExpiringPantry(ctx, { maxDays: data.maxDays });
 	});
 
 export const setPantryItemStatusFn = createServerFn({ method: "POST" })

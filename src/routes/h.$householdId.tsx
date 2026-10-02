@@ -6,6 +6,7 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import {
+	ClockAlert,
 	CookingPot,
 	LogOut,
 	Package,
@@ -19,7 +20,12 @@ import { useState } from "react";
 import { signOut } from "~/features/auth/server/sign-in";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
-import { InShopSearch, PantryList } from "~/features/pantry";
+import {
+	ConsumeSoonView,
+	InShopSearch,
+	PantryList,
+	useExpiringPantry,
+} from "~/features/pantry";
 import { RecipeList, TonightView } from "~/features/recipes";
 import { ShoppingListView } from "~/features/shopping";
 import { useNotify } from "~/shared/hooks/use-notify";
@@ -70,8 +76,17 @@ function HouseholdPage() {
 
 	const current = session.households.find((h) => h.id === householdId);
 	const [view, setView] = useState<
-		"tonight" | "pantry" | "recipes" | "shopping" | "shop" | "invite"
+		| "tonight"
+		| "pantry"
+		| "consume"
+		| "recipes"
+		| "shopping"
+		| "shop"
+		| "invite"
 	>("tonight");
+
+	const expiringQuery = useExpiringPantry(householdId, 3);
+	const urgentCount = expiringQuery.data?.length ?? 0;
 
 	return (
 		<AppShell
@@ -141,6 +156,23 @@ function HouseholdPage() {
 							<span>{t("pantry.title")}</span>
 						</Button>
 						<Button
+							variant={view === "consume" ? "default" : "ghost"}
+							size="sm"
+							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
+							onClick={() => setView("consume")}
+						>
+							<ClockAlert className="size-3.5" />
+							<span>{t("pantry.consumeTitle")}</span>
+							{urgentCount > 0 ? (
+								<Badge
+									tone="expired"
+									className="px-1.5 py-0 text-[0.625rem] font-bold h-4 leading-none"
+								>
+									{urgentCount}
+								</Badge>
+							) : null}
+						</Button>
+						<Button
 							variant={view === "recipes" ? "default" : "ghost"}
 							size="sm"
 							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
@@ -182,7 +214,15 @@ function HouseholdPage() {
 				{view === "tonight" ? (
 					<TonightView householdId={householdId} />
 				) : view === "pantry" ? (
-					<PantryList householdId={householdId} />
+					<PantryList
+						householdId={householdId}
+						onNavigateToConsume={() => setView("consume")}
+					/>
+				) : view === "consume" ? (
+					<ConsumeSoonView
+						householdId={householdId}
+						onNavigateToTonight={() => setView("tonight")}
+					/>
 				) : view === "recipes" ? (
 					<RecipeList householdId={householdId} />
 				) : view === "shopping" ? (

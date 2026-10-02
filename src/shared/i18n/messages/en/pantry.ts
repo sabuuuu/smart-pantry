@@ -85,6 +85,23 @@ export const pantry = {
 	scannerScanNext: "Scan next item",
 	scannerAddProduct: "Add to pantry",
 	scannerUpdateStock: "Mark in stock",
+	consumeTitle: "Eat first",
+	consumeSubtitle: "Items that need to be eaten or cooked soon",
+	consumeEmptyTitle: "Nothing urgent to consume",
+	consumeEmptyBody:
+		"Your pantry items are fresh! Check back when items approach their expiry date.",
+	consumeExpiredSection: "Expired",
+	consumeUrgentSection: "Expiring soon (1–3 days)",
+	consumeUpcomingSection: "Upcoming this week (4–7 days)",
+	consumeMarkUsed: "Consumed",
+	consumeAddToShopping: "Add to shopping list",
+	consumeCookTonight: "Can I cook with these tonight?",
+	consumeViewTonight: "See tonight's ready recipes",
+	expiringBanner: "{count} item(s) to consume soon",
+	viewConsumeSoon: "View",
+	expiredBadge: "Expired",
+	expiresInCompact: "{days}d",
+	expiredAgoCompact: "{days}d ago",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

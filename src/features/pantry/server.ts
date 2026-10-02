@@ -2,6 +2,7 @@
  * The pantry feature's server-side public surface.
  */
 
+export { findExpiringPantryItems } from "./db/expiry-queries";
 export {
 	deletePantryItem,
 	findPantryItemById,
@@ -16,7 +17,9 @@ export {
 	type ComputeExpiryInput,
 	computeExpiresAt,
 	computeOpenedExpiresAt,
+	type ExpiryCategory,
 	getDaysUntilExpiry,
+	getExpiryCategory,
 	isExpired,
 	isExpiringSoon,
 	type ShelfLifeConfig,
@@ -24,6 +27,7 @@ export {
 export {
 	addPantryItem,
 	closeItem,
+	listExpiringPantry,
 	listPantry,
 	openItem,
 	removePantryItem,

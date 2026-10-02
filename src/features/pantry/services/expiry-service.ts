@@ -185,3 +185,34 @@ export function isExpiringSoon(
 	const days = getDaysUntilExpiry(expiresAt, referenceDate);
 	return days != null && days >= 0 && days <= withinDays;
 }
+
+export type ExpiryCategory =
+	| "expired"
+	| "today"
+	| "urgent"
+	| "upcoming"
+	| "fresh"
+	| "unknown";
+
+/**
+ * Categorizes the expiry date into discrete urgency buckets:
+ * - expired (< 0 days)
+ * - today (0 days)
+ * - urgent (1 to 3 days)
+ * - upcoming (4 to 7 days)
+ * - fresh (> 7 days)
+ * - unknown (no date)
+ */
+export function getExpiryCategory(
+	expiresAt: string | null | undefined,
+	referenceDate?: string | Date,
+): ExpiryCategory {
+	if (!expiresAt) return "unknown";
+	const days = getDaysUntilExpiry(expiresAt, referenceDate);
+	if (days == null) return "unknown";
+	if (days < 0) return "expired";
+	if (days === 0) return "today";
+	if (days <= 3) return "urgent";
+	if (days <= 7) return "upcoming";
+	return "fresh";
+}

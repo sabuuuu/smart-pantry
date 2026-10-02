@@ -3,6 +3,7 @@ import {
 	computeExpiresAt,
 	computeOpenedExpiresAt,
 	getDaysUntilExpiry,
+	getExpiryCategory,
 	isExpired,
 	isExpiringSoon,
 } from "./expiry-service";
@@ -113,6 +114,18 @@ describe("getDaysUntilExpiry & status checks", () => {
 		expect(isExpiringSoon("2026-09-21", 3, today)).toBe(true); // in 3 days
 		expect(isExpiringSoon("2026-09-22", 3, today)).toBe(false); // in 4 days
 		expect(isExpiringSoon(null, 3, today)).toBe(false);
+	});
+
+	it("categorizes expiry into urgency buckets", () => {
+		expect(getExpiryCategory("2026-09-16", today)).toBe("expired");
+		expect(getExpiryCategory("2026-09-17", today)).toBe("expired");
+		expect(getExpiryCategory("2026-09-18", today)).toBe("today");
+		expect(getExpiryCategory("2026-09-19", today)).toBe("urgent");
+		expect(getExpiryCategory("2026-09-21", today)).toBe("urgent");
+		expect(getExpiryCategory("2026-09-22", today)).toBe("upcoming");
+		expect(getExpiryCategory("2026-09-25", today)).toBe("upcoming");
+		expect(getExpiryCategory("2026-09-26", today)).toBe("fresh");
+		expect(getExpiryCategory(null, today)).toBe("unknown");
 	});
 });
 

@@ -1,4 +1,10 @@
-import { Package, Plus, ScanBarcode, SlidersHorizontal } from "lucide-react";
+import {
+	ClockAlert,
+	Package,
+	Plus,
+	ScanBarcode,
+	SlidersHorizontal,
+} from "lucide-react";
 import { useState } from "react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import {
@@ -10,6 +16,7 @@ import {
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
+import { useExpiringPantry } from "../queries/use-expiring-pantry";
 import {
 	useClosePantryItem,
 	useOpenPantryItem,
@@ -22,10 +29,15 @@ import { ScannerSheet } from "./scanner-sheet";
 
 export type PantryListProps = {
 	householdId: string;
+	onNavigateToConsume?: () => void;
 	className?: string;
 };
 
-export function PantryList({ householdId, className }: PantryListProps) {
+export function PantryList({
+	householdId,
+	onNavigateToConsume,
+	className,
+}: PantryListProps) {
 	const { t } = useTranslation();
 	const [selectedCollectionId, setSelectedCollectionId] = useState<
 		string | undefined
@@ -40,12 +52,14 @@ export function PantryList({ householdId, className }: PantryListProps) {
 
 	const collectionsQuery = useCollections(householdId);
 	const pantryQuery = usePantry(householdId, selectedCollectionId);
+	const expiringQuery = useExpiringPantry(householdId, 3);
 	const setStatusMutation = useSetPantryItemStatus();
 	const openItemMutation = useOpenPantryItem();
 	const closeItemMutation = useClosePantryItem();
 
 	const collections = collectionsQuery.data ?? [];
 	const items = pantryQuery.data ?? [];
+	const urgentCount = expiringQuery.data?.length ?? 0;
 
 	const handleSetStatus = (itemId: string, status: StockStatus) => {
 		setStatusMutation.mutate({
@@ -107,6 +121,28 @@ export function PantryList({ householdId, className }: PantryListProps) {
 					</Button>
 				</div>
 			</div>
+
+			{/* Urgent Expiry Nudge Banner */}
+			{urgentCount > 0 ? (
+				<div className="flex items-center justify-between gap-3 p-3 squircle squircle-m18 bg-status-low-soft text-status-low border border-status-low/20">
+					<div className="flex items-center gap-2 min-w-0">
+						<ClockAlert className="size-4 shrink-0" aria-hidden="true" />
+						<span className="text-xs font-semibold truncate">
+							{t("pantry.expiringBanner", { count: String(urgentCount) })}
+						</span>
+					</div>
+					{onNavigateToConsume ? (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-7 px-2.5 text-xs font-bold shrink-0 hover:bg-status-low/10"
+							onClick={onNavigateToConsume}
+						>
+							{t("pantry.viewConsumeSoon")}
+						</Button>
+					) : null}
+				</div>
+			) : null}
 
 			{/* Pantry Items List */}
 			{pantryQuery.isLoading ? (

@@ -5,6 +5,11 @@ export const listPantrySchema = z.object({
 	collectionId: z.string().uuid().optional(),
 });
 
+export const getExpiringPantrySchema = z.object({
+	householdId: z.string().uuid(),
+	maxDays: z.number().int().min(0).max(60).optional().default(7),
+});
+
 export const setPantryItemStatusSchema = z.object({
 	householdId: z.string().uuid(),
 	itemId: z.string().uuid(),
@@ -56,6 +61,7 @@ export const searchInShopSchema = z.object({
 });
 
 export type ListPantryInput = z.infer<typeof listPantrySchema>;
+export type GetExpiringPantryInput = z.infer<typeof getExpiringPantrySchema>;
 export type SetPantryItemStatusInput = z.infer<
 	typeof setPantryItemStatusSchema
 >;

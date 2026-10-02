@@ -6,6 +6,7 @@ import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { StatusSegmented } from "~/shared/ui/status-segmented";
 import type { PantryItemDetail } from "../types";
+import { ExpiryBadge } from "./expiry-badge";
 
 export type ProductRowProps = {
 	item: PantryItemDetail;
@@ -119,6 +120,17 @@ export function ProductRow({
 								</span>
 							) : null}
 						</Badge>
+					) : null}
+
+					{/* Expiry pill for urgent dates (expired or <= 7 days) */}
+					{item.daysUntilExpiry != null &&
+					(item.isExpired || item.daysUntilExpiry <= 7) ? (
+						<ExpiryBadge
+							daysUntilExpiry={item.daysUntilExpiry}
+							isExpired={item.isExpired}
+							isExpiringSoon={item.isExpiringSoon}
+							compact
+						/>
 					) : null}
 				</div>
 

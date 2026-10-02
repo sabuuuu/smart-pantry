@@ -3,6 +3,10 @@
  */
 
 export {
+	expiringPantryKeys,
+	useExpiringPantry,
+} from "./queries/use-expiring-pantry";
+export {
 	pantryKeys,
 	useAddPantryItem,
 	useClosePantryItem,
@@ -15,6 +19,8 @@ export {
 export {
 	type AddPantryItemInput,
 	addPantryItemSchema,
+	type GetExpiringPantryInput,
+	getExpiringPantrySchema,
 	type ListPantryInput,
 	listPantrySchema,
 	type OpenPantryItemInput,
@@ -29,6 +35,7 @@ export {
 export {
 	addPantryItemFn,
 	closePantryItemFn,
+	getExpiringPantryFn,
 	getPantryFn,
 	openPantryItemFn,
 	removePantryItemFn,
@@ -37,7 +44,9 @@ export {
 } from "./server/pantry-fns";
 export {
 	type ComputeExpiryInput,
+	type ExpiryCategory,
 	getDaysUntilExpiry,
+	getExpiryCategory,
 	isExpired,
 	isExpiringSoon,
 	type ShelfLifeConfig,
@@ -49,6 +58,11 @@ export type {
 	StockStatus,
 	StorageLocation,
 } from "./types";
+export {
+	ConsumeSoonView,
+	type ConsumeSoonViewProps,
+} from "./ui/consume-soon-view";
+export { ExpiryBadge, type ExpiryBadgeProps } from "./ui/expiry-badge";
 export { InShopSearch, type InShopSearchProps } from "./ui/in-shop-search";
 export { PantryList } from "./ui/pantry-list";
 export { ProductRow } from "./ui/product-row";

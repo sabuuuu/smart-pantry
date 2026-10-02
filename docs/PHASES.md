@@ -10,7 +10,7 @@ Rules:
 - The **schema is the one exception**: every table is defined up front (D13).
   A table existing is not permission to build the feature over it.
 
-**Current phase: 5**
+**Current phase: 6**
 
 ---
 
@@ -138,7 +138,7 @@ Goal: adding things stops being work.
 
 Goal: the app tells you before you have to ask.
 
-- [ ] Expiry badges and a "à consommer" screen
+- [x] Expiry badges and a "à consommer" screen
 - [ ] Scheduled job (Vercel/Cloudflare Cron → authenticated route)
 - [ ] Morning digest: tonight's ready recipes + expiring items
 - [ ] Delivery channel: email or Telegram first (Web Push on iOS only reaches installed PWAs)

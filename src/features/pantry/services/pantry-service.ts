@@ -2,6 +2,7 @@ import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { Ctx } from "~/features/household";
 import { findProduct } from "~/features/products/server";
 import { NotFoundError } from "~/shared/lib/errors";
+import { findExpiringPantryItems } from "../db/expiry-queries";
 import {
 	deletePantryItem,
 	findCollectionNamesByProduct,
@@ -31,6 +32,47 @@ export async function listPantry(
 ): Promise<PantryItemDetail[]> {
 	const [rows, collectionsByProduct] = await Promise.all([
 		findPantryItemsWithProduct(ctx, options),
+		findCollectionNamesByProduct(ctx),
+	]);
+
+	return rows.map(({ item, product }): PantryItemDetail => {
+		const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
+		return {
+			id: item.id,
+			householdId: item.householdId,
+			productId: item.productId,
+			productName: product.name,
+			productBrand: product.brand,
+			productKind: product.kind,
+			productCategory: product.category,
+			isStaple: product.isStaple,
+			location: item.location,
+			status: item.status,
+			quantity: item.quantity,
+			unit: item.unit,
+			openedAt: item.openedAt,
+			expiresAt: item.expiresAt,
+			barcode: item.barcode,
+			note: item.note,
+			updatedAt: item.updatedAt,
+			daysUntilExpiry,
+			isExpired: isExpired(item.expiresAt),
+			isExpiringSoon: isExpiringSoon(item.expiresAt),
+			collections: collectionsByProduct.get(item.productId) ?? [],
+		};
+	});
+}
+
+/**
+ * Lists pantry items that are expired or expiring within maxDays (default 7),
+ * excluding items with status 'out'.
+ */
+export async function listExpiringPantry(
+	ctx: Ctx,
+	options: { maxDays?: number } = {},
+): Promise<PantryItemDetail[]> {
+	const [rows, collectionsByProduct] = await Promise.all([
+		findExpiringPantryItems(ctx, options),
 		findCollectionNamesByProduct(ctx),
 	]);
 
