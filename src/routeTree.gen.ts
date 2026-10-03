@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as HHouseholdIdRouteImport } from './routes/h.$householdId'
+import { Route as ApiCronDigestRouteImport } from './routes/api/cron/digest'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const HHouseholdIdRoute = HHouseholdIdRouteImport.update({
   path: '/h/$householdId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronDigestRoute = ApiCronDigestRouteImport.update({
+  id: '/api/cron/digest',
+  path: '/api/cron/digest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/h/$householdId': typeof HHouseholdIdRoute
+  '/api/cron/digest': typeof ApiCronDigestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/h/$householdId': typeof HHouseholdIdRoute
+  '/api/cron/digest': typeof ApiCronDigestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,25 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/h/$householdId': typeof HHouseholdIdRoute
+  '/api/cron/digest': typeof ApiCronDigestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/login' | '/onboarding' | '/auth/callback' | '/h/$householdId'
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/auth/callback'
+    | '/h/$householdId'
+    | '/api/cron/digest'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/onboarding' | '/auth/callback' | '/h/$householdId'
+  to:
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/auth/callback'
+    | '/h/$householdId'
+    | '/api/cron/digest'
   id:
     | '__root__'
     | '/'
@@ -76,6 +96,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/auth/callback'
     | '/h/$householdId'
+    | '/api/cron/digest'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -84,6 +105,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   HHouseholdIdRoute: typeof HHouseholdIdRoute
+  ApiCronDigestRoute: typeof ApiCronDigestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -123,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HHouseholdIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/digest': {
+      id: '/api/cron/digest'
+      path: '/api/cron/digest'
+      fullPath: '/api/cron/digest'
+      preLoaderRoute: typeof ApiCronDigestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -132,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   HHouseholdIdRoute: HHouseholdIdRoute,
+  ApiCronDigestRoute: ApiCronDigestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

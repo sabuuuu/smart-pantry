@@ -1,7 +1,10 @@
-/**
- * The digest feature's server-side public surface (per D16).
- */
-
+export {
+	type HouseholdDigestResult,
+	type ProcessDigestsOptions,
+	type ProcessDigestsResult,
+	processScheduledDigests,
+	validateCronSecret,
+} from "./services/cron-digest-service";
 export {
 	type FormatDigestInput,
 	type FormattedDigest,

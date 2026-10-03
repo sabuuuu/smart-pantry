@@ -139,7 +139,7 @@ Goal: adding things stops being work.
 Goal: the app tells you before you have to ask.
 
 - [x] Expiry badges and a "à consommer" screen
-- [ ] Scheduled job (Vercel/Cloudflare Cron → authenticated route)
+- [x] Scheduled job (Vercel/Cloudflare Cron → authenticated route)
 - [x] Morning digest: tonight's ready recipes + expiring items
 - [ ] Delivery channel: email or Telegram first (Web Push on iOS only reaches installed PWAs)
 - [ ] Per-household notification preferences and quiet hours

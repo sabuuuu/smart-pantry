@@ -15,3 +15,9 @@ export function insertHousehold(
 ) {
 	return exec.insert(households).values(values).returning();
 }
+
+export function findAllHouseholds(exec: Executor = getDb()) {
+	return exec.query.households.findMany({
+		orderBy: households.createdAt,
+	});
+}
