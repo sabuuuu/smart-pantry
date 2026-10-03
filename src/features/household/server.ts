@@ -8,6 +8,7 @@
  *
  * Other features' server and db layers import the guard from here.
  */
+export { findHouseholdById } from "./db/household-queries";
 export { requireHousehold } from "./server/require-household";
 export { requireMembership } from "./services/tenancy";
 export { type Ctx, isAdmin } from "./types";

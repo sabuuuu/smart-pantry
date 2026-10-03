@@ -1,5 +1,6 @@
-import { Clock, CookingPot, Sparkles } from "lucide-react";
+import { Clock, CookingPot, Sparkles, Sunrise } from "lucide-react";
 import { useState } from "react";
+import { DigestModal } from "~/features/digest";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button } from "~/shared/ui/button";
@@ -23,6 +24,7 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 	const { t } = useTranslation();
 	const [quickOnly, setQuickOnly] = useState(false);
 	const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+	const [showDigest, setShowDigest] = useState(false);
 
 	const { data: recipes = [], isLoading } = useHouseholdReadiness(householdId, {
 		maxMinutes: quickOnly ? 30 : undefined,
@@ -56,24 +58,36 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 					</p>
 				</div>
 
-				<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18">
+				<div className="flex items-center gap-2">
 					<Button
-						variant={!quickOnly ? "default" : "ghost"}
+						variant="outline"
 						size="sm"
-						onClick={() => setQuickOnly(false)}
-						className="h-8 px-3 text-xs font-medium"
+						onClick={() => setShowDigest(true)}
+						className="h-8 px-2.5 text-xs font-medium gap-1.5"
 					>
-						{t("recipe.allFilter")}
+						<Sunrise className="size-3.5 text-brand" />
+						<span>{t("digest.actionPreview")}</span>
 					</Button>
-					<Button
-						variant={quickOnly ? "default" : "ghost"}
-						size="sm"
-						onClick={() => setQuickOnly(true)}
-						className="h-8 px-3 text-xs font-medium gap-1"
-					>
-						<Clock className="size-3" />
-						<span>{t("recipe.quickFilter")}</span>
-					</Button>
+
+					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18">
+						<Button
+							variant={!quickOnly ? "default" : "ghost"}
+							size="sm"
+							onClick={() => setQuickOnly(false)}
+							className="h-8 px-3 text-xs font-medium"
+						>
+							{t("recipe.allFilter")}
+						</Button>
+						<Button
+							variant={quickOnly ? "default" : "ghost"}
+							size="sm"
+							onClick={() => setQuickOnly(true)}
+							className="h-8 px-3 text-xs font-medium gap-1"
+						>
+							<Clock className="size-3" />
+							<span>{t("recipe.quickFilter")}</span>
+						</Button>
+					</div>
 				</div>
 			</div>
 
@@ -190,6 +204,13 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 					}}
 				/>
 			) : null}
+
+			{/* Morning Briefing Modal */}
+			<DigestModal
+				householdId={householdId}
+				open={showDigest}
+				onOpenChange={setShowDigest}
+			/>
 		</div>
 	);
 }

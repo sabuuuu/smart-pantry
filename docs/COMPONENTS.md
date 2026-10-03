@@ -92,6 +92,8 @@ change the token it points at.
 | `ScannerSheet` | 5 (Done) | Camera barcode capture with native BarcodeDetector + @zxing/browser fallback, OpenFoodFacts resolution. Lives in `features/pantry/ui/scanner-sheet.tsx`. |
 | `ExpiryBadge` | 6 (Done) | Urgency pill badge (`expired`, `today`, `urgent`, `upcoming`). Lives in `features/pantry/ui/expiry-badge.tsx`. |
 | `ConsumeSoonView` | 6 (Done) | "À consommer" screen grouping expired and urgent items with quick stock actions. Lives in `features/pantry/ui/consume-soon-view.tsx`. |
+| `DigestModal` | 6 (Done) | Daily briefing modal previewing ready recipes, almost-ready recipes with missing ingredients, and items expiring soon. Lives in `features/digest/ui/digest-modal.tsx`. |
+
 
 ---
 

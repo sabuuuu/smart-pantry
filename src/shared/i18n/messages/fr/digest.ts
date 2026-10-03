@@ -1,0 +1,38 @@
+import type { Messages } from "../en";
+
+export const digest: Messages["digest"] = {
+	title: "Briefing du matin",
+	subtitle: "Le point quotidien de votre cuisine",
+	actionPreview: "Briefing du matin",
+	greeting: "Bonjour ! Voici le point cuisine pour aujourd'hui.",
+	tonightReadySection: "Prêt ce soir",
+	tonightAlmostSection: "Presque prêt",
+	noReadyRecipes: "Aucune recette n'est totalement prête pour l'instant.",
+	noAlmostRecipes: "Aucune recette n'est presque prête.",
+	expiringSection: "À consommer rapidement",
+	noExpiringItems: "Aucun produit ne périme bientôt. Tout est frais !",
+	readyRecipeItem: "{title} ({prep} min)",
+	readyRecipeItemNoTime: "{title}",
+	almostRecipeItem: "{title} (manque : {missing})",
+	expiredItem: "{name} (périmé)",
+	expiringTodayItem: "{name} (périme aujourd'hui)",
+	expiringDaysItem: {
+		__plural: {
+			one: "{name} (périme dans 1 jour)",
+			other: "{name} (périme dans {count} jours)",
+		},
+	},
+	headlineReady: "Ce soir : {recipe} est prêt à cuisiner !",
+	headlineAlmost: "Ce soir : {recipe} a besoin de {count} articles.",
+	headlineExpiring: "{count} article périme bientôt : {item}.",
+	headlineExpiringPlural: "{count} articles périment bientôt, dont {item}.",
+	headlineDefault: "Voici le point sur votre cuisine aujourd'hui.",
+	summaryReady: "Ce soir : {recipe} est prêt.",
+	summaryAlmost: "Ce soir : {recipe} nécessite {missing}.",
+	summaryExpiring: "{count} article périme bientôt.",
+	summaryExpiringPlural: "{count} articles périment bientôt.",
+	summaryEmpty: "Rien d'urgent en cuisine aujourd'hui.",
+	copy: "Copier le markdown",
+	copied: "Copié !",
+	footerLink: "Ouvrir Smart Pantry pour voir vos recettes et stocks.",
+};
