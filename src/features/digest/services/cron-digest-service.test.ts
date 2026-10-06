@@ -164,4 +164,61 @@ describe("processScheduledDigests", () => {
 			expect(result.households[1]?.status).toBe("success");
 		}
 	});
+
+	it("skips households with digest disabled or active quiet hours", async () => {
+		const fakeHouseholds = [
+			{ id: "h-disabled", name: "Disabled House", createdBy: "user-1" },
+			{ id: "h-quiet", name: "Quiet House", createdBy: "user-2" },
+			{ id: "h-active", name: "Active House", createdBy: "user-3" },
+		];
+
+		const result = await processScheduledDigests({
+			cronSecret: "secret-xyz",
+			authHeader: "Bearer secret-xyz",
+			now: new Date("2026-10-03T02:00:00Z"), // 02:00 UTC (quiet hours for 22:00-07:00)
+			householdFinder: async () => fakeHouseholds,
+			membershipChecker: async (userId, householdId) => ({
+				userId,
+				householdId,
+				role: "owner",
+			}),
+			preferencesFinder: async (ctx) => {
+				if (ctx.householdId === "h-disabled") {
+					return {
+						digestEnabled: false,
+						quietHoursEnabled: false,
+						quietHoursStart: "22:00",
+						quietHoursEnd: "07:00",
+					};
+				}
+				if (ctx.householdId === "h-quiet") {
+					return {
+						digestEnabled: true,
+						quietHoursEnabled: true,
+						quietHoursStart: "22:00",
+						quietHoursEnd: "07:00",
+						timezone: "UTC",
+					};
+				}
+				return {
+					digestEnabled: true,
+					quietHoursEnabled: false,
+					quietHoursStart: "22:00",
+					quietHoursEnd: "07:00",
+				};
+			},
+			generator: async () => sampleDigest,
+		});
+
+		expect(result.ok).toBe(true);
+		if (result.ok) {
+			expect(result.processed).toBe(3);
+			expect(result.successful).toBe(1);
+			expect(result.households[0]?.status).toBe("skipped");
+			expect(result.households[0]?.headline).toContain("disabled");
+			expect(result.households[1]?.status).toBe("skipped");
+			expect(result.households[1]?.headline).toContain("Quiet hours");
+			expect(result.households[2]?.status).toBe("success");
+		}
+	});
 });

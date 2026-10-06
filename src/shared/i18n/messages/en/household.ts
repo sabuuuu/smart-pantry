@@ -26,11 +26,31 @@ export const household = {
 	roleMember: "Member",
 	emptyTitle: "No household yet",
 	emptyBody: "Create one to start tracking what's in the house.",
-	/** Seeded on creation. User-visible and renameable, so they follow the locale. */
 	seedCooking: "Cooking",
 	seedBaking: "Baking",
 	seedCleaning: "Cleaning",
 	seedHygiene: "Hygiene",
+	notifications: "Notifications",
+	notificationsTitle: "Notification settings",
+	notificationsSubtitle:
+		"Configure daily morning digest and quiet hours for this household.",
+	digestSection: "Morning digest",
+	digestEnabledLabel: "Send daily morning digest",
+	digestEnabledDesc:
+		"Receive tonight's ready recipes and urgent expiring items every morning.",
+	digestTimeLabel: "Preferred time",
+	timezoneLabel: "Timezone",
+	expiryAlertsSection: "Expiry reminders",
+	expiryAlertsLabel: "Expiring items alerts",
+	expiryAlertsDesc:
+		"Get notified when pantry items reach their expiration date.",
+	quietHoursSection: "Quiet hours",
+	quietHoursLabel: "Enable quiet hours",
+	quietHoursDesc: "Pause all notifications during nighttime or sleep hours.",
+	quietHoursStartLabel: "From",
+	quietHoursEndLabel: "Until",
+	savePreferences: "Save preferences",
+	preferencesSaved: "Notification preferences saved",
 } satisfies MessageTree;
 
 export type Household = typeof household;

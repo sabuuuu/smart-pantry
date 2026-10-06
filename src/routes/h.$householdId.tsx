@@ -6,6 +6,7 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import {
+	Bell,
 	ClockAlert,
 	CookingPot,
 	LogOut,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { signOut } from "~/features/auth/server/sign-in";
+import { NotificationPreferencesModal } from "~/features/household";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
 import { InvitePanel } from "~/features/household/ui/invite-panel";
 import {
@@ -84,6 +86,7 @@ function HouseholdPage() {
 		| "shop"
 		| "invite"
 	>("tonight");
+	const [notificationsOpen, setNotificationsOpen] = useState(false);
 
 	const expiringQuery = useExpiringPantry(householdId, 3);
 	const urgentCount = expiringQuery.data?.length ?? 0;
@@ -108,6 +111,15 @@ function HouseholdPage() {
 						/>
 					</div>
 					<div className="ml-auto flex items-center gap-1">
+						<Button
+							variant="ghost"
+							size="icon"
+							className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10"
+							aria-label={t("household.notifications")}
+							onClick={() => setNotificationsOpen(true)}
+						>
+							<Bell className="size-4.5" aria-hidden="true" />
+						</Button>
 						<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 						<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 						<Button
@@ -233,6 +245,12 @@ function HouseholdPage() {
 					<InvitePanel householdId={householdId} />
 				)}
 			</div>
+
+			<NotificationPreferencesModal
+				householdId={householdId}
+				open={notificationsOpen}
+				onOpenChange={setNotificationsOpen}
+			/>
 		</AppShell>
 	);
 }

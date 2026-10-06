@@ -3,6 +3,8 @@ import { getEnv } from "~/env";
 import {
 	type Ctx,
 	findAllHouseholds,
+	findNotificationPreferences,
+	isQuietHours,
 	requireMembership,
 } from "~/features/household/server";
 import type { MorningDigest } from "../types";
@@ -54,6 +56,20 @@ export type ProcessDigestsOptions = {
 		householdId: string,
 		exec?: Executor,
 	) => Promise<Ctx>;
+	preferencesFinder?: (
+		ctx: Ctx,
+		exec?: Executor,
+	) => Promise<
+		| {
+				digestEnabled: boolean;
+				quietHoursEnabled: boolean;
+				quietHoursStart: string;
+				quietHoursEnd: string;
+				timezone?: string;
+		  }
+		| null
+		| undefined
+	>;
 };
 export function validateCronSecret(
 	authHeader: string | null | undefined,
@@ -108,6 +124,36 @@ export async function processScheduledDigests(
 				household.id,
 				options.exec,
 			);
+
+			let prefs = null;
+			try {
+				const getPrefs =
+					options.preferencesFinder ?? findNotificationPreferences;
+				prefs = await getPrefs(ctx, options.exec);
+			} catch {
+				// If preferences query is unavailable, proceed with default behavior
+				prefs = null;
+			}
+
+			if (prefs && !prefs.digestEnabled) {
+				results.push({
+					householdId: household.id,
+					name: household.name,
+					status: "skipped",
+					headline: "Morning digest disabled in notification preferences",
+				});
+				continue;
+			}
+
+			if (prefs && isQuietHours(prefs, options.now ?? new Date())) {
+				results.push({
+					householdId: household.id,
+					name: household.name,
+					status: "skipped",
+					headline: "Quiet hours active",
+				});
+				continue;
+			}
 
 			const today =
 				options.today ??

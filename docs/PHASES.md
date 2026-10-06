@@ -142,7 +142,7 @@ Goal: the app tells you before you have to ask.
 - [x] Scheduled job (Vercel/Cloudflare Cron → authenticated route)
 - [x] Morning digest: tonight's ready recipes + expiring items
 - [ ] Delivery channel: email or Telegram first (Web Push on iOS only reaches installed PWAs)
-- [ ] Per-household notification preferences and quiet hours
+- [x] Per-household notification preferences and quiet hours
 
 
 **Exit:** you get one useful message a day that you don't want to turn off.

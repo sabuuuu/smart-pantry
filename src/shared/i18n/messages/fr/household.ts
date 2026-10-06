@@ -31,4 +31,26 @@ export const household: Household = {
 	seedBaking: "Pâtisserie",
 	seedCleaning: "Entretien",
 	seedHygiene: "Hygiène",
+	notifications: "Notifications",
+	notificationsTitle: "Paramètres de notification",
+	notificationsSubtitle:
+		"Configurez le récapitulatif du matin et les heures calmes pour ce foyer.",
+	digestSection: "Récapitulatif du matin",
+	digestEnabledLabel: "Envoyer le récapitulatif quotidien",
+	digestEnabledDesc:
+		"Recevez chaque matin les recettes prêtes pour ce soir et les produits urgents.",
+	digestTimeLabel: "Heure souhaitée",
+	timezoneLabel: "Fuseau horaire",
+	expiryAlertsSection: "Rappels de péremption",
+	expiryAlertsLabel: "Alertes produits à consommer",
+	expiryAlertsDesc:
+		"Soyez prévenu lorsque des aliments arrivent à date de péremption.",
+	quietHoursSection: "Heures calmes",
+	quietHoursLabel: "Activer les heures calmes",
+	quietHoursDesc:
+		"Suspendre toutes les notifications pendant la nuit ou les heures de repos.",
+	quietHoursStartLabel: "De",
+	quietHoursEndLabel: "À",
+	savePreferences: "Enregistrer les préférences",
+	preferencesSaved: "Préférences de notification enregistrées",
 };

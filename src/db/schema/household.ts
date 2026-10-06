@@ -1,5 +1,6 @@
 import {
 	type AnyPgColumn,
+	boolean,
 	index,
 	pgTable,
 	primaryKey,
@@ -75,8 +76,31 @@ export const householdInvites = pgTable(
 	(t) => [index("household_invites_household_idx").on(t.householdId)],
 );
 
+export const householdNotificationPreferences = pgTable(
+	"household_notification_preferences",
+	{
+		householdId: uuid()
+			.primaryKey()
+			.references(() => households.id, { onDelete: "cascade" }),
+		digestEnabled: boolean().notNull().default(true),
+		digestTime: text().notNull().default("08:00"),
+		timezone: text().notNull().default("UTC"),
+		expiryAlertsEnabled: boolean().notNull().default(true),
+		quietHoursEnabled: boolean().notNull().default(true),
+		quietHoursStart: text().notNull().default("22:00"),
+		quietHoursEnd: text().notNull().default("07:00"),
+		deliveryChannel: text().notNull().default("none"),
+		email: text(),
+		updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+);
+
 export type Profile = typeof profiles.$inferSelect;
 export type Household = typeof households.$inferSelect;
 export type HouseholdMember = typeof householdMembers.$inferSelect;
 export type HouseholdInvite = typeof householdInvites.$inferSelect;
+export type HouseholdNotificationPreferences =
+	typeof householdNotificationPreferences.$inferSelect;
+export type InsertHouseholdNotificationPreferences =
+	typeof householdNotificationPreferences.$inferInsert;
 export type MemberRole = (typeof memberRole.enumValues)[number];

@@ -3,6 +3,18 @@
  * handlers the bundler strips) and types. The tenancy guard lives in
  * `./server.ts` — see the note there.
  */
+
+export {
+	notificationPreferencesKeys,
+	useNotificationPreferences,
+	useUpdateNotificationPreferences,
+} from "./queries/use-notification-preferences";
+export {
+	type GetNotificationPreferencesInput,
+	getNotificationPreferencesSchema,
+	type UpdateNotificationPreferencesInput,
+	updateNotificationPreferencesSchema,
+} from "./schema";
 export {
 	acceptInviteFn,
 	createHouseholdFn,
@@ -11,4 +23,18 @@ export {
 	getSessionOrNull,
 	type Session,
 } from "./server/household-fns";
+export {
+	getNotificationPreferencesFn,
+	updateNotificationPreferencesFn,
+} from "./server/notification-preferences-fns";
+export {
+	type EffectiveNotificationPreferences,
+	isQuietHours,
+	shouldSendDigest,
+	shouldSendExpiryAlert,
+} from "./services/notification-preferences-service";
 export type { Ctx } from "./types";
+export {
+	NotificationPreferencesModal,
+	type NotificationPreferencesModalProps,
+} from "./ui/notification-preferences-modal";
