@@ -10,6 +10,7 @@ import {
 	useNotificationPreferences,
 	useUpdateNotificationPreferences,
 } from "../queries/use-notification-preferences";
+import { initialTimezone, timezoneOptions } from "./timezones";
 
 export type NotificationPreferencesModalProps = {
 	readonly householdId: string;
@@ -17,21 +18,6 @@ export type NotificationPreferencesModalProps = {
 	readonly onOpenChange: (open: boolean) => void;
 	readonly className?: string;
 };
-
-const COMMON_TIMEZONES = [
-	"UTC",
-	"Europe/Paris",
-	"Europe/London",
-	"Europe/Berlin",
-	"Europe/Madrid",
-	"America/New_York",
-	"America/Chicago",
-	"America/Denver",
-	"America/Los_Angeles",
-	"America/Montreal",
-	"Asia/Tokyo",
-	"Australia/Sydney",
-];
 
 export function NotificationPreferencesModal({
 	householdId,
@@ -57,7 +43,7 @@ export function NotificationPreferencesModal({
 		if (prefs) {
 			setDigestEnabled(prefs.digestEnabled);
 			setDigestTime(prefs.digestTime);
-			setTimezone(prefs.timezone);
+			setTimezone(initialTimezone(prefs));
 			setExpiryAlertsEnabled(prefs.expiryAlertsEnabled);
 			setQuietHoursEnabled(prefs.quietHoursEnabled);
 			setQuietHoursStart(prefs.quietHoursStart);
@@ -156,7 +142,7 @@ export function NotificationPreferencesModal({
 										onChange={(e) => setTimezone(e.target.value)}
 										className="h-10 px-3 bg-surface text-sm text-content-strong border border-border-soft squircle squircle-m18 outline-none focus:ring-2 focus:ring-ring"
 									>
-										{COMMON_TIMEZONES.map((tz) => (
+										{timezoneOptions(timezone).map((tz) => (
 											<option key={tz} value={tz}>
 												{tz}
 											</option>

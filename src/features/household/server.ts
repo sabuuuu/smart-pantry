@@ -1,4 +1,7 @@
-export { findAllHouseholds, findHouseholdById } from "./db/household-queries";
+export {
+	findHouseholdById,
+	findHouseholdsWithMember,
+} from "./db/household-queries";
 export {
 	findNotificationPreferences,
 	findNotificationPreferencesByHouseholdId,

@@ -2,7 +2,7 @@ import type { Executor } from "~/db/client";
 import { getEnv } from "~/env";
 import {
 	type Ctx,
-	findAllHouseholds,
+	findHouseholdsWithMember,
 	findNotificationPreferences,
 	isQuietHours,
 	requireMembership,
@@ -50,7 +50,7 @@ export type ProcessDigestsOptions = {
 	) => Promise<MorningDigest>;
 	householdFinder?: (
 		exec?: Executor,
-	) => Promise<Array<{ id: string; name: string; createdBy: string }>>;
+	) => Promise<Array<{ id: string; name: string; memberId: string }>>;
 	membershipChecker?: (
 		userId: string,
 		householdId: string,
@@ -84,15 +84,9 @@ export async function processScheduledDigests(
 	options: ProcessDigestsOptions = {},
 ): Promise<ProcessDigestsResult> {
 	const startTime = Date.now();
-	let secret: string | undefined = options.cronSecret;
-
-	if (!secret) {
-		try {
-			secret = getEnv().CRON_SECRET;
-		} catch {
-			// Environment failed to resolve or CRON_SECRET is missing.
-		}
-	}
+	// A broken environment throws here rather than reading as "CRON_SECRET is
+	// not configured" — that message would send you looking in the wrong place.
+	const secret = options.cronSecret ?? getEnv().CRON_SECRET;
 
 	if (!secret) {
 		return {
@@ -110,7 +104,7 @@ export async function processScheduledDigests(
 		};
 	}
 
-	const findHouseholds = options.householdFinder ?? findAllHouseholds;
+	const findHouseholds = options.householdFinder ?? findHouseholdsWithMember;
 	const checkMembership = options.membershipChecker ?? requireMembership;
 	const generate = options.generator ?? generateMorningDigest;
 
@@ -120,20 +114,16 @@ export async function processScheduledDigests(
 	for (const household of allHouseholds) {
 		try {
 			const ctx = await checkMembership(
-				household.createdBy,
+				household.memberId,
 				household.id,
 				options.exec,
 			);
 
-			let prefs = null;
-			try {
-				const getPrefs =
-					options.preferencesFinder ?? findNotificationPreferences;
-				prefs = await getPrefs(ctx, options.exec);
-			} catch {
-				// If preferences query is unavailable, proceed with default behavior
-				prefs = null;
-			}
+			// No try/catch: a failed lookup must not fall back to "send", or a
+			// household that switched the digest off would get one anyway. It is
+			// recorded as this household's error by the catch below.
+			const getPrefs = options.preferencesFinder ?? findNotificationPreferences;
+			const prefs = await getPrefs(ctx, options.exec);
 
 			if (prefs && !prefs.digestEnabled) {
 				results.push({
