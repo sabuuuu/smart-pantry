@@ -1,6 +1,7 @@
-import { Globe, Loader2, Sparkles } from "lucide-react";
+import { Globe, Info, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "~/shared/i18n";
+import { toMessageKey } from "~/shared/lib/errors";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
@@ -41,7 +42,7 @@ export function RecipeImportModal({
 					onSuccess?.(data.recipe);
 				},
 				onError: (err) => {
-					setErrorMessage(err.message || t("recipe.importErrorFetchFailed"));
+					setErrorMessage(t(toMessageKey(err)));
 				},
 			},
 		);
@@ -93,12 +94,8 @@ export function RecipeImportModal({
 				) : null}
 
 				<div className="flex items-center gap-2 p-3 squircle squircle-m18 bg-surface-sunken border border-line text-xs text-content-muted">
-					<Sparkles className="size-4 text-brand shrink-0" />
-					<p>
-						JSON-LD{" "}
-						<span className="font-mono text-[11px]">schema.org/Recipe</span>{" "}
-						first, with intelligent fallback.
-					</p>
+					<Info className="size-4 text-brand shrink-0" aria-hidden="true" />
+					<p>{t("recipe.importUrlHint")}</p>
 				</div>
 
 				<div className="flex items-center justify-end gap-2 pt-2 border-t border-line">

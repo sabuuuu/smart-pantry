@@ -1,4 +1,5 @@
 import type { Ctx } from "~/features/household";
+import { ConflictError } from "~/shared/lib/errors";
 import { recipeImportRateLimiter } from "~/shared/lib/rate-limiter";
 import type { RecipeWithIngredients } from "../types";
 import {
@@ -19,17 +20,24 @@ export type ImportRecipeResult = {
 	autoMappedCount: number;
 };
 
-export class RecipeImportError extends Error {
+const IMPORT_ERROR_KEYS = {
+	rate_limited: "recipe.importErrorRateLimited",
+	invalid_url: "recipe.importErrorInvalidUrl",
+	fetch_failed: "recipe.importErrorFetchFailed",
+	no_recipe_found: "recipe.importErrorNoRecipe",
+} as const;
+
+/**
+ * A `ConflictError`, so `appErrorMiddleware` sends the client a message key it
+ * can translate. As a plain `Error`, the English `message` went to the client
+ * and French users read "Could not retrieve webpage content".
+ */
+export class RecipeImportError extends ConflictError {
 	constructor(
 		message: string,
-		public readonly code:
-			| "rate_limited"
-			| "invalid_url"
-			| "fetch_failed"
-			| "no_recipe_found",
+		public readonly code: keyof typeof IMPORT_ERROR_KEYS,
 	) {
-		super(message);
-		this.name = "RecipeImportError";
+		super(IMPORT_ERROR_KEYS[code], message);
 	}
 }
 

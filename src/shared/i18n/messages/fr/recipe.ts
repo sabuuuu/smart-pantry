@@ -101,6 +101,8 @@ export const recipe: Recipe = {
 	importUrlDescription:
 		"Collez le lien d'une recette. Les ingrédients et étapes seront extraits automatiquement.",
 	importUrlPlaceholder: "https://www.exemple.fr/recette...",
+	importUrlHint:
+		"Fonctionne au mieux avec les sites de recettes. Les liens Instagram, TikTok et YouTube ne sont généralement pas lisibles — ajoutez ces recettes à la main.",
 	importing: "Importation en cours…",
 	importAction: "Importer",
 	importSuccess: "Recette importée avec succès",
