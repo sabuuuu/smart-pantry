@@ -16,8 +16,18 @@ const SWITCH_LABEL_KEYS = {
 /**
  * Two locales, so a toggle rather than a menu. It shows the flag of the
  * language you are in, and its label names the one you would switch to.
+ *
+ * `onChange` lets a signed-in page also save the choice to the profile. This
+ * component lives in `shared/ui` and cannot call a feature's server function
+ * itself (D21).
  */
-export function LocaleToggle({ className }: { className?: string }) {
+export function LocaleToggle({
+	className,
+	onChange,
+}: {
+	className?: string;
+	onChange?: (locale: Locale) => void;
+}) {
 	const { locale, t } = useTranslation();
 	const router = useRouter();
 	const next = NEXT_LOCALE[locale];
@@ -32,6 +42,7 @@ export function LocaleToggle({ className }: { className?: string }) {
 				writeLocaleCookie(next);
 				// Re-runs the root beforeLoad, which re-reads the cookie.
 				router.invalidate();
+				onChange?.(next);
 			}}
 		>
 			<LocaleFlag locale={locale} />

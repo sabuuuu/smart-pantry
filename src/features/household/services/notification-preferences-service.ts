@@ -17,6 +17,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = {
 	quietHoursEnd: "07:00",
 	deliveryChannel: "none" as const,
 	email: null,
+	lastDigestSentOn: null,
 };
 
 export type EffectiveNotificationPreferences = Omit<
@@ -89,20 +90,40 @@ export function isQuietHours(
 	return currentMinutes >= startMinutes || currentMinutes < endMinutes;
 }
 
+/** The calendar date (YYYY-MM-DD) in `timezone` — "today" for the household. */
+export function getLocalDate(now: Date, timezone: string = "UTC"): string {
+	try {
+		// en-CA formats as YYYY-MM-DD.
+		return new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(now);
+	} catch {
+		return now.toISOString().slice(0, 10);
+	}
+}
+
 /**
- * Determines whether morning digest should be sent based on preference and quiet hours.
+ * Whether this run of the hourly digest job should send the digest: once a
+ * day, on the first run at or after `digestTime` in the household's zone.
+ *
+ * "At or after", not "in the same hour": a run the scheduler skips or delays
+ * still sends late rather than not at all. Quiet hours are not consulted —
+ * the household chose this time, so it is not one it wants to be quiet in.
  */
-export function shouldSendDigest(
+export function isDigestDue(
 	prefs: {
 		digestEnabled: boolean;
-		quietHoursEnabled: boolean;
-		quietHoursStart: string;
-		quietHoursEnd: string;
-		timezone?: string;
+		digestTime: string;
+		timezone: string;
+		lastDigestSentOn: string | null;
 	},
 	now: Date = new Date(),
 ): boolean {
-	return prefs.digestEnabled && !isQuietHours(prefs, now);
+	if (!prefs.digestEnabled) return false;
+	if (prefs.lastDigestSentOn === getLocalDate(now, prefs.timezone))
+		return false;
+	return (
+		getLocalMinutesFromMidnight(now, prefs.timezone) >=
+		parseTimeToMinutes(prefs.digestTime)
+	);
 }
 
 /**
@@ -153,4 +174,17 @@ export async function updateNotificationPreferences(
 		throw new Error("Failed to update notification preferences");
 	}
 	return updated;
+}
+
+/**
+ * Marks today's digest as sent, so the hourly job's later runs skip it. Goes
+ * through the upsert: a household that never saved preferences still needs a
+ * row to remember this in.
+ */
+export function recordDigestSent(ctx: Ctx, localDate: string, exec?: Executor) {
+	return upsertNotificationPreferences(
+		ctx,
+		{ lastDigestSentOn: localDate },
+		exec,
+	);
 }

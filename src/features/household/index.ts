@@ -29,8 +29,9 @@ export {
 } from "./server/notification-preferences-fns";
 export {
 	type EffectiveNotificationPreferences,
+	getLocalDate,
+	isDigestDue,
 	isQuietHours,
-	shouldSendDigest,
 	shouldSendExpiryAlert,
 } from "./services/notification-preferences-service";
 export type { Ctx } from "./types";

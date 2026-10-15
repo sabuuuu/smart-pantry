@@ -2,25 +2,28 @@ import type { Executor } from "~/db/client";
 import { getEnv } from "~/env";
 import {
 	type Ctx,
+	DEFAULT_NOTIFICATION_PREFERENCES,
 	findHouseholdsWithMember,
 	findNotificationPreferences,
-	isQuietHours,
+	getLocalDate,
+	isDigestDue,
+	recordDigestSent,
 	requireMembership,
 } from "~/features/household/server";
-import type { MorningDigest } from "../types";
 import {
-	type GenerateDigestOptions,
-	generateMorningDigest,
-} from "./digest-service";
+	findLinkedMembers,
+	sendTelegramMessage,
+} from "~/features/telegram/server";
+import {
+	type DeliveryDeps,
+	type DeliveryResult,
+	deliverHouseholdDigest,
+} from "./deliver-digest";
+import { generateMorningDigest } from "./digest-service";
 
-export type HouseholdDigestResult = {
+export type HouseholdDigestResult = DeliveryResult & {
 	householdId: string;
 	name: string;
-	status: "success" | "skipped" | "error";
-	headline?: string;
-	readyCount?: number;
-	expiringCount?: number;
-	error?: string;
 };
 
 export type ProcessDigestsResult =
@@ -38,16 +41,18 @@ export type ProcessDigestsResult =
 			households: HouseholdDigestResult[];
 	  };
 
-export type ProcessDigestsOptions = {
+type DigestTiming = {
+	digestEnabled: boolean;
+	digestTime: string;
+	timezone: string;
+	lastDigestSentOn: string | null;
+};
+
+export type ProcessDigestsOptions = Partial<DeliveryDeps> & {
 	authHeader?: string | null;
 	cronSecret?: string;
 	exec?: Executor;
 	now?: Date;
-	today?: string;
-	generator?: (
-		ctx: Ctx,
-		options?: GenerateDigestOptions,
-	) => Promise<MorningDigest>;
 	householdFinder?: (
 		exec?: Executor,
 	) => Promise<Array<{ id: string; name: string; memberId: string }>>;
@@ -59,18 +64,9 @@ export type ProcessDigestsOptions = {
 	preferencesFinder?: (
 		ctx: Ctx,
 		exec?: Executor,
-	) => Promise<
-		| {
-				digestEnabled: boolean;
-				quietHoursEnabled: boolean;
-				quietHoursStart: string;
-				quietHoursEnd: string;
-				timezone?: string;
-		  }
-		| null
-		| undefined
-	>;
+	) => Promise<DigestTiming | null | undefined>;
 };
+
 export function validateCronSecret(
 	authHeader: string | null | undefined,
 	secret: string,
@@ -80,6 +76,11 @@ export function validateCronSecret(
 	return authHeader === expected;
 }
 
+/**
+ * The hourly digest job. Each household is sent its digest on the first run at
+ * or after its chosen time (`isDigestDue`), so this is safe to call more often
+ * than hourly, and a retried call does not send twice.
+ */
 export async function processScheduledDigests(
 	options: ProcessDigestsOptions = {},
 ): Promise<ProcessDigestsResult> {
@@ -106,12 +107,20 @@ export async function processScheduledDigests(
 
 	const findHouseholds = options.householdFinder ?? findHouseholdsWithMember;
 	const checkMembership = options.membershipChecker ?? requireMembership;
-	const generate = options.generator ?? generateMorningDigest;
+	const getPrefs = options.preferencesFinder ?? findNotificationPreferences;
+	const deps: DeliveryDeps = {
+		generate: options.generate ?? generateMorningDigest,
+		findLinkedMembers: options.findLinkedMembers ?? findLinkedMembers,
+		send: options.send ?? sendTelegramMessage,
+		recordSent: options.recordSent ?? recordDigestSent,
+	};
+	const now = options.now ?? new Date();
 
 	const allHouseholds = await findHouseholds(options.exec);
 	const results: HouseholdDigestResult[] = [];
 
 	for (const household of allHouseholds) {
+		const base = { householdId: household.id, name: household.name };
 		try {
 			const ctx = await checkMembership(
 				household.memberId,
@@ -122,47 +131,29 @@ export async function processScheduledDigests(
 			// No try/catch: a failed lookup must not fall back to "send", or a
 			// household that switched the digest off would get one anyway. It is
 			// recorded as this household's error by the catch below.
-			const getPrefs = options.preferencesFinder ?? findNotificationPreferences;
-			const prefs = await getPrefs(ctx, options.exec);
+			const prefs =
+				(await getPrefs(ctx, options.exec)) ?? DEFAULT_NOTIFICATION_PREFERENCES;
 
-			if (prefs && !prefs.digestEnabled) {
+			if (!isDigestDue(prefs, now)) {
 				results.push({
-					householdId: household.id,
-					name: household.name,
+					...base,
 					status: "skipped",
-					headline: "Morning digest disabled in notification preferences",
+					headline: prefs.digestEnabled ? "Not due" : "Digest disabled",
 				});
 				continue;
 			}
 
-			if (prefs && isQuietHours(prefs, options.now ?? new Date())) {
-				results.push({
-					householdId: household.id,
-					name: household.name,
-					status: "skipped",
-					headline: "Quiet hours active",
-				});
-				continue;
-			}
-
-			const today =
-				options.today ??
-				(options.now ? options.now.toISOString().slice(0, 10) : undefined);
-			const digest = await generate(ctx, { today });
-
-			results.push({
-				householdId: household.id,
-				name: household.name,
-				status: "success",
-				headline: digest.headline,
-				readyCount: digest.counts.readyRecipesCount,
-				expiringCount:
-					digest.counts.expiringSoonCount + digest.counts.expiredItemsCount,
-			});
+			const localDate = getLocalDate(now, prefs.timezone);
+			const delivery = await deliverHouseholdDigest(
+				ctx,
+				localDate,
+				deps,
+				options.exec,
+			);
+			results.push({ ...base, ...delivery });
 		} catch (err) {
 			results.push({
-				householdId: household.id,
-				name: household.name,
+				...base,
 				status: "error",
 				error: err instanceof Error ? err.message : "Unknown error",
 			});

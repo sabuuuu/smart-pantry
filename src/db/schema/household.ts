@@ -22,6 +22,11 @@ export const profiles = pgTable("profiles", {
 	defaultHouseholdId: uuid().references((): AnyPgColumn => households.id, {
 		onDelete: "set null",
 	}),
+	/** Where this member's digest goes. Per member, not per household (D23). */
+	telegramChatId: text(),
+	/** One-time code behind the "Connect Telegram" deep link; cleared on use. */
+	telegramLinkCode: text().unique(),
+	telegramLinkCodeExpiresAt: timestamp({ withTimezone: true }),
 	createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
@@ -91,6 +96,12 @@ export const householdNotificationPreferences = pgTable(
 		quietHoursEnd: text().notNull().default("07:00"),
 		deliveryChannel: text().notNull().default("none"),
 		email: text(),
+		/**
+		 * The household-local date (YYYY-MM-DD) the digest last went out. The job
+		 * runs hourly and sends on the first run at or after `digestTime`; this is
+		 * what stops the runs after it — or a retried one — sending it again.
+		 */
+		lastDigestSentOn: text(),
 		updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 );

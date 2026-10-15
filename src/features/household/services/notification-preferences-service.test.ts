@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_NOTIFICATION_PREFERENCES,
+	getLocalDate,
+	isDigestDue,
 	isQuietHours,
 	parseTimeToMinutes,
-	shouldSendDigest,
 	shouldSendExpiryAlert,
 } from "./notification-preferences-service";
 
@@ -108,46 +109,61 @@ describe("isQuietHours", () => {
 	});
 });
 
-describe("shouldSendDigest and shouldSendExpiryAlert", () => {
-	it("blocks digest when disabled", () => {
-		const prefs = {
-			...DEFAULT_NOTIFICATION_PREFERENCES,
-			digestEnabled: false,
-			quietHoursEnabled: false,
-		};
-		expect(shouldSendDigest(prefs, new Date("2026-10-03T10:00:00Z"))).toBe(
-			false,
-		);
+describe("isDigestDue", () => {
+	const paris = {
+		digestEnabled: true,
+		digestTime: "08:00",
+		timezone: "Europe/Paris",
+		lastDigestSentOn: null,
+	};
+
+	it("waits for the chosen time in the household's zone, not UTC", () => {
+		// 07:00 UTC is 09:00 in Paris (CEST) — due. 05:00 UTC is 07:00 — not yet.
+		expect(isDigestDue(paris, new Date("2026-10-03T05:00:00Z"))).toBe(false);
+		expect(isDigestDue(paris, new Date("2026-10-03T06:00:00Z"))).toBe(true);
 	});
 
-	it("blocks digest during quiet hours", () => {
+	it("still sends when the run at the chosen hour was missed", () => {
+		expect(isDigestDue(paris, new Date("2026-10-03T13:00:00Z"))).toBe(true);
+	});
+
+	it("sends once per local day", () => {
+		const sent = { ...paris, lastDigestSentOn: "2026-10-03" };
+		expect(isDigestDue(sent, new Date("2026-10-03T09:00:00Z"))).toBe(false);
+		// 22:30 UTC on the 3rd is already the 4th in Paris, but before 08:00.
+		expect(isDigestDue(sent, new Date("2026-10-03T22:30:00Z"))).toBe(false);
+		expect(isDigestDue(sent, new Date("2026-10-04T06:00:00Z"))).toBe(true);
+	});
+
+	it("ignores quiet hours, and respects the off switch", () => {
 		const prefs = {
 			...DEFAULT_NOTIFICATION_PREFERENCES,
-			digestEnabled: true,
-			quietHoursEnabled: true,
-			quietHoursStart: "22:00",
-			quietHoursEnd: "07:00",
 			timezone: "UTC",
+			digestTime: "06:00",
 		};
-		expect(shouldSendDigest(prefs, new Date("2026-10-03T23:00:00Z"))).toBe(
-			false,
+		// The default quiet hours (22:00–07:00 UTC) cover 06:30; it sends anyway.
+		expect(isDigestDue(prefs, new Date("2026-10-03T06:30:00Z"))).toBe(true);
+		expect(
+			isDigestDue(
+				{ ...prefs, digestEnabled: false },
+				new Date("2026-10-03T06:30:00Z"),
+			),
+		).toBe(false);
+	});
+});
+
+describe("getLocalDate", () => {
+	it("rolls over at local midnight", () => {
+		expect(getLocalDate(new Date("2026-10-03T22:30:00Z"), "Europe/Paris")).toBe(
+			"2026-10-04",
+		);
+		expect(getLocalDate(new Date("2026-10-03T22:30:00Z"), "UTC")).toBe(
+			"2026-10-03",
 		);
 	});
+});
 
-	it("permits digest when enabled and outside quiet hours", () => {
-		const prefs = {
-			...DEFAULT_NOTIFICATION_PREFERENCES,
-			digestEnabled: true,
-			quietHoursEnabled: true,
-			quietHoursStart: "22:00",
-			quietHoursEnd: "07:00",
-			timezone: "UTC",
-		};
-		expect(shouldSendDigest(prefs, new Date("2026-10-03T08:00:00Z"))).toBe(
-			true,
-		);
-	});
-
+describe("shouldSendExpiryAlert", () => {
 	it("evaluates expiry alerts appropriately", () => {
 		const prefs = {
 			...DEFAULT_NOTIFICATION_PREFERENCES,

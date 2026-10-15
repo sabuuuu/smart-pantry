@@ -19,7 +19,8 @@
 		"db:setup": "pnpm db:bootstrap && pnpm db:migrate",
 		"db:studio": "drizzle-kit studio",
 		"db:seed": "node --env-file-if-exists=.env scripts/db-seed.ts",
-		"db:push": "drizzle-kit push"
+		"db:push": "drizzle-kit push",
+		"telegram:webhook": "node --env-file-if-exists=.env scripts/telegram-webhook.ts"
 	},
 	"dependencies": {
 		"@radix-ui/react-dialog": "^1.1.23",

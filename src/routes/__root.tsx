@@ -7,7 +7,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
-import { readLocaleCookie } from "~/features/auth";
+import { readLocaleCookie } from "~/features/auth/server";
 import { getSessionOrNull } from "~/features/household";
 import type { RouterContext } from "~/router";
 import { THEME_STORAGE_KEY, useTheme } from "~/shared/hooks/use-theme";

@@ -46,7 +46,8 @@ export const household = {
 		"Get notified when pantry items reach their expiration date.",
 	quietHoursSection: "Quiet hours",
 	quietHoursLabel: "Enable quiet hours",
-	quietHoursDesc: "Pause all notifications during nighttime or sleep hours.",
+	quietHoursDesc:
+		"Pause expiry alerts at night. The morning digest still arrives at the time you chose.",
 	quietHoursStartLabel: "From",
 	quietHoursEndLabel: "Until",
 	savePreferences: "Save preferences",

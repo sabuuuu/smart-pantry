@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { Ctx } from "~/features/household/types";
 import type { MorningDigest } from "../types";
 import {
 	processScheduledDigests,
@@ -94,154 +93,82 @@ describe("processScheduledDigests", () => {
 		}
 	});
 
-	it("iterates households and generates digests for valid auth", async () => {
-		const fakeHouseholds = [
-			{ id: "h-1", name: "Smith House", memberId: "user-1" },
-			{ id: "h-2", name: "Jones House", memberId: "user-2" },
-		];
+	const auth = { cronSecret: "secret-xyz", authHeader: "Bearer secret-xyz" };
+	const asMember = async (userId: string, householdId: string) => ({
+		userId,
+		householdId,
+		role: "owner" as const,
+	});
+	const parisAtEight = {
+		digestEnabled: true,
+		digestTime: "08:00",
+		timezone: "Europe/Paris",
+		lastDigestSentOn: null,
+	};
 
-		const membershipCalls: Array<{ userId: string; householdId: string }> = [];
-		const generatorCalls: Array<Ctx> = [];
+	it("sends at the household's time and records its local date", async () => {
+		const recorded: Array<[string, string]> = [];
+		const actedAs: string[] = [];
 
 		const result = await processScheduledDigests({
-			cronSecret: "secret-xyz",
-			authHeader: "Bearer secret-xyz",
-			householdFinder: async () => fakeHouseholds,
-			preferencesFinder: async () => null,
+			...auth,
+			// 06:30 UTC is 08:30 in Paris (CEST).
+			now: new Date("2026-10-03T06:30:00Z"),
+			householdFinder: async () => [
+				{ id: "h-1", name: "Smith House", memberId: "user-1" },
+			],
 			membershipChecker: async (userId, householdId) => {
-				membershipCalls.push({ userId, householdId });
-				return { userId, householdId, role: "owner" };
+				actedAs.push(userId);
+				return asMember(userId, householdId);
 			},
-			generator: async (ctx) => {
-				generatorCalls.push(ctx);
-				return { ...sampleDigest, householdName: ctx.householdId };
+			preferencesFinder: async () => parisAtEight,
+			findLinkedMembers: async () => [
+				{ userId: "user-1", chatId: "42", locale: "en" },
+			],
+			generate: async () => sampleDigest,
+			send: async () => {},
+			recordSent: async (ctx, date) => {
+				recorded.push([ctx.householdId, date]);
 			},
 		});
 
+		expect(actedAs).toEqual(["user-1"]);
+		expect(recorded).toEqual([["h-1", "2026-10-03"]]);
 		expect(result.ok).toBe(true);
 		if (result.ok) {
-			expect(result.status).toBe(200);
-			expect(result.processed).toBe(2);
-			expect(result.successful).toBe(2);
-			expect(result.households).toHaveLength(2);
-			expect(result.households[0]?.status).toBe("success");
+			expect(result.successful).toBe(1);
+			expect(result.households[0]?.sentCount).toBe(1);
 			expect(result.households[0]?.readyCount).toBe(3);
 			expect(result.households[0]?.expiringCount).toBe(2);
 		}
-
-		expect(membershipCalls).toHaveLength(2);
-		expect(generatorCalls).toHaveLength(2);
-		expect(membershipCalls[0]).toEqual({
-			userId: "user-1",
-			householdId: "h-1",
-		});
 	});
 
-	it("handles individual household failures without aborting the batch", async () => {
-		const fakeHouseholds = [
-			{ id: "h-1", name: "Failing House", memberId: "user-deleted" },
-			{ id: "h-2", name: "Working House", memberId: "user-2" },
-		];
-
-		const result = await processScheduledDigests({
-			cronSecret: "secret-xyz",
-			authHeader: "Bearer secret-xyz",
-			householdFinder: async () => fakeHouseholds,
-			preferencesFinder: async () => null,
-			membershipChecker: async (userId, householdId) => {
-				if (userId === "user-deleted") {
-					throw new Error("User not found");
-				}
-				return { userId, householdId, role: "owner" };
-			},
-			generator: async () => sampleDigest,
-		});
-
-		expect(result.ok).toBe(true);
-		if (result.ok) {
-			expect(result.processed).toBe(2);
-			expect(result.successful).toBe(1);
-			expect(result.households[0]?.status).toBe("error");
-			expect(result.households[0]?.error).toBe("User not found");
-			expect(result.households[1]?.status).toBe("success");
-		}
-	});
-
-	it("skips households with digest disabled or active quiet hours", async () => {
-		const fakeHouseholds = [
-			{ id: "h-disabled", name: "Disabled House", memberId: "user-1" },
-			{ id: "h-quiet", name: "Quiet House", memberId: "user-2" },
-			{ id: "h-active", name: "Active House", memberId: "user-3" },
-		];
-
-		const result = await processScheduledDigests({
-			cronSecret: "secret-xyz",
-			authHeader: "Bearer secret-xyz",
-			now: new Date("2026-10-03T02:00:00Z"), // 02:00 UTC (quiet hours for 22:00-07:00)
-			householdFinder: async () => fakeHouseholds,
-			membershipChecker: async (userId, householdId) => ({
-				userId,
-				householdId,
-				role: "owner",
-			}),
-			preferencesFinder: async (ctx) => {
-				if (ctx.householdId === "h-disabled") {
-					return {
-						digestEnabled: false,
-						quietHoursEnabled: false,
-						quietHoursStart: "22:00",
-						quietHoursEnd: "07:00",
-					};
-				}
-				if (ctx.householdId === "h-quiet") {
-					return {
-						digestEnabled: true,
-						quietHoursEnabled: true,
-						quietHoursStart: "22:00",
-						quietHoursEnd: "07:00",
-						timezone: "UTC",
-					};
-				}
-				return {
-					digestEnabled: true,
-					quietHoursEnabled: false,
-					quietHoursStart: "22:00",
-					quietHoursEnd: "07:00",
-				};
-			},
-			generator: async () => sampleDigest,
-		});
-
-		expect(result.ok).toBe(true);
-		if (result.ok) {
-			expect(result.processed).toBe(3);
-			expect(result.successful).toBe(1);
-			expect(result.households[0]?.status).toBe("skipped");
-			expect(result.households[0]?.headline).toContain("disabled");
-			expect(result.households[1]?.status).toBe("skipped");
-			expect(result.households[1]?.headline).toContain("Quiet hours");
-			expect(result.households[2]?.status).toBe("success");
-		}
-	});
-
-	it("records an error, and sends nothing, when preferences cannot be read", async () => {
+	it("skips disabled and not-yet-due households without generating", async () => {
 		const generated: string[] = [];
 
 		const result = await processScheduledDigests({
-			cronSecret: "secret-xyz",
-			authHeader: "Bearer secret-xyz",
+			...auth,
+			now: new Date("2026-10-03T05:00:00Z"), // 07:00 in Paris
 			householdFinder: async () => [
-				{ id: "h-1", name: "Opted-out House", memberId: "user-1" },
+				{ id: "h-off", name: "Off", memberId: "u-1" },
+				{ id: "h-early", name: "Early", memberId: "u-2" },
+				{ id: "h-sent", name: "Sent", memberId: "u-3" },
 			],
-			membershipChecker: async (userId, householdId) => ({
-				userId,
-				householdId,
-				role: "owner",
-			}),
-			preferencesFinder: async () => {
-				throw new Error("connection reset");
+			membershipChecker: asMember,
+			preferencesFinder: async (ctx) => {
+				if (ctx.householdId === "h-off") {
+					return { ...parisAtEight, digestTime: "06:00", digestEnabled: false };
+				}
+				if (ctx.householdId === "h-sent") {
+					return {
+						...parisAtEight,
+						digestTime: "06:00",
+						lastDigestSentOn: "2026-10-03",
+					};
+				}
+				return parisAtEight;
 			},
-			generator: async (ctx) => {
+			generate: async (ctx) => {
 				generated.push(ctx.householdId);
 				return sampleDigest;
 			},
@@ -250,7 +177,68 @@ describe("processScheduledDigests", () => {
 		expect(generated).toEqual([]);
 		expect(result.ok).toBe(true);
 		if (result.ok) {
-			expect(result.successful).toBe(0);
+			expect(result.households.map((h) => h.headline)).toEqual([
+				"Digest disabled",
+				"Not due",
+				"Not due",
+			]);
+		}
+	});
+
+	it("handles individual household failures without aborting the batch", async () => {
+		const result = await processScheduledDigests({
+			...auth,
+			now: new Date("2026-10-03T12:00:00Z"),
+			householdFinder: async () => [
+				{ id: "h-1", name: "Failing House", memberId: "user-gone" },
+				{ id: "h-2", name: "Working House", memberId: "user-2" },
+			],
+			membershipChecker: async (userId, householdId) => {
+				if (userId === "user-gone") throw new Error("User not found");
+				return asMember(userId, householdId);
+			},
+			preferencesFinder: async () => parisAtEight,
+			findLinkedMembers: async () => [
+				{ userId: "user-2", chatId: "7", locale: "fr" },
+			],
+			generate: async () => sampleDigest,
+			send: async () => {},
+			recordSent: async () => {},
+		});
+
+		expect(result.ok).toBe(true);
+		if (result.ok) {
+			expect(result.households[0]?.status).toBe("error");
+			expect(result.households[0]?.error).toBe("User not found");
+			expect(result.households[1]?.status).toBe("success");
+		}
+	});
+
+	it("records an error, and sends nothing, when preferences cannot be read", async () => {
+		const sent: string[] = [];
+
+		const result = await processScheduledDigests({
+			...auth,
+			now: new Date("2026-10-03T12:00:00Z"),
+			householdFinder: async () => [
+				{ id: "h-1", name: "Opted-out House", memberId: "user-1" },
+			],
+			membershipChecker: asMember,
+			preferencesFinder: async () => {
+				throw new Error("connection reset");
+			},
+			findLinkedMembers: async () => [
+				{ userId: "user-1", chatId: "42", locale: "en" },
+			],
+			generate: async () => sampleDigest,
+			send: async (chatId) => {
+				sent.push(chatId);
+			},
+		});
+
+		expect(sent).toEqual([]);
+		expect(result.ok).toBe(true);
+		if (result.ok) {
 			expect(result.households[0]?.status).toBe("error");
 			expect(result.households[0]?.error).toBe("connection reset");
 		}

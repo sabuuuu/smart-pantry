@@ -1,5 +1,6 @@
 import { Bell, Clock, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { TelegramLinkCard } from "~/features/telegram";
 import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
@@ -152,6 +153,8 @@ export function NotificationPreferencesModal({
 							</div>
 						) : null}
 					</div>
+
+					<TelegramLinkCard />
 
 					{/* Expiry Alerts Section */}
 					<div className="flex items-start justify-between gap-4 p-4 bg-surface-sunken squircle squircle-m18">

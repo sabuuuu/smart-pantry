@@ -4,7 +4,7 @@ import {
 	getCurrentUser,
 	readLocaleCookie,
 	requireUser,
-} from "~/features/auth";
+} from "~/features/auth/server";
 import type { Locale } from "~/shared/i18n";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {

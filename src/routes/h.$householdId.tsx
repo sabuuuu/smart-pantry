@@ -18,6 +18,7 @@ import {
 	UtensilsCrossed,
 } from "lucide-react";
 import { useState } from "react";
+import { updateProfileLocaleFn } from "~/features/auth";
 import { signOut } from "~/features/auth/server/sign-in";
 import { NotificationPreferencesModal } from "~/features/household";
 import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
@@ -31,7 +32,7 @@ import {
 import { RecipeList, TonightView } from "~/features/recipes";
 import { ShoppingListView } from "~/features/shopping";
 import { useNotify } from "~/shared/hooks/use-notify";
-import { useTranslation } from "~/shared/i18n";
+import { type Locale, useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
@@ -73,6 +74,12 @@ function HouseholdPage() {
 			await router.invalidate();
 			router.navigate({ to: "/login" });
 		},
+		onError: (error) => notify.error(error),
+	});
+
+	// The cookie already switched this device; this keeps the digest in step.
+	const saveLocale = useMutation({
+		mutationFn: (locale: Locale) => updateProfileLocaleFn({ data: { locale } }),
 		onError: (error) => notify.error(error),
 	});
 
@@ -120,7 +127,10 @@ function HouseholdPage() {
 						>
 							<Bell className="size-4.5" aria-hidden="true" />
 						</Button>
-						<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
+						<LocaleToggle
+							className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10"
+							onChange={(locale) => saveLocale.mutate(locale)}
+						/>
 						<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 						<Button
 							variant="ghost"

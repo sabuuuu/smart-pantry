@@ -8,8 +8,11 @@ export {
 } from "./db/notification-preferences-queries";
 export { requireHousehold } from "./server/require-household";
 export {
+	DEFAULT_NOTIFICATION_PREFERENCES,
+	getLocalDate,
+	isDigestDue,
 	isQuietHours,
-	shouldSendDigest,
+	recordDigestSent,
 	shouldSendExpiryAlert,
 } from "./services/notification-preferences-service";
 export { requireMembership } from "./services/tenancy";

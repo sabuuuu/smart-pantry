@@ -266,3 +266,47 @@ likely by having the toggle write the profile after all.
 The camera barcode scanner prefers the browser's native `BarcodeDetector` API when available (`'BarcodeDetector' in window`), which is hardware-accelerated and requires no WASM or JS decoding overhead. Browsers lacking native support (e.g. desktop Firefox, older Safari) fall back to `@zxing/browser`. OpenFoodFacts API is queried via a server function with a required User-Agent header, bypassing CORS and rate limiting.
 **Cost:** `@zxing/browser` adds ~100kB to the client bundle (lazily loaded on demand when scanning).
 
+
+### D23 — The digest goes to Telegram, per member, from an hourly job
+**Channel.** Telegram over email and WhatsApp. Email needed an address we do not
+store (it lives in Supabase Auth) and a sending domain. WhatsApp's Business API
+needs a Meta business account, a dedicated number, and pre-approved templates
+for any message the app sends first — which a morning digest always is — and
+charges per message. Telegram is free, lands as a phone notification, takes
+plain text, and is plain HTTP to the Bot API: no dependency.
+
+**Recipients.** Each member links their own chat (`profiles.telegramChatId`);
+the digest goes to every linked member of a household with it switched on,
+each in their `profiles.locale`. `LocaleToggle` therefore now also writes the
+profile on signed-in pages, through an `onChange` prop, which closes the gap
+D21 left. Linking is a one-time code in a `t.me/<bot>?start=<code>` deep link,
+valid 15 minutes and claimed by a single UPDATE so it cannot be used twice.
+The webhook (`/api/telegram/webhook`) only acts on requests carrying
+`TELEGRAM_WEBHOOK_SECRET` in `X-Telegram-Bot-Api-Secret-Token`, and answers
+200 to everything Telegram sends, since a non-2xx makes it redeliver for hours.
+
+**Timing.** The job runs hourly and sends on the first run at or after the
+household's `digestTime`, in its `timezone` (`isDigestDue`). It records the
+household-local date in `lastDigestSentOn`, so later runs, a retried run, or a
+scheduler that fires more often cannot send twice, and a missed run sends late
+rather than never. A day is recorded once **anyone** received it; if every send
+failed, nothing is recorded and the next run retries. Quiet hours no longer
+apply to the digest — the household chose its time — only to expiry alerts.
+
+**Setup.** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and
+`TELEGRAM_WEBHOOK_SECRET` in the environment (all optional; without them the
+card says Telegram is not set up), then `pnpm telegram:webhook` once per
+deployment URL. Hourly needs a scheduler that allows it: Vercel's free plan
+runs crons at most daily, so either Vercel Pro (`vercel.json` schedule
+`0 * * * *`) or an outside scheduler calling `GET /api/cron/digest` with
+`Authorization: Bearer $CRON_SECRET`.
+
+`features/auth` now follows D16 strictly: `index.ts` holds server functions and
+types only, and `requireUser`, `getCurrentUser`, `ensureProfile` and
+`readLocaleCookie` moved to `server.ts`. The first client page to import from
+the barrel (for `updateProfileLocaleFn`) dragged the Supabase server client into
+the browser bundle, and import protection failed the build.
+**Cost:** one more third party on the critical path of the feature, and a member
+who never opens Telegram never gets a digest. `householdNotificationPreferences`
+still has `deliveryChannel` and `email` columns, unused since channel is now per
+member — drop them, or use them if email ever arrives.

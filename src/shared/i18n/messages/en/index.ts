@@ -9,6 +9,7 @@ import { pantry } from "./pantry";
 import { recipe } from "./recipe";
 import { shopping } from "./shopping";
 import { status } from "./status";
+import { telegram } from "./telegram";
 import { toast } from "./toast";
 
 /**
@@ -28,6 +29,7 @@ export const en = {
 	recipe,
 	shopping,
 	status,
+	telegram,
 	toast,
 };
 

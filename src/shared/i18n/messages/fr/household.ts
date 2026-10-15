@@ -48,7 +48,7 @@ export const household: Household = {
 	quietHoursSection: "Heures calmes",
 	quietHoursLabel: "Activer les heures calmes",
 	quietHoursDesc:
-		"Suspendre toutes les notifications pendant la nuit ou les heures de repos.",
+		"Suspendre les alertes de péremption la nuit. Le briefing du matin arrive toujours à l'heure choisie.",
 	quietHoursStartLabel: "De",
 	quietHoursEndLabel: "À",
 	savePreferences: "Enregistrer les préférences",

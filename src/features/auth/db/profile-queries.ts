@@ -32,3 +32,14 @@ export function updateDefaultHousehold(
 		.where(eq(profiles.id, userId))
 		.returning();
 }
+
+export function updateProfileLocale(
+	userId: string,
+	locale: string,
+	exec: Executor = getDb(),
+) {
+	return exec
+		.update(profiles)
+		.set({ locale, updatedAt: new Date() })
+		.where(eq(profiles.id, userId));
+}
