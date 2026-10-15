@@ -530,6 +530,9 @@ export const GENERIC_STAPLES: SeedProduct[] = [
 		aliases: [
 			{ alias: "Dentifrice", lang: "fr" },
 			{ alias: "Majin asnan", lang: "dz" },
+			{ alias: "Toothpaste", lang: "en" },
+			{ alias: "Colgate", lang: "fr" },
+			{ alias: "Signal", lang: "fr" },
 		],
 	},
 	{
@@ -543,6 +546,10 @@ export const GENERIC_STAPLES: SeedProduct[] = [
 		aliases: [
 			{ alias: "Shampoing", lang: "fr" },
 			{ alias: "Chambwan", lang: "dz" },
+			{ alias: "Shampoo", lang: "en" },
+			{ alias: "Head & Shoulders", lang: "fr" },
+			{ alias: "Pantene", lang: "fr" },
+			{ alias: "Elseve", lang: "fr" },
 		],
 	},
 	{
@@ -555,6 +562,8 @@ export const GENERIC_STAPLES: SeedProduct[] = [
 		aliases: [
 			{ alias: "Papier hygienique", lang: "fr" },
 			{ alias: "Papier toilette", lang: "fr" },
+			{ alias: "Toilet paper", lang: "en" },
+			{ alias: "Toilet roll", lang: "en" },
 		],
 	},
 	{
