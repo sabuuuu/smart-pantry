@@ -1,13 +1,18 @@
 import type { MessageTree } from "../../types";
 
 export const auth = {
-	signInTitle: "Sign in",
-	signInSubtitle: "No password. We'll email you a link.",
+	signInTitle: "Welcome",
+	signInSubtitle: "Log in, or create an account in a few seconds.",
+	tabLogIn: "Log in",
+	tabSignUp: "Create account",
+	firstNameLabel: "First name",
+	lastNameLabel: "Last name",
 	emailLabel: "Email address",
 	emailPlaceholder: "you@example.com",
-	sendMagicLink: "Email me a link",
-	sending: "Sending…",
-	magicLinkSent: "Check your inbox — the link is valid for one hour.",
+	passwordLabel: "Password",
+	passwordHint: "At least 8 characters.",
+	logIn: "Log in",
+	createAccount: "Create account",
 	continueWithGoogle: "Continue with Google",
 	or: "or",
 	signOut: "Sign out",
@@ -24,10 +29,8 @@ export const auth = {
 	stat3Value: "Shared",
 	stat3Label: "whole household",
 	footerTagline: "Smart Pantry · One glance, sorted.",
-	linkProblemTitle: "That link didn't work",
-	linkExpired:
-		"Magic links are single-use and expire after an hour. Request a new one below.",
-	linkGeneric: "Something went wrong signing you in. Request a new link below.",
+	linkProblemTitle: "Google sign-in didn't finish",
+	linkGeneric: "Try again, or log in with your email and password below.",
 } satisfies MessageTree;
 
 export type Auth = typeof auth;

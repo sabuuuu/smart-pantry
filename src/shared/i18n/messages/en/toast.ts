@@ -2,7 +2,8 @@ import type { MessageTree } from "../../types";
 
 /** Short, past-tense, and specific. A toast is read in a glance or not at all. */
 export const toast = {
-	magicLinkSent: "Check your inbox for the sign-in link",
+	signedIn: "Welcome back",
+	accountCreated: "Account created",
 	signedOut: "Signed out",
 
 	householdCreated: "Household created",

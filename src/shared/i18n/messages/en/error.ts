@@ -10,9 +10,12 @@ export const error = {
 	inviteUsed: "This invitation has already been used.",
 	inviteWrongEmail: "This invitation was issued to a different email address.",
 	householdNameTaken: "You already have a household with that name.",
-	rateLimited:
-		"Too many sign-in emails requested. Wait a few minutes and try again.",
-	emailSendFailed: "We couldn't send the email. Try again shortly.",
+	rateLimited: "Too many attempts. Wait a few minutes and try again.",
+	invalidCredentials: "Wrong email or password.",
+	emailTaken: "An account with this email already exists. Log in instead.",
+	weakPassword: "Choose a stronger password — at least 8 characters.",
+	emailNotConfirmed:
+		"This account is waiting for an email confirmation. Ask whoever runs the app to turn off email confirmation in Supabase.",
 } satisfies MessageTree;
 
 export type ErrorMessages = typeof error;

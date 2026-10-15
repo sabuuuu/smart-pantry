@@ -47,7 +47,7 @@ the schema applied cleanly to Supabase. The page renders with `bg-surface`.
 Goal: two accounts, one household, provably isolated.
 
 - [x] Drizzle schema: `profiles`, `households`, `householdMembers`, `householdInvites` — defined in Phase 0 (D13)
-- [x] Supabase Auth: magic link + Google OAuth (D14)
+- [x] Supabase Auth: magic link + Google OAuth (D14) — magic link since replaced by email + password (D25)
 - [x] `requireUser()` — session → userId, throws if anonymous
 - [x] `ensureProfile()` on first authenticated request
 - [x] `requireHousehold(householdId) → Ctx` — the guard

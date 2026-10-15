@@ -1,7 +1,8 @@
 import type { Toast } from "../en/toast";
 
 export const toast: Toast = {
-	magicLinkSent: "Consultez votre boîte de réception",
+	signedIn: "Bon retour",
+	accountCreated: "Compte créé",
 	signedOut: "Déconnecté",
 
 	householdCreated: "Foyer créé",

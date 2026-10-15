@@ -40,7 +40,7 @@ Step 5 must cost under two seconds of effort.
 | Staples | Assumed present unless marked out | Salt, oil, pepper. Without this, every recipe reads unmakeable. |
 | Unit matching | Not attempted | Recipe wants 200 g flour, you have "flour: in_stock" → `have`. Your brain does the rest. |
 | Collections | Household-defined, many-to-many over products | Flour is in both *Cuisine* and *Pâtisserie*. Distinct from `category` (system taxonomy). |
-| Auth | Magic link + Google, no passwords | Less code, no reset flow, better security than any password policy. |
+| Auth | Email + password, plus Google (D25) | Signing up logs you straight in. No email to wait for — the free Supabase mailer's hourly limit made magic links unreliable. |
 
 ## What kills this project
 

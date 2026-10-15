@@ -94,5 +94,6 @@ export const landing: Landing = {
 	faq4A:
 		"Oui. Smart Pantry conserve tout en cache sur votre téléphone pour consulter votre stock même sans réseau.",
 
-	footerNote: "Sans mot de passe. Connectez-vous par lien ou avec Google.",
+	footerNote:
+		"Connectez-vous avec votre e-mail et votre mot de passe, ou avec Google.",
 };

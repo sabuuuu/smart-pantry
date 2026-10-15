@@ -1,14 +1,18 @@
 import type { Auth } from "../en/auth";
 
 export const auth: Auth = {
-	signInTitle: "Connexion",
-	signInSubtitle: "Sans mot de passe. Nous vous envoyons un lien par e-mail.",
+	signInTitle: "Bienvenue",
+	signInSubtitle: "Connectez-vous, ou créez un compte en quelques secondes.",
+	tabLogIn: "Connexion",
+	tabSignUp: "Créer un compte",
+	firstNameLabel: "Prénom",
+	lastNameLabel: "Nom",
 	emailLabel: "Adresse e-mail",
 	emailPlaceholder: "vous@exemple.com",
-	sendMagicLink: "Recevoir un lien",
-	sending: "Envoi…",
-	magicLinkSent:
-		"Consultez votre boîte de réception — le lien est valable une heure.",
+	passwordLabel: "Mot de passe",
+	passwordHint: "Au moins 8 caractères.",
+	logIn: "Se connecter",
+	createAccount: "Créer mon compte",
 	continueWithGoogle: "Continuer avec Google",
 	or: "ou",
 	signOut: "Se déconnecter",
@@ -25,8 +29,7 @@ export const auth: Auth = {
 	stat3Value: "Partagé",
 	stat3Label: "tout le foyer",
 	footerTagline: "Smart Pantry · Un coup d'œil, réglé.",
-	linkProblemTitle: "Ce lien n'a pas fonctionné",
-	linkExpired:
-		"Les liens sont à usage unique et expirent au bout d'une heure. Demandez-en un nouveau ci-dessous.",
-	linkGeneric: "La connexion a échoué. Demandez un nouveau lien ci-dessous.",
+	linkProblemTitle: "La connexion Google n'a pas abouti",
+	linkGeneric:
+		"Réessayez, ou connectez-vous avec votre e-mail et votre mot de passe ci-dessous.",
 };

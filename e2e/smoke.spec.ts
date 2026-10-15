@@ -34,8 +34,23 @@ test("the theme toggle survives a reload", async ({ page }) => {
 test("primary actions meet the 48px tap-target floor", async ({ page }) => {
 	await page.goto("/login");
 
-	for (const name of ["Email me a link", "Continue with Google"]) {
-		const box = await page.getByRole("button", { name }).boundingBox();
+	for (const name of ["Log in", "Continue with Google"]) {
+		const box = await page
+			.getByRole("button", { name, exact: true })
+			.boundingBox();
 		expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
 	}
 });
+
+// A server module that leaks into the browser bundle still builds and still
+// server-renders, so the page looks fine and no button works. The postgres
+// driver did exactly that (`Buffer is not defined`) and took the site down.
+for (const path of ["/", "/login"]) {
+	test(`${path} hydrates without a browser error`, async ({ page }) => {
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+		await page.goto(path);
+		await page.waitForLoadState("networkidle");
+		expect(errors).toEqual([]);
+	});
+}

@@ -11,7 +11,11 @@ export const error: ErrorMessages = {
 	inviteWrongEmail:
 		"Cette invitation a été émise pour une autre adresse e-mail.",
 	householdNameTaken: "Vous avez déjà un foyer portant ce nom.",
-	rateLimited:
-		"Trop d'e-mails de connexion demandés. Patientez quelques minutes.",
-	emailSendFailed: "Impossible d'envoyer l'e-mail. Réessayez dans un instant.",
+	rateLimited: "Trop de tentatives. Patientez quelques minutes.",
+	invalidCredentials: "E-mail ou mot de passe incorrect.",
+	emailTaken: "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
+	weakPassword:
+		"Choisissez un mot de passe plus solide — au moins 8 caractères.",
+	emailNotConfirmed:
+		"Ce compte attend une confirmation par e-mail. Demandez à la personne qui gère l'app de désactiver la confirmation des e-mails dans Supabase.",
 };

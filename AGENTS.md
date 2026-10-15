@@ -41,7 +41,8 @@ TanStack Start (Vite) · React · TypeScript strict · Tailwind v4 · shadcn/ui 
 TanStack Query · TanStack Form · Zod · Drizzle ORM · PostgreSQL (Supabase-hosted) ·
 Biome · Vitest · Playwright · pnpm
 
-Auth: Supabase Auth (magic link + Google OAuth). No passwords.
+Auth: Supabase Auth — email + password with no confirmation email, plus Google
+OAuth (D25). Supabase sends no email; do not reintroduce magic links.
 UI language: **English** by default, **French** via the navbar `LocaleToggle` (D21),
 both from a zero-dependency typed catalog in `shared/i18n`.
 Strings live in `shared/i18n/messages/<locale>/<namespace>.ts` — never in JSX.

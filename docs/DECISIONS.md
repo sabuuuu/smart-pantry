@@ -324,3 +324,40 @@ the only run, so that household silently gets **nothing**. Vercel's free plan
 also fires a daily cron anywhere within its hour, so delivery is 09:00–10:00.
 If a later hour, or households in other zones, ever matter, run hourly —
 Vercel Pro (`0 * * * *`) or an outside scheduler — and nothing else changes.
+
+### D25 — Email + password instead of magic links; no confirmation email
+Supersedes the "no passwords" half of D14 and `AGENTS.md`. Magic links made
+every sign-in depend on an email arriving, and the free Supabase project's
+built-in mailer allows only a few emails an hour: a second sign-in attempt, or a
+second person, hit "too many emails" and was stuck. Sign-up now takes first
+name, last name, email and password; `auth.signUp` returns a session at once,
+and log-in is `auth.signInWithPassword`. Supabase sends no email at all.
+Google OAuth stays, unchanged. Everything after sign-in — the httpOnly session
+cookies, `getUser()`, `requireHousehold` — is untouched; only how a session
+is obtained changed.
+
+This needs **"Confirm email" turned off** in the Supabase dashboard
+(Authentication → Providers → Email). With it on, `signUp` returns a user but
+no session and sends a confirmation email; `signUpWithPassword` reports that as
+`error.emailNotConfirmed` rather than looking like a sign-up that did nothing.
+The name goes into `user_metadata.full_name`, which `getCurrentUser` already
+reads, so password and Google accounts get a display name the same way.
+Wrong password and unknown email return the same message, so the form does not
+reveal which addresses have accounts.
+
+Not a home-made auth system: password hashing, sessions and rate limiting stay
+Supabase's. No dependency added.
+**Cost:** nobody proves they own their email. Anyone can sign up as any
+address — including one an invite was issued to, though they still need the
+invite code, which stays the real secret. There is no "forgot password" flow:
+a reset is done from the Supabase dashboard (or Supabase's reset email, rare
+enough that its rate limit does not bite). Revisit if the app ever leaves the
+household.
+
+The same change found that `features/household/index.ts` exported plain
+functions from `notification-preferences-service`, which imports the database.
+That put the postgres driver in the browser bundle, where it throws
+`Buffer is not defined` on load: every page server-rendered, then no button
+worked, in production too. The barrel now exports the type only (D16), and the
+e2e smoke test fails on any browser error on `/` and `/login` — the build
+passing is not evidence the app works.

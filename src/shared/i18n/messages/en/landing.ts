@@ -96,7 +96,7 @@ export const landing = {
 	faq4A:
 		"Yes. Smart Pantry caches everything on your phone so you can check your pantry with zero cellular signal.",
 
-	footerNote: "No passwords. Sign in with a link or with Google.",
+	footerNote: "Sign in with your email and password, or with Google.",
 } satisfies MessageTree;
 
 export type Landing = typeof landing;
