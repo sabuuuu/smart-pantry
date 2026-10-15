@@ -59,6 +59,7 @@ export function PasswordForm({ mode }: { mode: AuthMode }) {
 				<div className="grid grid-cols-2 gap-3">
 					<Field
 						label={t("auth.firstNameLabel")}
+						placeholder={t("auth.firstNamePlaceholder")}
 						name="firstName"
 						autoComplete="given-name"
 						required
@@ -68,6 +69,7 @@ export function PasswordForm({ mode }: { mode: AuthMode }) {
 					/>
 					<Field
 						label={t("auth.lastNameLabel")}
+						placeholder={t("auth.lastNamePlaceholder")}
 						name="lastName"
 						autoComplete="family-name"
 						required
@@ -90,6 +92,11 @@ export function PasswordForm({ mode }: { mode: AuthMode }) {
 			<div className="flex flex-col gap-1">
 				<Field
 					label={t("auth.passwordLabel")}
+					placeholder={
+						isSignUp
+							? t("auth.newPasswordPlaceholder")
+							: t("auth.passwordPlaceholder")
+					}
 					type="password"
 					name="password"
 					autoComplete={isSignUp ? "new-password" : "current-password"}

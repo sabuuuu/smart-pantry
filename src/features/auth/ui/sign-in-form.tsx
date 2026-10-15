@@ -55,7 +55,9 @@ export function SignInForm({ reason }: { reason?: string }) {
 						type="button"
 						role="tab"
 						aria-selected={mode === option.mode}
-						variant={mode === option.mode ? "default" : "ghost"}
+						// Outline, not ghost: ghost has no colour of its own and the
+						// unselected tab faded into the track.
+						variant={mode === option.mode ? "default" : "outline"}
 						size="sm"
 						onClick={() => setMode(option.mode)}
 					>
