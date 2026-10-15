@@ -310,3 +310,17 @@ the browser bundle, and import protection failed the build.
 who never opens Telegram never gets a digest. `householdNotificationPreferences`
 still has `deliveryChannel` and `email` columns, unused since channel is now per
 member — drop them, or use them if email ever arrives.
+
+### D24 — The digest job runs once a day, at 08:00 UTC
+D23 built the job to run hourly. We run it daily instead, at 08:00 UTC — 09:00
+in Algiers, which has no daylight saving, so it is 09:00 every day of the year.
+That fits Vercel's free plan, which allows only daily crons, and needs no
+outside scheduler. The send logic is unchanged and still correct at any
+frequency: each household gets the digest on the first run at or after its
+`digestTime`, once a day.
+**Cost:** with one run a day, the digest time must be **09:00 or earlier** in
+Algiers. An earlier time still arrives at 09:00. A later time is never due at
+the only run, so that household silently gets **nothing**. Vercel's free plan
+also fires a daily cron anywhere within its hour, so delivery is 09:00–10:00.
+If a later hour, or households in other zones, ever matter, run hourly —
+Vercel Pro (`0 * * * *`) or an outside scheduler — and nothing else changes.

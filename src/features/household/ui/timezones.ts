@@ -1,5 +1,6 @@
 const COMMON_TIMEZONES = [
 	"UTC",
+	"Africa/Algiers",
 	"Europe/Paris",
 	"Europe/London",
 	"Europe/Berlin",
@@ -15,9 +16,9 @@ const COMMON_TIMEZONES = [
 
 /**
  * The timezone the dialog starts on. A household that never saved preferences
- * gets the browser's zone, not the server default of UTC: the digest job runs
- * at 06:00 UTC, which UTC quiet hours (22:00–07:00) always cover, so a
- * household that saved the default never received a digest.
+ * gets the browser's zone, not the server default of UTC: the digest time is
+ * read in this zone, so a household that saved UTC by accident would get its
+ * "9:00" digest at 9:00 UTC, an hour late in Algiers.
  */
 export function initialTimezone(prefs: {
 	timezone: string;
