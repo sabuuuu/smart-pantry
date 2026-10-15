@@ -27,13 +27,9 @@ export {
 	getNotificationPreferencesFn,
 	updateNotificationPreferencesFn,
 } from "./server/notification-preferences-fns";
-export {
-	type EffectiveNotificationPreferences,
-	getLocalDate,
-	isDigestDue,
-	isQuietHours,
-	shouldSendExpiryAlert,
-} from "./services/notification-preferences-service";
+// Type only: the service imports the database, and a value export here pulled
+// the postgres driver into the browser bundle, where it crashes on load.
+export type { EffectiveNotificationPreferences } from "./services/notification-preferences-service";
 export type { Ctx } from "./types";
 export {
 	NotificationPreferencesModal,
