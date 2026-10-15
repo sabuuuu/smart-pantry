@@ -1,10 +1,14 @@
 import { z } from "zod";
 import { LOCALES } from "~/shared/i18n";
+import { meetsPasswordRules } from "./password-rules";
 
 const email = z.email().trim().toLowerCase();
 
-/** Supabase's minimum is 6; 8 is ours. bcrypt ignores bytes past 72. */
-const newPassword = z.string().min(8).max(72);
+/** Supabase's minimum is 6; ours are in `password-rules.ts`. bcrypt ignores bytes past 72. */
+const newPassword = z
+	.string()
+	.max(72)
+	.refine(meetsPasswordRules, "Password does not meet the rules");
 
 const personName = z.string().trim().min(1).max(50);
 

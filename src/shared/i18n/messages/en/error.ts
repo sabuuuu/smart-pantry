@@ -13,7 +13,8 @@ export const error = {
 	rateLimited: "Too many attempts. Wait a few minutes and try again.",
 	invalidCredentials: "Wrong email or password.",
 	emailTaken: "An account with this email already exists. Log in instead.",
-	weakPassword: "Choose a stronger password — at least 8 characters.",
+	weakPassword:
+		"Choose a stronger password — at least 8 characters, with a letter and a number.",
 	emailNotConfirmed:
 		"This account is waiting for an email confirmation. Ask whoever runs the app to turn off email confirmation in Supabase.",
 } satisfies MessageTree;

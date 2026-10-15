@@ -15,7 +15,7 @@ export const error: ErrorMessages = {
 	invalidCredentials: "E-mail ou mot de passe incorrect.",
 	emailTaken: "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
 	weakPassword:
-		"Choisissez un mot de passe plus solide — au moins 8 caractères.",
+		"Choisissez un mot de passe plus solide — au moins 8 caractères, avec une lettre et un chiffre.",
 	emailNotConfirmed:
 		"Ce compte attend une confirmation par e-mail. Demandez à la personne qui gère l'app de désactiver la confirmation des e-mails dans Supabase.",
 };

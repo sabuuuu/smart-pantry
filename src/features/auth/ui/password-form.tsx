@@ -6,7 +6,9 @@ import { useNotify } from "~/shared/hooks/use-notify";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { Field } from "~/shared/ui/field";
+import { meetsPasswordRules } from "../password-rules";
 import { signInWithPassword, signUpWithPassword } from "../server/sign-in";
+import { PasswordField } from "./password-field";
 
 export type AuthMode = "logIn" | "signUp";
 
@@ -89,30 +91,28 @@ export function PasswordForm({ mode }: { mode: AuthMode }) {
 				value={email}
 				onChange={(event) => setEmail(event.target.value)}
 			/>
-			<div className="flex flex-col gap-1">
-				<Field
-					label={t("auth.passwordLabel")}
-					placeholder={
-						isSignUp
-							? t("auth.newPasswordPlaceholder")
-							: t("auth.passwordPlaceholder")
-					}
-					type="password"
-					name="password"
-					autoComplete={isSignUp ? "new-password" : "current-password"}
-					required
-					minLength={isSignUp ? 8 : undefined}
-					maxLength={72}
-					value={password}
-					onChange={(event) => setPassword(event.target.value)}
-				/>
-				{isSignUp ? (
-					<p className="px-1 text-xs text-content-muted">
-						{t("auth.passwordHint")}
-					</p>
-				) : null}
-			</div>
-			<Button type="submit" size="xl" loading={pending}>
+			<PasswordField
+				label={t("auth.passwordLabel")}
+				placeholder={
+					isSignUp
+						? t("auth.newPasswordPlaceholder")
+						: t("auth.passwordPlaceholder")
+				}
+				name="password"
+				autoComplete={isSignUp ? "new-password" : "current-password"}
+				required
+				maxLength={72}
+				showRules={isSignUp}
+				value={password}
+				onChange={(event) => setPassword(event.target.value)}
+			/>
+			<Button
+				type="submit"
+				size="xl"
+				loading={pending}
+				// The checklist above says why; the server would reject it anyway.
+				disabled={isSignUp && !meetsPasswordRules(password)}
+			>
 				{isSignUp ? (
 					<UserPlus aria-hidden="true" />
 				) : (

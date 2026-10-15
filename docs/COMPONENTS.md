@@ -31,8 +31,8 @@ change the token it points at.
 | `Button` | The only button. shadcn/Radix + `cva`, all on theme tokens. | `variant`: default \| outline \| secondary \| ghost \| destructive \| link · `size`: sm \| default \| lg \| xl \| 2xl \| icon \| icon-lg · `asChild` · `className` | everywhere |
 | `Label` | shadcn/Radix label. | native `label` props · `className` | `Field` |
 
-| `Input` | Bare text input on theme tokens. `h-11` by default. | native `input` props · `className` | `Field` |
-| `Field` | Label + input + error, wired by a generated id. | `label` · `error` · native `input` props | sign-in, onboarding |
+| `Input` | Bare text input on theme tokens. `h-12` by default (48px tap floor). | native `input` props · `className` | `Field` |
+| `Field` | Label + input + error, wired by a generated id. `trailing` sits inside the input's right edge (the input pads for it); `describedBy` links extra help to the input. | `label` · `error` · `trailing` · `describedBy` · native `input` props | sign-in, onboarding, `PasswordField` |
 | `Card` | The pillowed white container. `rounded-card`, `shadow-soft`. | `className` · native `div` props | landing, login, invite |
 | `Badge` | Capsule tag. The **shape** status badges will be built on. | `tone`: have \| low \| out \| expired \| unknown \| brand | landing, household |
 | `StatusSegmented` | Three-way stock switch (DESIGN.md §5.3). Always visible, labelled, one tap. | `value`: in_stock \| low \| out · `onChange` · `disabled` · `className` | pantry rows |
@@ -95,6 +95,7 @@ change the token it points at.
 | `DigestModal` | 6 (Done) | Daily briefing modal previewing ready recipes, almost-ready recipes with missing ingredients, and items expiring soon. Lives in `features/digest/ui/digest-modal.tsx`. |
 | `NotificationPreferencesModal` | 6 (Done) | Dialog for configuring household morning digest timing, timezone, expiry alert toggles, and quiet hours. Lives in `features/household/ui/notification-preferences-modal.tsx`. |
 | `TelegramLinkCard` | 6 (Done) | Links the signed-in member's Telegram chat for the digest: Connect fetches a one-time deep link, a second tap opens it (iOS blocks tabs opened after an await). Shows Connected / Disconnect once linked. Lives in `features/telegram/ui/telegram-link-card.tsx`, rendered inside `NotificationPreferencesModal`. |
+| `PasswordField` | Auth | Password input with a show/hide eye (`Field`'s `trailing`) and, with `showRules`, a live checklist of `PASSWORD_RULES` — neutral until typed, then red ✕ / green ✓ with a hidden word for screen readers. The same rules back `signUpSchema`. Lives in `features/auth/ui/password-field.tsx`. |
 
 ---
 
