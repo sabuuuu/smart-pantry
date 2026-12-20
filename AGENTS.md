@@ -37,17 +37,17 @@ If a task conflicts with a rule here, **stop and ask**. Do not silently deviate.
 ## Stack — do not substitute
 
 TanStack Start (Vite) · React · TypeScript strict · Tailwind v4 · shadcn/ui ·
-TanStack Query · TanStack Form · Zod · Drizzle ORM · PostgreSQL (Supabase-hosted) ·
+TanStack Query · TanStack Form · Zod · Drizzle ORM · PostgreSQL (Neon) ·
 Biome · Vitest · Playwright · pnpm
 
-Auth: Supabase Auth — email + password with no confirmation email, plus Google
-OAuth (D25). Supabase sends no email; do not reintroduce magic links.
+Auth: Neon Auth (Managed Better Auth) — email + password with verification
+disabled, plus Google OAuth (D26). No email is sent; do not reintroduce magic links.
 UI language: **English** by default, **French** via the navbar `LocaleToggle` (D21),
 both from a zero-dependency typed catalog in `shared/i18n`.
 Strings live in `shared/i18n/messages/<locale>/<namespace>.ts` — never in JSX.
 Adding a string means adding it to **every** locale. Do not add an i18n library — D11.
-Data access: **Drizzle only.** No `supabase-js` query builder, no RPC, no Edge
-Functions, no Postgres triggers, no RLS policies.
+Data access: **Drizzle only.** No Data API / PostgREST query builder, no RPC,
+no Postgres triggers, no RLS policies.
 
 ---
 

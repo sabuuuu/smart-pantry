@@ -11,9 +11,9 @@ import {
 import { memberRole } from "./enums.ts";
 
 /**
- * Mirrors `auth.users`. No foreign key: the auth schema is owned by Supabase and
- * must not appear in our migrations. `ensureProfile()` keeps this in step on the
- * first authenticated request — see D3 (no database triggers).
+ * Mirrors `neon_auth.user`. No foreign key: the auth schema is managed by Neon
+ * Auth and must not appear in our migrations. `ensureProfile()` keeps this in
+ * step on the first authenticated request — see D3 (no database triggers).
  */
 export const profiles = pgTable("profiles", {
 	id: uuid().primaryKey(),

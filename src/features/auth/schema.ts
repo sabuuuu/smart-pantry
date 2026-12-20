@@ -4,7 +4,7 @@ import { meetsPasswordRules } from "./password-rules";
 
 const email = z.email().trim().toLowerCase();
 
-/** Supabase's minimum is 6; ours are in `password-rules.ts`. bcrypt ignores bytes past 72. */
+/** Better Auth's minimum is 8; ours are in `password-rules.ts`. Cap at 72 bytes. */
 const newPassword = z
 	.string()
 	.max(72)

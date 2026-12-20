@@ -4,7 +4,7 @@ import { getEnv } from "~/env";
 import * as schema from "./schema";
 
 export function createDb(url: string) {
-	// `prepare: false` is required for Supabase's transaction pooler.
+	// `prepare: false` is required for PgBouncer transaction pooling (Neon `-pooler`).
 	return drizzle(postgres(url, { prepare: false }), {
 		schema,
 		casing: "snake_case",

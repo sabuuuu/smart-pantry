@@ -361,3 +361,18 @@ That put the postgres driver in the browser bundle, where it throws
 worked, in production too. The barrel now exports the type only (D16), and the
 e2e smoke test fails on any browser error on `/` and `/login` — the build
 passing is not evidence the app works.
+
+### D26 — Migrated database and auth from Supabase to Neon (Lakebase Postgres + Managed Better Auth)
+Both Postgres and Auth moved to Neon project `smart-pantry` (`aws-eu-central-1`,
+Postgres 18), starting from a fresh database (`pnpm db:setup && pnpm db:seed`).
+`neon.ts` declares `auth: true` only — no Data API, because all data access
+remains Drizzle-only (D3). Auth uses `@neon/auth/server` (`createAuthServer` +
+`processAuthMiddleware`) wrapped behind the existing server-only auth layer in
+`src/features/auth/server/`, keeping httpOnly cookies, `getCurrentUser()`,
+`requireHousehold()`, and zero auth secrets/URLs in the browser bundle. Email
+verification stays off on the branch (`require_verification: false`), matching
+D25. `DIRECT_URL` is replaced by `DATABASE_URL_UNPOOLED` to match `neon env pull`.
+**Cost:** Google OAuth currently uses Neon's shared dev keys; production needs
+its own Google OAuth credentials and trusted domain added via
+`neon neon-auth domain add <origin>`. `NEON_AUTH_COOKIE_SECRET` (32+ chars) must
+be set in deployment env vars.

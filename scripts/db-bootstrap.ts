@@ -7,7 +7,7 @@ import { getEnv } from "../src/env.ts";
  * DDL runs over the direct (session) connection, never the transaction pooler —
  * same rule as migrations.
  */
-const client = postgres(getEnv().DIRECT_URL, { max: 1 });
+const client = postgres(getEnv().DATABASE_URL_UNPOOLED, { max: 1 });
 
 try {
 	await bootstrapDatabase(drizzle(client));

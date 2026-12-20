@@ -1,6 +1,6 @@
 /**
  * The auth feature's **server-side** surface (D16): plain functions that reach
- * the Supabase server client and `@tanstack/react-start/server`. In `index.ts`
+ * the Neon Auth server client and `@tanstack/react-start/server`. In `index.ts`
  * they would follow any page that imports a server function from the barrel
  * into the client bundle, and import protection fails the build.
  */

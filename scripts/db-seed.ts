@@ -5,7 +5,7 @@ import { productAliases, products } from "../src/db/schema/products.ts";
 import { ALL_MANUFACTURERS, ALL_SEED_PRODUCTS } from "../src/db/seeds/index.ts";
 import { getEnv } from "../src/env.ts";
 
-const client = postgres(getEnv().DIRECT_URL, { max: 1 });
+const client = postgres(getEnv().DATABASE_URL_UNPOOLED, { max: 1 });
 const db = drizzle(client, { casing: "snake_case" });
 
 async function seed() {

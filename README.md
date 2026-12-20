@@ -5,16 +5,17 @@ Household inventory and *"Can I cook this tonight?"* — mobile-first, offline-f
 ## Stack
 
 TanStack Start (Vite) · React 19 · TypeScript strict · Tailwind v4 · shadcn/ui ·
-TanStack Query (persisted to IndexedDB) · Zod · Drizzle ORM · PostgreSQL (Supabase) ·
-Supabase Auth (email + password, Google OAuth) · Biome · Vitest · Playwright · pnpm
+TanStack Query (persisted to IndexedDB) · Zod · Drizzle ORM · PostgreSQL (Neon) ·
+Neon Auth (Managed Better Auth: email + password, Google OAuth) · Biome · Vitest · Playwright · pnpm
 
 ## Local setup
 
 1. Install dependencies: `pnpm install`
-2. Create `.env` with:
-   - `DATABASE_URL` (transaction pooler, port `6543`)
-   - `DIRECT_URL` (direct/session connection, port `5432`, migrations only)
-   - `SUPABASE_URL`, `SUPABASE_ANON_KEY` (disable "Confirm email" in Supabase Auth)
+2. Link to Neon (`neon link`) and apply `neon.ts` (`neon deploy`), which writes:
+   - `DATABASE_URL` (pooled `-pooler`, runtime)
+   - `DATABASE_URL_UNPOOLED` (direct, migrations & seeds only)
+   - `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`
+   - Plus set `NEON_AUTH_COOKIE_SECRET` (32+ random bytes, e.g. `openssl rand -base64 32`)
    - Optional: `SITE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `CRON_SECRET`,
      `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`
 3. Bootstrap & migrate database: `pnpm db:setup`

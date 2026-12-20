@@ -61,7 +61,7 @@ export class ConflictError extends AppError {
  * message key *as* the message, and the client turns it back into a key here.
  *
  * Validated against the catalog rather than trusted: an unrecognised string
- * (a network failure, a Supabase error, a bug) must not be rendered at the user
+ * (a network failure, an auth server error, a bug) must not be rendered at the user
  * as if it were a translation.
  */
 const ERROR_KEYS: ReadonlySet<string> = new Set(

@@ -16,7 +16,7 @@ export const error = {
 	weakPassword:
 		"Choose a stronger password — at least 8 characters, with a letter and a number.",
 	emailNotConfirmed:
-		"This account is waiting for an email confirmation. Ask whoever runs the app to turn off email confirmation in Supabase.",
+		"This account is waiting for an email confirmation. Ask whoever runs the app to turn off email verification in Neon Auth.",
 } satisfies MessageTree;
 
 export type ErrorMessages = typeof error;

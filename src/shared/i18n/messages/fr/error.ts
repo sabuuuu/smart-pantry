@@ -17,5 +17,5 @@ export const error: ErrorMessages = {
 	weakPassword:
 		"Choisissez un mot de passe plus solide — au moins 8 caractères, avec une lettre et un chiffre.",
 	emailNotConfirmed:
-		"Ce compte attend une confirmation par e-mail. Demandez à la personne qui gère l'app de désactiver la confirmation des e-mails dans Supabase.",
+		"Ce compte attend une confirmation par e-mail. Demandez à la personne qui gère l'app de désactiver la vérification des e-mails dans Neon Auth.",
 };

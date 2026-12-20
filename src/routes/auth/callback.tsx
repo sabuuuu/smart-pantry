@@ -1,46 +1,70 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { exchangeCode } from "~/features/auth/server/exchange-code";
+import {
+	DEFAULT_AUTH_SKIP_ROUTES,
+	processAuthMiddleware,
+} from "@neon/auth/server";
+import { createFileRoute } from "@tanstack/react-router";
+import { getNeonAuthProxyConfig } from "~/features/auth/server/neon-auth-server";
 
 /**
- * Where both the magic link and the Google redirect land.
+ * Receives the redirect back from Neon Auth after Google OAuth completes.
  *
- * Supabase reports failures as `?error=...&error_description=...` rather than a
- * non-2xx, so a callback that only looks for `code` drops them on the floor and
- * the user is bounced to a page that says nothing. Anything that is not a usable
- * code is carried to `/login` as a reason.
+ * Neon Auth appends `?neon_auth_session_verifier=...`. `processAuthMiddleware`
+ * redeems that verifier into session cookies and returns them for the 302
+ * redirect response.
  */
 export const Route = createFileRoute("/auth/callback")({
-	validateSearch: (search: Record<string, unknown>) => ({
-		code: typeof search.code === "string" ? search.code : undefined,
-		error: typeof search.error === "string" ? search.error : undefined,
-		error_code:
-			typeof search.error_code === "string" ? search.error_code : undefined,
-		error_description:
-			typeof search.error_description === "string"
-				? search.error_description
-				: undefined,
-	}),
-	loaderDeps: ({ search }) => search,
-	loader: async ({ deps }) => {
-		if (deps.error) {
-			console.error(
-				`Auth callback rejected: ${deps.error_code ?? deps.error} — ${deps.error_description ?? "no description"}`,
-			);
-			throw redirect({
-				to: "/login",
-				search: { reason: deps.error_code ?? deps.error },
-			});
-		}
+	server: {
+		handlers: {
+			GET: async ({ request }: { request: Request }) => {
+				const url = new URL(request.url);
+				const errorParam = url.searchParams.get("error");
+				if (errorParam) {
+					const desc = url.searchParams.get("error_description") ?? "";
+					console.error(`Auth callback rejected: ${errorParam} — ${desc}`);
+					return redirectResponse(
+						`/login?reason=${encodeURIComponent(errorParam)}`,
+					);
+				}
 
-		if (!deps.code) {
-			throw redirect({ to: "/login", search: { reason: "missing_code" } });
-		}
+				const config = getNeonAuthProxyConfig();
+				const result = await processAuthMiddleware({
+					request,
+					pathname: url.pathname,
+					skipRoutes: [...DEFAULT_AUTH_SKIP_ROUTES],
+					loginUrl: "/login",
+					baseUrl: config.baseUrl,
+					cookieSecret: config.cookieSecret,
+					sameSite: config.sameSite,
+					basePath: config.basePath,
+				});
 
-		const result = await exchangeCode({ data: { code: deps.code } });
-		if (!result.ok) {
-			throw redirect({ to: "/login", search: { reason: "exchange_failed" } });
-		}
+				if (result.action === "redirect_oauth") {
+					const targetError = result.redirectUrl.searchParams.get("error");
+					const location = targetError
+						? `/login?reason=${encodeURIComponent(targetError)}`
+						: "/";
+					return redirectResponse(location, result.cookies);
+				}
 
-		throw redirect({ to: "/" });
+				if (result.action === "allow") {
+					return redirectResponse("/", result.cookies);
+				}
+
+				return redirectResponse(
+					"/login?reason=exchange_failed",
+					result.cookies,
+				);
+			},
+		},
 	},
 });
+
+function redirectResponse(location: string, cookies?: string[]): Response {
+	const headers = new Headers({ Location: location });
+	if (cookies) {
+		for (const cookie of cookies) {
+			headers.append("Set-Cookie", cookie);
+		}
+	}
+	return new Response(null, { status: 302, headers });
+}

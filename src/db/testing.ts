@@ -25,7 +25,7 @@ const LOCAL_HOSTS = new Set([
  * Refuses to run against anything that is not obviously disposable.
  *
  * `resetDatabase` truncates every table. Pointing `TEST_DATABASE_URL` at a
- * hosted database — easy to do, since `DIRECT_URL` is sitting right there in
+ * hosted database — easy to do, since `DATABASE_URL_UNPOOLED` is sitting right there in
  * `.env` — destroys the household, the pantry and the seeded catalog on the
  * next run. That has already happened once.
  *

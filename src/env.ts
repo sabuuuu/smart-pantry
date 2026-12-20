@@ -2,9 +2,10 @@ import { z } from "zod";
 
 const schema = z.object({
 	DATABASE_URL: z.url(),
-	DIRECT_URL: z.url(),
-	SUPABASE_URL: z.url(),
-	SUPABASE_ANON_KEY: z.string().min(1),
+	DATABASE_URL_UNPOOLED: z.url(),
+	NEON_AUTH_BASE_URL: z.url(),
+	NEON_AUTH_COOKIE_SECRET: z.string().min(32),
+	NEON_AUTH_JWKS_URL: z.url().optional(),
 	SITE_URL: z.url().optional(),
 	OPENROUTER_API_KEY: z.string().min(1).optional(),
 	OPENROUTER_MODEL: z.string().min(1).default("anthropic/claude-opus-5"),
