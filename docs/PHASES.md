@@ -141,7 +141,7 @@ Goal: the app tells you before you have to ask.
 - [x] Expiry badges and a "à consommer" screen
 - [x] Scheduled job (Vercel/Cloudflare Cron → authenticated route)
 - [x] Morning digest: tonight's ready recipes + expiring items
-- [x] Delivery channel: Telegram, per member, sent at each household's digest time by an hourly job (D23)
+- [x] Delivery channel: Telegram, per member, sent daily at 08:00 UTC (09:00 Algiers) by `/api/cron/digest` (D23, D24)
 - [x] Per-household notification preferences and quiet hours
 
 

@@ -18,11 +18,12 @@ import {
 	UtensilsCrossed,
 } from "lucide-react";
 import { useState } from "react";
-import { updateProfileLocaleFn } from "~/features/auth";
-import { signOut } from "~/features/auth/server/sign-in";
-import { NotificationPreferencesModal } from "~/features/household";
-import { HouseholdSwitcher } from "~/features/household/ui/household-switcher";
-import { InvitePanel } from "~/features/household/ui/invite-panel";
+import { signOut, updateProfileLocaleFn } from "~/features/auth";
+import {
+	HouseholdSwitcher,
+	InvitePanel,
+	NotificationPreferencesModal,
+} from "~/features/household";
 import {
 	ConsumeSoonView,
 	InShopSearch,
@@ -45,7 +46,30 @@ const ROLE_KEYS = {
 	member: "household.roleMember",
 } as const;
 
+const HOUSEHOLD_VIEWS = [
+	"tonight",
+	"pantry",
+	"consume",
+	"recipes",
+	"shopping",
+	"shop",
+	"invite",
+] as const;
+
+type HouseholdView = (typeof HOUSEHOLD_VIEWS)[number];
+
+function isHouseholdView(value: unknown): value is HouseholdView {
+	return (
+		typeof value === "string" &&
+		HOUSEHOLD_VIEWS.some((candidate) => candidate === value)
+	);
+}
+
 export const Route = createFileRoute("/h/$householdId")({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { view?: HouseholdView } =>
+		isHouseholdView(search.view) ? { view: search.view } : {},
 	loader: ({ context, params }) => {
 		const { session } = context;
 		if (!session) throw redirect({ to: "/login" });
@@ -63,9 +87,18 @@ export const Route = createFileRoute("/h/$householdId")({
 function HouseholdPage() {
 	const { t } = useTranslation();
 	const router = useRouter();
+	const navigate = Route.useNavigate();
 	const { householdId } = Route.useParams();
+	const { view = "tonight" } = Route.useSearch();
 	const { session } = Route.useLoaderData();
 	const notify = useNotify();
+
+	const setView = (next: HouseholdView) => {
+		navigate({
+			search: next === "tonight" ? {} : { view: next },
+			replace: true,
+		});
+	};
 
 	const leave = useMutation({
 		mutationFn: () => signOut(),
@@ -84,15 +117,6 @@ function HouseholdPage() {
 	});
 
 	const current = session.households.find((h) => h.id === householdId);
-	const [view, setView] = useState<
-		| "tonight"
-		| "pantry"
-		| "consume"
-		| "recipes"
-		| "shopping"
-		| "shop"
-		| "invite"
-	>("tonight");
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 
 	const expiringQuery = useExpiringPantry(householdId, 3);

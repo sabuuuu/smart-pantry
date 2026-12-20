@@ -1,8 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import {
-	CreateHouseholdPanel,
-	JoinHouseholdPanel,
-} from "~/features/household/ui/onboarding-panels";
+import { CreateHouseholdPanel, JoinHouseholdPanel } from "~/features/household";
 import { useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
 

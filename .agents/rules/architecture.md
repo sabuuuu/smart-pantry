@@ -93,6 +93,28 @@ exists so that forgetting becomes a compile error.
 - Business logic lives in a service function that is unit-testable without HTTP.
 - Return plain serialisable objects. No Drizzle row objects leaking to the client.
 
+## State ownership
+
+| State | Owner |
+|---|---|
+| Server data | TanStack Query |
+| URL state (filters, active tab, selected collection) | the URL |
+| Ephemeral UI (open sheet, focused input) | `useState` |
+| Session / current household | auth context + URL param |
+
+No Redux, no Zustand, no global store. If something feels like it needs one,
+it probably belongs in the URL.
+
+## Offline & migrations
+
+- **Offline:** TanStack Query cache persists to IndexedDB via `persistQueryClient`
+  + `idb-keyval`. The tonight screen renders from cache offline on cold start;
+  paused mutations replay on reconnect (last-write-wins).
+- **Migrations (D12):** Drizzle owns the schema end to end — never write or edit
+  SQL by hand. Edit `src/db/schema/*.ts`, run `pnpm db:generate`, review the SQL,
+  then `pnpm db:migrate`. Extensions and `norm()` live in `src/db/bootstrap.ts`
+  and run before migration via `pnpm db:setup` (`db:bootstrap && db:migrate`).
+
 ## Where does new code go?
 
 1. Is it used by 2+ features? → `shared/`

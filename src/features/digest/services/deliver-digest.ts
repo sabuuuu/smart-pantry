@@ -38,7 +38,7 @@ export type DeliveryResult = {
  *
  * Recorded as sent once **anyone** received it: re-sending to the members who
  * did would be worse than one member missing a day. If nobody received it,
- * nothing is recorded and the next hourly run tries again.
+ * nothing is recorded and the next scheduled run tries again.
  */
 export async function deliverHouseholdDigest(
 	ctx: Ctx,

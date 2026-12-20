@@ -77,9 +77,10 @@ export function validateCronSecret(
 }
 
 /**
- * The hourly digest job. Each household is sent its digest on the first run at
- * or after its chosen time (`isDigestDue`), so this is safe to call more often
- * than hourly, and a retried call does not send twice.
+ * The scheduled digest job (currently runs daily at 08:00 UTC per D24, safe at
+ * higher frequencies too). Each household is sent its digest on the first run
+ * at or after its chosen time (`isDigestDue`), so a retried call does not send
+ * twice.
  */
 export async function processScheduledDigests(
 	options: ProcessDigestsOptions = {},

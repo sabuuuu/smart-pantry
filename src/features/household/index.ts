@@ -31,7 +31,13 @@ export {
 // the postgres driver into the browser bundle, where it crashes on load.
 export type { EffectiveNotificationPreferences } from "./services/notification-preferences-service";
 export type { Ctx } from "./types";
+export { HouseholdSwitcher } from "./ui/household-switcher";
+export { InvitePanel } from "./ui/invite-panel";
 export {
 	NotificationPreferencesModal,
 	type NotificationPreferencesModalProps,
 } from "./ui/notification-preferences-modal";
+export {
+	CreateHouseholdPanel,
+	JoinHouseholdPanel,
+} from "./ui/onboarding-panels";

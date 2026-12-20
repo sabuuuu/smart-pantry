@@ -31,8 +31,6 @@ export const updateNotificationPreferencesSchema = z.object({
 	quietHoursEnabled: z.boolean().optional(),
 	quietHoursStart: timeStringSchema.optional(),
 	quietHoursEnd: timeStringSchema.optional(),
-	deliveryChannel: z.enum(["none", "email", "telegram"]).optional(),
-	email: z.string().trim().email().nullish(),
 });
 
 export type GetNotificationPreferencesInput = z.infer<

@@ -5,3 +5,4 @@
  */
 export { updateProfileLocaleFn } from "./server/locale-fns";
 export type { AuthUser } from "./server/require-user";
+export { signOut } from "./server/sign-in";

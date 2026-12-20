@@ -8,7 +8,8 @@ declared in `@theme` in `src/styles/app.css`.
 ## Token definitions
 
 Source of truth: the `@theme` block in `src/styles/app.css`. This table mirrors
-it; `DESIGN.md` holds the art direction behind it (D17).
+it; see D17 in `docs/DECISIONS.md` for how the palette maps from art direction
+to Tailwind v4 tokens.
 
 The palette is two colours plus derivations:
 
@@ -103,8 +104,7 @@ card's corner instead of its own — which is exactly what happened first try.
 **Controls share a corner and a height.** `Button` and `Input` are both `h-12`
 with `squircle-m18` and a 1px `border-primary/20` hairline that only commits to
 full `border-primary` on focus. A field and its submit disagreeing on shape reads
-as two designs. This supersedes DESIGN.md §4's `--radius-input: 14px` and §5.4's
-pill buttons.
+as two designs. Controls are `h-12` with `squircle-m18` rather than rounded pills.
 
 ### shadcn aliases
 

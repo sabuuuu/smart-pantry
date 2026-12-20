@@ -27,7 +27,6 @@ If a task conflicts with a rule here, **stop and ask**. Do not silently deviate.
 |---|---|
 | Anything at all | this file + `.agents/rules/*` |
 | Why does this app exist / what should it do | `docs/PRODUCT.md` |
-| Where does this code go | `docs/ARCHITECTURE.md` |
 | Tables, columns, queries, readiness logic | `docs/DATA-MODEL.md` |
 | Any UI work | `docs/DESIGN-SYSTEM.md` + `docs/COMPONENTS.md` |
 | What to build next | `docs/PHASES.md` |
@@ -109,5 +108,6 @@ A task is not done until:
 
 - Say what you're about to change and why, then change it.
 - If a requirement is ambiguous, ask **one** question. Do not guess and build.
-- If you notice the docs are now wrong, flag it. Stale docs are worse than none.
+- Update the matching doc in the same commit as code changes; if a doc is wrong, fix it before continuing.
 - Prefer deleting code to adding code.
+- Keep `AGENTS.md` and `.agents/rules/*` concise — each file is always loaded into context and capped at 12,000 characters.

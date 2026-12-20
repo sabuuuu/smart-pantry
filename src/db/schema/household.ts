@@ -94,12 +94,11 @@ export const householdNotificationPreferences = pgTable(
 		quietHoursEnabled: boolean().notNull().default(true),
 		quietHoursStart: text().notNull().default("22:00"),
 		quietHoursEnd: text().notNull().default("07:00"),
-		deliveryChannel: text().notNull().default("none"),
-		email: text(),
 		/**
-		 * The household-local date (YYYY-MM-DD) the digest last went out. The job
-		 * runs hourly and sends on the first run at or after `digestTime`; this is
-		 * what stops the runs after it — or a retried one — sending it again.
+		 * The household-local date (YYYY-MM-DD) the digest last went out. The
+		 * scheduled job (daily at 08:00 UTC per D24, safe to run more often)
+		 * sends on the first run at or after `digestTime`; this is what stops
+		 * later runs the same day — or a retried one — sending it again.
 		 */
 		lastDigestSentOn: text(),
 		updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

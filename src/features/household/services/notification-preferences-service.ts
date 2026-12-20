@@ -15,8 +15,6 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = {
 	quietHoursEnabled: true,
 	quietHoursStart: "22:00",
 	quietHoursEnd: "07:00",
-	deliveryChannel: "none" as const,
-	email: null,
 	lastDigestSentOn: null,
 };
 
@@ -101,7 +99,7 @@ export function getLocalDate(now: Date, timezone: string = "UTC"): string {
 }
 
 /**
- * Whether this run of the hourly digest job should send the digest: once a
+ * Whether this run of the scheduled digest job should send the digest: once a
  * day, on the first run at or after `digestTime` in the household's zone.
  *
  * "At or after", not "in the same hour": a run the scheduler skips or delays
@@ -177,7 +175,7 @@ export async function updateNotificationPreferences(
 }
 
 /**
- * Marks today's digest as sent, so the hourly job's later runs skip it. Goes
+ * Marks today's digest as sent, so later runs the same day skip it. Goes
  * through the upsert: a household that never saved preferences still needs a
  * row to remember this in.
  */

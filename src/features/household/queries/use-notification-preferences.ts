@@ -1,12 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-	EffectiveNotificationPreferences,
-	UpdateNotificationPreferencesInput,
-} from "../index";
+import type { UpdateNotificationPreferencesInput } from "../schema";
 import {
 	getNotificationPreferencesFn,
 	updateNotificationPreferencesFn,
 } from "../server/notification-preferences-fns";
+import type { EffectiveNotificationPreferences } from "../services/notification-preferences-service";
 
 export const notificationPreferencesKeys = {
 	all: ["notification-preferences"] as const,

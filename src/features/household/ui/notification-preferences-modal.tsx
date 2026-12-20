@@ -90,7 +90,7 @@ export function NotificationPreferencesModal({
 					<div className="flex flex-col gap-3 p-4 bg-surface-sunken squircle squircle-m18">
 						<div className="flex items-start justify-between gap-4">
 							<div className="flex items-center gap-2">
-								<Sun className="size-4.5 text-accent-gold" />
+								<Sun className="size-4.5 text-status-low" />
 								<div>
 									<Label
 										htmlFor="digest-enabled"
@@ -113,7 +113,7 @@ export function NotificationPreferencesModal({
 						</div>
 
 						{digestEnabled ? (
-							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border-soft">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-line">
 								<div className="flex flex-col gap-1.5">
 									<Label
 										htmlFor="digest-time"
@@ -141,7 +141,7 @@ export function NotificationPreferencesModal({
 										id="timezone-select"
 										value={timezone}
 										onChange={(e) => setTimezone(e.target.value)}
-										className="h-10 px-3 bg-surface text-sm text-content-strong border border-border-soft squircle squircle-m18 outline-none focus:ring-2 focus:ring-ring"
+										className="h-10 px-3 bg-surface text-sm text-content-strong border border-line squircle squircle-m18 outline-none focus:ring-2 focus:ring-ring"
 									>
 										{timezoneOptions(timezone).map((tz) => (
 											<option key={tz} value={tz}>
@@ -208,7 +208,7 @@ export function NotificationPreferencesModal({
 						</div>
 
 						{quietHoursEnabled ? (
-							<div className="grid grid-cols-2 gap-3 pt-2 border-t border-border-soft">
+							<div className="grid grid-cols-2 gap-3 pt-2 border-t border-line">
 								<div className="flex flex-col gap-1.5">
 									<Label
 										htmlFor="quiet-start"

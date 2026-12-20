@@ -62,7 +62,7 @@ twelve components, changing one is twelve edits and you will miss three.
 - Style variants with `cva`, never conditional string concatenation.
 - Merge classes with `cn()` so consumers can override.
 - Every interactive component accepts `className` as the last override point.
-- Anything tappable gets `tap-spring` for touch-down feedback (DESIGN.md §7).
+- Anything tappable gets `tap-spring` for touch-down feedback.
 - Cursors come from a base-layer rule, not `cursor-pointer` per component.
 
 ## Mobile-first, always
