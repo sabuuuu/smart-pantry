@@ -121,6 +121,19 @@ export const pantry = {
 		"Tap the trash icon on an expired or spoiled item above to track waste.",
 	wasteCount: "{count}×",
 	wasteCategoryOther: "Other",
+	smartCollectionBadge: "Smart",
+	smartFilterToggle: "Save as smart filter",
+	smartFilterHint: "Items matching these rules appear automatically.",
+	smartFilterKinds: "Product type",
+	smartFilterLocations: "Location",
+	smartFilterStatuses: "Stock status",
+	smartFilterExpiring: "Expiring within (days)",
+	smartFilterStapleOnly: "Staples only",
+	smartFilterEmpty: "No manual folders yet.",
+	kindDrink: "Drink",
+	kindHousehold: "Household",
+	kindPet: "Pet",
+	kindOther: "Other",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

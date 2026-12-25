@@ -152,9 +152,10 @@ Goal: the app tells you before you have to ask.
 ## Backlog — not scheduled
 
 - [x] Waste statistics (`consumption_log` tracking for `opened` / `finished` / `wasted`, rolling 7/30/90-day stats in `ConsumeSoonView`)
-- [x] "What can I cook with what I have?" (generative via OpenRouter, expiring-first prioritization, save to recipes from `TonightView`)
+- [x] "What can I cook with what I have?" (generative via Anthropic Messages API — D27, expiring-first prioritization, save to recipes from `TonightView`)
+- [x] Smart collections (saved filters via `collections.filter` JSONB)
+- [x] Recipe folders (`collectionRecipes` typed join table, folder filter chips in `RecipeList`)
 
 Remaining (not started):
-smart collections (saved filters) · recipe folders (`collectionRecipes`) ·
 multi-household product sharing · unit-aware quantity tracking ·
 roles beyond owner/member

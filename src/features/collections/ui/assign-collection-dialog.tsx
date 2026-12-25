@@ -31,7 +31,9 @@ export function AssignCollectionDialog({
 	const assignMutation = useAssignProductToCollection();
 	const removeMutation = useRemoveProductFromCollection();
 
-	const allCollections = allCollectionsQuery.data ?? [];
+	const allCollections = (allCollectionsQuery.data ?? []).filter(
+		(c) => !c.filter,
+	);
 	const productCollections = productCollectionsQuery.data ?? [];
 	const assignedIds = new Set(productCollections.map((c) => c.id));
 

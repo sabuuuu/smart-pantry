@@ -1,18 +1,13 @@
-import {
-	Clock,
-	Globe,
-	Plus,
-	Sparkles,
-	Star,
-	Trash2,
-	Users,
-	UtensilsCrossed,
-} from "lucide-react";
+import { Folder, Globe, Plus, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
+import {
+	AssignRecipeCollectionDialog,
+	CollectionChips,
+	useCollections,
+	useRecipeCollectionMap,
+} from "~/features/collections";
 import { useTranslation } from "~/shared/i18n";
-import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
-import { Card } from "~/shared/ui/card";
 import { EmptyState } from "~/shared/ui/empty-state";
 import {
 	useDeleteRecipe,
@@ -23,6 +18,7 @@ import type { RecipeWithIngredients } from "../types";
 import { IngredientMappingModal } from "./ingredient-mapping-modal";
 import { RecipeEntryModal } from "./recipe-entry-modal";
 import { RecipeImportModal } from "./recipe-import-modal";
+import { RecipeListCard } from "./recipe-list-card";
 
 interface RecipeListProps {
 	householdId: string;
@@ -32,12 +28,29 @@ export function RecipeList({ householdId }: RecipeListProps) {
 	const { t } = useTranslation();
 	const [entryModalOpen, setEntryModalOpen] = useState(false);
 	const [importModalOpen, setImportModalOpen] = useState(false);
+	const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+		undefined,
+	);
 	const [mappingRecipe, setMappingRecipe] =
+		useState<RecipeWithIngredients | null>(null);
+	const [folderRecipe, setFolderRecipe] =
 		useState<RecipeWithIngredients | null>(null);
 
 	const { data: recipes, isLoading } = useRecipes(householdId);
+	const collectionsQuery = useCollections(householdId);
+	const recipeCollectionMapQuery = useRecipeCollectionMap(householdId);
 	const toggleFavourite = useToggleFavouriteRecipe();
 	const deleteRecipe = useDeleteRecipe();
+
+	const folders = (collectionsQuery.data ?? []).filter((c) => !c.filter);
+	const folderNameById = new Map(folders.map((f) => [f.id, f.name]));
+	const recipeCollectionMap = recipeCollectionMapQuery.data ?? {};
+
+	const filteredRecipes = selectedFolderId
+		? (recipes ?? []).filter((r) =>
+				(recipeCollectionMap[r.id] ?? []).includes(selectedFolderId),
+			)
+		: (recipes ?? []);
 
 	if (isLoading) {
 		return (
@@ -55,11 +68,10 @@ export function RecipeList({ householdId }: RecipeListProps) {
 		);
 	}
 
-	const hasRecipes = Boolean(recipes && recipes.length > 0);
+	const hasAnyRecipes = Boolean(recipes && recipes.length > 0);
 
 	return (
 		<div className="flex flex-col gap-6">
-			{/* Top header action bar */}
 			<div className="flex items-center justify-between gap-4">
 				<div>
 					<h2 className="text-xl font-bold text-content-strong">
@@ -88,8 +100,16 @@ export function RecipeList({ householdId }: RecipeListProps) {
 				</div>
 			</div>
 
-			{/* Content list or EmptyState */}
-			{!hasRecipes ? (
+			{hasAnyRecipes && folders.length > 0 ? (
+				<CollectionChips
+					collections={folders}
+					selectedId={selectedFolderId}
+					onSelect={setSelectedFolderId}
+					ariaLabel={t("recipe.foldersLabel")}
+				/>
+			) : null}
+
+			{!hasAnyRecipes ? (
 				<EmptyState
 					icon={UtensilsCrossed}
 					title={t("recipe.emptyTitle")}
@@ -111,148 +131,42 @@ export function RecipeList({ householdId }: RecipeListProps) {
 						</div>
 					}
 				/>
+			) : filteredRecipes.length === 0 ? (
+				<EmptyState
+					icon={Folder}
+					title={t("recipe.emptyFolderTitle")}
+					body={t("recipe.emptyFolderBody")}
+				/>
 			) : (
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{recipes?.map((item) => {
-						const unmappedCount = item.ingredients.filter(
-							(ing) => !ing.productId,
-						).length;
+					{filteredRecipes.map((item) => {
+						const folderNames = (recipeCollectionMap[item.id] ?? [])
+							.map((id) => folderNameById.get(id))
+							.filter((name): name is string => Boolean(name));
 
 						return (
-							<Card
+							<RecipeListCard
 								key={item.id}
-								className="flex flex-col justify-between gap-4 p-5 transition-all hover:shadow-soft"
-							>
-								<div className="flex flex-col gap-3">
-									<div className="flex items-start justify-between gap-2">
-										<h3 className="text-base font-bold text-content-strong leading-snug line-clamp-2">
-											{item.title}
-										</h3>
-										<button
-											type="button"
-											onClick={() =>
-												toggleFavourite.mutate({
-													householdId,
-													recipeId: item.id,
-													isFavourite: !item.isFavourite,
-												})
-											}
-											className="p-1 text-content-subtle hover:text-amber-500 transition-colors"
-											aria-label={
-												item.isFavourite
-													? t("recipe.unfavourite")
-													: t("recipe.favourite")
-											}
-										>
-											<Star
-												className={`size-4.5 ${
-													item.isFavourite
-														? "fill-amber-400 text-amber-500"
-														: "text-content-subtle"
-												}`}
-											/>
-										</button>
-									</div>
-
-									{/* Badges / metadata */}
-									<div className="flex flex-wrap items-center gap-2">
-										{item.prepMinutes ? (
-											<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
-												<Clock className="size-3.5" />
-												<span>
-													{t("recipe.prepMinutes", { count: item.prepMinutes })}
-												</span>
-											</span>
-										) : null}
-
-										{item.servings ? (
-											<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
-												<Users className="size-3.5" />
-												<span>
-													{t("recipe.servingsCount", { count: item.servings })}
-												</span>
-											</span>
-										) : null}
-
-										<span className="inline-flex items-center gap-1 text-xs text-content-subtle">
-											<UtensilsCrossed className="size-3.5" />
-											<span>
-												{t("recipe.ingredientCount", {
-													count: item.ingredients.length,
-												})}
-											</span>
-										</span>
-									</div>
-
-									{/* Ingredient pills preview */}
-									<div className="flex flex-wrap gap-1.5 pt-1">
-										{item.ingredients.slice(0, 4).map((ing) => (
-											<span
-												key={ing.id}
-												className="inline-block max-w-37.5 truncate px-2 py-0.5 text-[11px] bg-surface-sunken text-content-muted squircle squircle-m18"
-											>
-												{ing.rawText}
-											</span>
-										))}
-										{item.ingredients.length > 4 ? (
-											<span className="px-1.5 py-0.5 text-[10px] text-content-subtle">
-												+{item.ingredients.length - 4}
-											</span>
-										) : null}
-									</div>
-								</div>
-
-								{/* Card footer */}
-								<div className="flex items-center justify-between border-t border-line/50 pt-3 text-xs">
-									<div className="flex items-center gap-2">
-										<button
-											type="button"
-											onClick={() => setMappingRecipe(item)}
-											className="inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity"
-										>
-											{unmappedCount > 0 ? (
-												<Badge tone="unknown" className="cursor-pointer">
-													{t("recipe.unmapped", { count: unmappedCount })}
-												</Badge>
-											) : (
-												<Badge tone="have" className="cursor-pointer">
-													{t("recipe.ready")}
-												</Badge>
-											)}
-										</button>
-
-										<Button
-											variant="ghost"
-											size="sm"
-											className="h-6 px-2 text-[11px] font-medium gap-1 text-brand hover:text-brand hover:bg-brand-muted"
-											onClick={() => setMappingRecipe(item)}
-										>
-											<Sparkles className="size-3" />
-											<span>
-												{unmappedCount > 0
-													? t("recipe.mapAction")
-													: t("recipe.change")}
-											</span>
-										</Button>
-									</div>
-
-									<button
-										type="button"
-										onClick={() => {
-											if (window.confirm(t("recipe.deleteConfirm"))) {
-												deleteRecipe.mutate({
-													householdId,
-													recipeId: item.id,
-												});
-											}
-										}}
-										className="p-1.5 text-content-subtle hover:text-destructive transition-colors"
-										aria-label={t("recipe.delete")}
-									>
-										<Trash2 className="size-4" />
-									</button>
-								</div>
-							</Card>
+								recipe={item}
+								folderNames={folderNames}
+								onToggleFavourite={() =>
+									toggleFavourite.mutate({
+										householdId,
+										recipeId: item.id,
+										isFavourite: !item.isFavourite,
+									})
+								}
+								onOpenMapping={() => setMappingRecipe(item)}
+								onOpenFolders={() => setFolderRecipe(item)}
+								onDelete={() => {
+									if (window.confirm(t("recipe.deleteConfirm"))) {
+										deleteRecipe.mutate({
+											householdId,
+											recipeId: item.id,
+										});
+									}
+								}}
+							/>
 						);
 					})}
 				</div>
@@ -279,6 +193,16 @@ export function RecipeList({ householdId }: RecipeListProps) {
 					if (!open) setMappingRecipe(null);
 				}}
 			/>
+
+			{folderRecipe ? (
+				<AssignRecipeCollectionDialog
+					householdId={householdId}
+					recipeId={folderRecipe.id}
+					recipeTitle={folderRecipe.title}
+					isOpen={true}
+					onClose={() => setFolderRecipe(null)}
+				/>
+			) : null}
 		</div>
 	);
 }

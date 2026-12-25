@@ -37,7 +37,7 @@ export const createCollectionFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => createCollectionSchema.parse(data))
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
-		const created = await createCollection(ctx, data.name);
+		const created = await createCollection(ctx, data.name, data.filter);
 		return {
 			...created,
 			createdAt: created.createdAt.toISOString(),
@@ -49,7 +49,12 @@ export const updateCollectionFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateCollectionSchema.parse(data))
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
-		const updated = await editCollection(ctx, data.collectionId, data.name);
+		const updated = await editCollection(
+			ctx,
+			data.collectionId,
+			data.name,
+			data.filter,
+		);
 		return {
 			...updated,
 			createdAt: updated.createdAt.toISOString(),

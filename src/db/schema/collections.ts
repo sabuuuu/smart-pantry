@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { households, profiles } from "./household";
 import { products } from "./products";
+import { recipes } from "./recipes";
 
 /** Household-defined groupings. Distinct from `products.category` (system taxonomy). */
 export const collections = pgTable(
@@ -54,5 +55,25 @@ export const collectionProducts = pgTable(
 	],
 );
 
+export const collectionRecipes = pgTable(
+	"collection_recipes",
+	{
+		collectionId: uuid()
+			.notNull()
+			.references(() => collections.id, { onDelete: "cascade" }),
+		recipeId: uuid()
+			.notNull()
+			.references(() => recipes.id, { onDelete: "cascade" }),
+		position: smallint().notNull().default(0),
+		addedBy: uuid().references(() => profiles.id, { onDelete: "set null" }),
+		addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.collectionId, t.recipeId] }),
+		index("collection_recipes_recipe_idx").on(t.recipeId),
+	],
+);
+
 export type Collection = typeof collections.$inferSelect;
 export type CollectionProduct = typeof collectionProducts.$inferSelect;
+export type CollectionRecipe = typeof collectionRecipes.$inferSelect;

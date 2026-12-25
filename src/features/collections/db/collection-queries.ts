@@ -20,9 +20,31 @@ export function insertCollections(
 		.returning();
 }
 
+import type { CollectionFilter } from "../schema";
+import { parseCollectionFilter } from "../services/smart-filter";
+
+const collectionColumns = {
+	id: collections.id,
+	householdId: collections.householdId,
+	name: collections.name,
+	filter: collections.filter,
+	position: collections.position,
+	createdAt: collections.createdAt,
+};
+
+function mapCollectionRow<T extends { filter: unknown }>(
+	row: T,
+): Omit<T, "filter"> & { filter: CollectionFilter | null } {
+	return {
+		...row,
+		filter: parseCollectionFilter(row.filter),
+	};
+}
+
 export async function insertCollection(
 	ctx: Ctx,
 	name: string,
+	filter?: CollectionFilter | null,
 	exec: Executor = getDb(),
 ) {
 	const [created] = await exec
@@ -30,60 +52,66 @@ export async function insertCollection(
 		.values({
 			householdId: ctx.householdId,
 			name,
+			filter: filter ?? null,
 		})
-		.returning({
-			id: collections.id,
-			householdId: collections.householdId,
-			name: collections.name,
-			position: collections.position,
-			createdAt: collections.createdAt,
-		});
+		.returning(collectionColumns);
 
 	if (!created) {
 		throw new Error("Failed to create collection");
 	}
 
-	return created;
+	return mapCollectionRow(created);
 }
 
-export function findCollections(ctx: Ctx, exec: Executor = getDb()) {
-	return exec
-		.select({
-			id: collections.id,
-			householdId: collections.householdId,
-			name: collections.name,
-			position: collections.position,
-			createdAt: collections.createdAt,
-		})
+export async function findCollections(ctx: Ctx, exec: Executor = getDb()) {
+	const rows = await exec
+		.select(collectionColumns)
 		.from(collections)
 		.where(eq(collections.householdId, ctx.householdId))
 		.orderBy(collections.position);
+	return rows.map(mapCollectionRow);
 }
 
-export async function updateCollection(
+export async function findCollectionById(
 	ctx: Ctx,
 	collectionId: string,
-	name: string,
 	exec: Executor = getDb(),
 ) {
-	const [updated] = await exec
-		.update(collections)
-		.set({ name })
+	const [row] = await exec
+		.select(collectionColumns)
+		.from(collections)
 		.where(
 			and(
 				eq(collections.id, collectionId),
 				eq(collections.householdId, ctx.householdId),
 			),
 		)
-		.returning({
-			id: collections.id,
-			householdId: collections.householdId,
-			name: collections.name,
-			position: collections.position,
-			createdAt: collections.createdAt,
-		});
+		.limit(1);
+	return row ? mapCollectionRow(row) : null;
+}
 
-	return updated ?? null;
+export async function updateCollection(
+	ctx: Ctx,
+	collectionId: string,
+	name: string,
+	filter?: CollectionFilter | null,
+	exec: Executor = getDb(),
+) {
+	const patch: { name: string; filter?: CollectionFilter | null } = { name };
+	if (filter !== undefined) patch.filter = filter;
+
+	const [updated] = await exec
+		.update(collections)
+		.set(patch)
+		.where(
+			and(
+				eq(collections.id, collectionId),
+				eq(collections.householdId, ctx.householdId),
+			),
+		)
+		.returning(collectionColumns);
+
+	return updated ? mapCollectionRow(updated) : null;
 }
 
 export async function deleteCollection(

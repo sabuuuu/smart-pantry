@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
@@ -7,6 +8,7 @@ export type CollectionChipsProps = {
 	collections: HouseholdCollection[];
 	selectedId?: string;
 	onSelect: (collectionId?: string) => void;
+	ariaLabel?: string;
 	className?: string;
 };
 
@@ -14,6 +16,7 @@ export function CollectionChips({
 	collections,
 	selectedId,
 	onSelect,
+	ariaLabel,
 	className,
 }: CollectionChipsProps) {
 	const { t } = useTranslation();
@@ -70,7 +73,7 @@ export function CollectionChips({
 		<div
 			ref={containerRef}
 			role="tablist"
-			aria-label={t("pantry.title")}
+			aria-label={ariaLabel ?? t("pantry.title")}
 			onMouseDown={handleMouseDown}
 			onMouseMove={handleMouseMove}
 			onMouseUp={handleMouseUpOrLeave}
@@ -105,14 +108,17 @@ export function CollectionChips({
 						role="tab"
 						aria-selected={isSelected}
 						className={cn(
-							"squircle squircle-m18 inline-flex h-11 shrink-0 snap-start items-center px-4 text-sm font-semibold transition-all tap-spring cursor-pointer",
+							"squircle squircle-m18 inline-flex h-11 shrink-0 snap-start items-center gap-1.5 px-4 text-sm font-semibold transition-all tap-spring cursor-pointer",
 							isSelected
 								? "bg-brand text-brand-content shadow-soft"
 								: "bg-surface-sunken text-content-muted hover:bg-surface-raised hover:text-content",
 						)}
 						onClick={(e) => handleChipClick(e, col.id)}
 					>
-						{col.name}
+						{col.filter ? (
+							<Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+						) : null}
+						<span>{col.name}</span>
 					</button>
 				);
 			})}

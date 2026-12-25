@@ -137,4 +137,8 @@ export const recipe: Recipe = {
 		"Impossible de générer des idées pour le moment. Réessayez bientôt.",
 	ideasPantryCount: "Basé sur {count} produit(s) en stock",
 	ideasExpiringCount: "{count} bientôt périmé(s)",
+	foldersLabel: "Dossiers",
+	assignFoldersTitle: "Dossiers de recettes",
+	emptyFolderTitle: "Aucune recette dans ce dossier",
+	emptyFolderBody: "Assignez des recettes à ce dossier avec l'icône dossier.",
 };

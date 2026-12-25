@@ -131,6 +131,10 @@ export const recipe = {
 		"Could not generate ideas right now. Please try again in a moment.",
 	ideasPantryCount: "Using {count} in-stock item(s)",
 	ideasExpiringCount: "{count} expiring soon",
+	foldersLabel: "Folders",
+	assignFoldersTitle: "Recipe folders",
+	emptyFolderTitle: "No recipes in this folder",
+	emptyFolderBody: "Assign recipes to this folder using the folder icon.",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

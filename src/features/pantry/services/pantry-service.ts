@@ -1,4 +1,8 @@
 import type { StockStatus } from "~/db/schema/pantry.ts";
+import {
+	findCollectionById,
+	matchesCollectionFilter,
+} from "~/features/collections/server";
 import type { Ctx } from "~/features/household";
 import { findProduct } from "~/features/products/server";
 import { NotFoundError } from "~/shared/lib/errors";
@@ -24,44 +28,64 @@ import {
 	isExpiringSoon,
 } from "./expiry-service";
 
+function toPantryItemDetail(
+	{
+		item,
+		product,
+	}: Awaited<ReturnType<typeof findPantryItemsWithProduct>>[number],
+	collectionsByProduct: Map<string, string[]>,
+): PantryItemDetail {
+	const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
+	return {
+		id: item.id,
+		householdId: item.householdId,
+		productId: item.productId,
+		productName: product.name,
+		productBrand: product.brand,
+		productKind: product.kind,
+		productCategory: product.category,
+		isStaple: product.isStaple,
+		location: item.location,
+		status: item.status,
+		quantity: item.quantity,
+		unit: item.unit,
+		openedAt: item.openedAt,
+		expiresAt: item.expiresAt,
+		barcode: item.barcode,
+		note: item.note,
+		updatedAt: item.updatedAt,
+		daysUntilExpiry,
+		isExpired: isExpired(item.expiresAt),
+		isExpiringSoon: isExpiringSoon(item.expiresAt),
+		collections: collectionsByProduct.get(item.productId) ?? [],
+	};
+}
+
 /**
- * Lists pantry items with computed expiry details, optionally filtered by collection.
+ * Lists pantry items with computed expiry details, optionally filtered by a
+ * manual collection or a smart collection's saved filter.
  */
 export async function listPantry(
 	ctx: Ctx,
 	options: { collectionId?: string } = {},
 ): Promise<PantryItemDetail[]> {
+	const smartFilter = options.collectionId
+		? ((await findCollectionById(ctx, options.collectionId))?.filter ?? null)
+		: null;
+
 	const [rows, collectionsByProduct] = await Promise.all([
-		findPantryItemsWithProduct(ctx, options),
+		findPantryItemsWithProduct(ctx, {
+			collectionId: smartFilter ? undefined : options.collectionId,
+		}),
 		findCollectionNamesByProduct(ctx),
 	]);
 
-	return rows.map(({ item, product }): PantryItemDetail => {
-		const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
-		return {
-			id: item.id,
-			householdId: item.householdId,
-			productId: item.productId,
-			productName: product.name,
-			productBrand: product.brand,
-			productKind: product.kind,
-			productCategory: product.category,
-			isStaple: product.isStaple,
-			location: item.location,
-			status: item.status,
-			quantity: item.quantity,
-			unit: item.unit,
-			openedAt: item.openedAt,
-			expiresAt: item.expiresAt,
-			barcode: item.barcode,
-			note: item.note,
-			updatedAt: item.updatedAt,
-			daysUntilExpiry,
-			isExpired: isExpired(item.expiresAt),
-			isExpiringSoon: isExpiringSoon(item.expiresAt),
-			collections: collectionsByProduct.get(item.productId) ?? [],
-		};
-	});
+	const details = rows.map((row) =>
+		toPantryItemDetail(row, collectionsByProduct),
+	);
+	return smartFilter
+		? details.filter((item) => matchesCollectionFilter(item, smartFilter))
+		: details;
 }
 
 /**
@@ -77,32 +101,7 @@ export async function listExpiringPantry(
 		findCollectionNamesByProduct(ctx),
 	]);
 
-	return rows.map(({ item, product }): PantryItemDetail => {
-		const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
-		return {
-			id: item.id,
-			householdId: item.householdId,
-			productId: item.productId,
-			productName: product.name,
-			productBrand: product.brand,
-			productKind: product.kind,
-			productCategory: product.category,
-			isStaple: product.isStaple,
-			location: item.location,
-			status: item.status,
-			quantity: item.quantity,
-			unit: item.unit,
-			openedAt: item.openedAt,
-			expiresAt: item.expiresAt,
-			barcode: item.barcode,
-			note: item.note,
-			updatedAt: item.updatedAt,
-			daysUntilExpiry,
-			isExpired: isExpired(item.expiresAt),
-			isExpiringSoon: isExpiringSoon(item.expiresAt),
-			collections: collectionsByProduct.get(item.productId) ?? [],
-		};
-	});
+	return rows.map((row) => toPantryItemDetail(row, collectionsByProduct));
 }
 
 /**
