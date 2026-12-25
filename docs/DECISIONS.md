@@ -376,3 +376,14 @@ D25. `DIRECT_URL` is replaced by `DATABASE_URL_UNPOOLED` to match `neon env pull
 its own Google OAuth credentials and trusted domain added via
 `neon neon-auth domain add <origin>`. `NEON_AUTH_COOKIE_SECRET` (32+ chars) must
 be set in deployment env vars.
+
+### D27 — Switched LLM calls from OpenRouter to Anthropic Messages API directly
+Supersedes D20. Both the unstructured recipe-import fallback and generative
+"what can I cook with what I have?" ideas now call
+`https://api.anthropic.com/v1/messages` directly via a plain `fetch` wrapper
+(`src/features/recipes/services/anthropic-client.ts`, no SDK dependency),
+configured with `AI_KEY_ANTHROPIC`, optional `ANTHROPIC_WORKSPACE_ID` (required
+for org-scoped keys), and `ANTHROPIC_MODEL` (defaults to `claude-sonnet-5-6`).
+`temperature` is omitted because Claude 5.6 deprecates it.
+**Cost:** single provider instead of OpenRouter routing, in exchange for no
+third-party intermediary and direct workspace-scoped authentication.

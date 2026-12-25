@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { getEnv } from "~/env";
 import type { Ctx } from "~/features/household";
 import {
 	findPantryItemsWithProduct,
 	getDaysUntilExpiry,
 } from "~/features/pantry/server";
 import { pantryIdeasRateLimiter } from "~/shared/lib/rate-limiter";
+import { callAnthropicMessages } from "./anthropic-client";
 
 const EDIBLE_KINDS = new Set(["food", "drink"]);
 
@@ -171,8 +171,8 @@ Keep missingExtras empty or minimal (max 2 common items). Never invent expired o
 
 /**
  * Generates 3 meal ideas from the household's current edible, unexpired pantry
- * items using OpenRouter (D20). Prompts carry ingredient names only — never
- * user or household identifiers.
+ * items using Anthropic Messages API (D27). Prompts carry ingredient names only
+ * — never user or household identifiers.
  */
 export async function suggestPantryRecipes(
 	ctx: Ctx,
@@ -197,7 +197,6 @@ export async function suggestPantryRecipes(
 		(i) => i.daysUntilExpiry !== null && i.daysUntilExpiry <= 7,
 	).length;
 
-	const env = getEnv();
 	const { system, user } = buildPantryIdeasPrompt({
 		ingredients,
 		maxMinutes: options.maxMinutes,
@@ -206,36 +205,12 @@ export async function suggestPantryRecipes(
 	});
 
 	try {
-		const response = await fetch(
-			"https://openrouter.ai/api/v1/chat/completions",
-			{
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-					"Content-Type": "application/json",
-					"HTTP-Referer": env.SITE_URL ?? "https://smart-pantry.app",
-					"X-Title": "Smart Pantry",
-				},
-				body: JSON.stringify({
-					model: env.OPENROUTER_MODEL,
-					messages: [
-						{ role: "system", content: system },
-						{ role: "user", content: user },
-					],
-					temperature: 0.6,
-				}),
-				signal: AbortSignal.timeout(25_000),
-			},
-		);
-
-		if (!response.ok) {
-			return { ok: false, errorCode: "failed" };
-		}
-
-		const data: unknown = await response.json();
-		const content = (
-			data as { choices?: Array<{ message?: { content?: string } }> }
-		)?.choices?.[0]?.message?.content;
+		const content = await callAnthropicMessages({
+			system,
+			user,
+			maxTokens: 2048,
+			timeoutMs: 25_000,
+		});
 		if (!content) {
 			return { ok: false, errorCode: "failed" };
 		}
@@ -246,7 +221,8 @@ export async function suggestPantryRecipes(
 			pantryCount: ingredients.length,
 			expiringCount,
 		};
-	} catch {
+	} catch (error) {
+		console.error("Failed to generate pantry recipe ideas:", error);
 		return { ok: false, errorCode: "failed" };
 	}
 }

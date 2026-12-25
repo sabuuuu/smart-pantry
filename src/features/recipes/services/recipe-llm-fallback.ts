@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getEnv } from "~/env";
+import { callAnthropicMessages } from "./anthropic-client";
 import type { ExtractedRecipe } from "./recipe-extractor";
 
 const llmRecipeSchema = z.object({
@@ -51,29 +51,14 @@ export function cleanHtmlToText(html: string): string {
 }
 
 /**
- * Fallback parser using OpenRouter LLM for unstructured recipe web pages (D20).
+ * Fallback parser using Anthropic Messages API for unstructured recipe web pages (D27).
  * Prompts carry recipe text only, never household data.
- * If OPENROUTER_API_KEY is not configured or request fails, returns null.
+ * If the API call fails or output is invalid, returns null.
  */
 export async function extractRecipeWithLlm(
 	html: string,
 	sourceUrl?: string,
 ): Promise<ExtractedRecipe | null> {
-	let apiKey: string | undefined;
-	let model = "anthropic/claude-opus-5";
-
-	try {
-		const env = getEnv();
-		apiKey = env.OPENROUTER_API_KEY;
-		if (env.OPENROUTER_MODEL) model = env.OPENROUTER_MODEL;
-	} catch {
-		return null;
-	}
-
-	if (!apiKey) {
-		return null;
-	}
-
 	const cleanedText = cleanHtmlToText(html);
 	if (cleanedText.length < 50) {
 		return null;
@@ -97,37 +82,12 @@ export async function extractRecipeWithLlm(
 Respond ONLY with the JSON object. Do not include markdown code block syntax or explanations.`;
 
 	try {
-		const response = await fetch(
-			"https://openrouter.ai/api/v1/chat/completions",
-			{
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${apiKey}`,
-					"Content-Type": "application/json",
-					"HTTP-Referer": "https://smart-pantry.app",
-					"X-Title": "Smart Pantry",
-				},
-				body: JSON.stringify({
-					model,
-					messages: [
-						{ role: "system", content: systemPrompt },
-						{ role: "user", content: cleanedText },
-					],
-					temperature: 0.1,
-				}),
-				signal: AbortSignal.timeout(15_000),
-			},
-		);
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const data: unknown = await response.json();
-		const rawContent = (
-			data as { choices?: Array<{ message?: { content?: string } }> }
-		)?.choices?.[0]?.message?.content?.trim();
-
+		const rawContent = await callAnthropicMessages({
+			system: systemPrompt,
+			user: cleanedText,
+			maxTokens: 1536,
+			timeoutMs: 15_000,
+		});
 		if (!rawContent) return null;
 
 		// Strip potential markdown backticks ```json ... ```

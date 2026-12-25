@@ -7,8 +7,9 @@ const schema = z.object({
 	NEON_AUTH_COOKIE_SECRET: z.string().min(32),
 	NEON_AUTH_JWKS_URL: z.url().optional(),
 	SITE_URL: z.url().optional(),
-	OPENROUTER_API_KEY: z.string().min(1),
-	OPENROUTER_MODEL: z.string().min(1).default("anthropic/claude-opus-5"),
+	AI_KEY_ANTHROPIC: z.string().min(1),
+	ANTHROPIC_WORKSPACE_ID: z.string().min(1).optional(),
+	ANTHROPIC_MODEL: z.string().min(1).default("claude-sonnet-5-6"),
 	CRON_SECRET: z.string().min(1),
 
 	/**
