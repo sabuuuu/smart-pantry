@@ -56,7 +56,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		],
 		links: [
 			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-			{ rel: "apple-touch-icon", href: "/icon-192.png" },
+			{ rel: "apple-touch-icon", href: "/icon-maskable-512.png" },
 			{ rel: "manifest", href: "/manifest.webmanifest" },
 			// preconnect first: an @import in the CSS would queue the font behind
 			// the stylesheet parse, and this app is used on bad signal.

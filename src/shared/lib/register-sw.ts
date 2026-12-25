@@ -16,9 +16,23 @@ export function registerServiceWorker(): void {
 	if (!import.meta.env.PROD) return;
 	if (!("serviceWorker" in navigator)) return;
 
-	window.addEventListener("load", () => {
-		navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
-			console.error("Service worker registration failed:", error);
-		});
-	});
+	const register = () => {
+		navigator.serviceWorker
+			.register("/sw.js")
+			.then((registration) => {
+				// Pick up deploys soon after reconnecting from offline use.
+				window.addEventListener("online", () => {
+					void registration.update();
+				});
+			})
+			.catch((error: unknown) => {
+				console.error("Service worker registration failed:", error);
+			});
+	};
+
+	if (document.readyState === "complete") {
+		register();
+	} else {
+		window.addEventListener("load", register, { once: true });
+	}
 }

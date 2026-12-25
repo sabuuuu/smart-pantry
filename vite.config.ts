@@ -21,7 +21,11 @@ const config = defineConfig({
 			// static index.html for vite-plugin-pwa to inject a registration into.
 			// We register the worker ourselves from the client entry instead.
 			injectRegister: null,
+			// Icons in public/ are already matched by globPatterns below; without
+			// this, workbox precaches every icon twice.
+			includeManifestIcons: false,
 			manifest: {
+				id: "/",
 				name: "Smart Pantry",
 				short_name: "Pantry",
 				description: "Household inventory & recipe readiness",
@@ -31,6 +35,7 @@ const config = defineConfig({
 				orientation: "portrait",
 				scope: "/",
 				start_url: "/",
+				categories: ["food", "lifestyle", "utilities"],
 				icons: [
 					{
 						src: "/icon-192.png",
@@ -52,18 +57,43 @@ const config = defineConfig({
 			},
 			workbox: {
 				globPatterns: ["**/*.{js,css,ico,png,svg,webp,woff,woff2}"],
+				cleanupOutdatedCaches: true,
 				// No static HTML is emitted, so there is nothing to fall back to:
 				// createHandlerBoundToURL("/") would throw non-precached-url.
 				// Documents are served network-first and cached as they are visited.
 				navigateFallback: null,
 				runtimeCaching: [
 					{
-						urlPattern: ({ request }) => request.mode === "navigate",
+						urlPattern: ({ request, url }) =>
+							request.mode === "navigate" &&
+							!url.pathname.startsWith("/api/") &&
+							!url.pathname.startsWith("/auth/"),
 						handler: "NetworkFirst",
 						options: {
 							cacheName: "smart-pantry-documents",
 							networkTimeoutSeconds: 3,
 							expiration: { maxEntries: 32, maxAgeSeconds: 7 * 24 * 60 * 60 },
+						},
+					},
+					{
+						urlPattern: ({ url }) =>
+							url.origin === "https://fonts.googleapis.com",
+						handler: "StaleWhileRevalidate",
+						options: {
+							cacheName: "smart-pantry-font-styles",
+							expiration: { maxEntries: 8, maxAgeSeconds: 30 * 24 * 60 * 60 },
+						},
+					},
+					{
+						urlPattern: ({ url }) => url.origin === "https://fonts.gstatic.com",
+						handler: "CacheFirst",
+						options: {
+							cacheName: "smart-pantry-font-files",
+							cacheableResponse: { statuses: [0, 200] },
+							expiration: {
+								maxEntries: 16,
+								maxAgeSeconds: 365 * 24 * 60 * 60,
+							},
 						},
 					},
 				],

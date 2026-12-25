@@ -22,7 +22,7 @@ Goal: a repo that builds, lints, types, tests, and talks to a database.
 - [x] Biome configured (lint + format), `pnpm lint` / `pnpm format`
 - [x] Tailwind v4 wired, `src/styles/app.css` with the `@theme` block from `docs/DESIGN-SYSTEM.md`
 - [x] shadcn/ui initialised, pointing at the theme tokens (not default palette)
-- [x] Supabase project created; connection string in `.env`, validated with Zod in `src/env.ts`
+- [x] Neon project created; connection string in `.env`, validated with Zod in `src/env.ts` (originally Supabase, migrated per D26)
 - [x] Drizzle installed; `db/client.ts`; `db:bootstrap` / `db:generate` / `db:migrate` / `db:studio` scripts
 - [x] `src/db/bootstrap.ts`: `pg_trgm`, `unaccent`, immutable `norm(text)` — applied through the ORM, no hand-written SQL (D12)
 - [x] Full Drizzle schema per `docs/DATA-MODEL.md`, one file per domain group (D13)
@@ -31,12 +31,12 @@ Goal: a repo that builds, lints, types, tests, and talks to a database.
 - [x] i18n scaffold: English + French catalogs split per functionality, typed `t()`, `LocaleProvider` (D11)
 - [x] TanStack Query client wired into the router
 - [x] Vitest + Playwright installed, one real smoke test each
-- [ ] GitHub Actions: typecheck → lint → test — **deferred**: the workflow was removed in `55fbadc` and will come back later; run the three checks locally until then
+- [x] GitHub Actions: typecheck → lint → test → build (`.github/workflows/ci.yml`)
 - [x] `AGENTS.md` and `.agents/rules/` committed
-- [x] `pnpm db:setup` applied against the Supabase project — 13 tables, 3 trigram/expression indexes, `norm()` verified end to end
+- [x] `pnpm db:setup` applied — 13 initial tables (now 14), 3 trigram/expression indexes, `norm()` verified end to end (migrated to Neon per D26)
 
 **Exit:** met. `pnpm typecheck && pnpm lint && pnpm test` green, e2e green, and
-the schema applied cleanly to Supabase. The page renders with `bg-surface`.
+the schema applied cleanly to Postgres (now Neon, D26). The page renders with `bg-surface`.
 
 **Phase 0 closed.**
 
@@ -47,7 +47,7 @@ the schema applied cleanly to Supabase. The page renders with `bg-surface`.
 Goal: two accounts, one household, provably isolated.
 
 - [x] Drizzle schema: `profiles`, `households`, `householdMembers`, `householdInvites` — defined in Phase 0 (D13)
-- [x] Supabase Auth: magic link + Google OAuth (D14) — magic link since replaced by email + password (D25)
+- [x] Auth: email + password + Google OAuth (D14 → D25 → migrated to Neon Auth per D26)
 - [x] `requireUser()` — session → userId, throws if anonymous
 - [x] `ensureProfile()` on first authenticated request
 - [x] `requireHousehold(householdId) → Ctx` — the guard
@@ -107,7 +107,7 @@ Goal: the core loop works.
 
 Goal: works on the commute.
 
-- [x] `vite-plugin-pwa`, installable, app icons, safe-area handling
+- [x] `vite-plugin-pwa`, installable, valid app icons (incl. padded maskable icon), safe-area handling, font runtime caching, duplicate precache removed
 - [x] `persistQueryClient` + `idb-keyval`
 - [x] Tonight screen and pantry render from cache on cold start, no network
 - [x] Mutation queue with replay on reconnect (last-write-wins)
