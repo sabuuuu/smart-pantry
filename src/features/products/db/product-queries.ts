@@ -1,8 +1,9 @@
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
 import {
 	type Product,
 	productAliases,
+	productShares,
 	products,
 	type StorageLocation,
 } from "~/db/schema/products.ts";
@@ -64,7 +65,14 @@ export async function findProductsByQuery(
 			)::float as score
 		from products p
 		left join matched_aliases ma on ma.product_id = p.id
-		where (p.household_id is null or p.household_id = ${ctx.householdId})
+		where (
+			p.household_id is null
+			or p.household_id = ${ctx.householdId}
+			or exists (
+				select 1 from product_shares ps
+				where ps.product_id = p.id and ps.household_id = ${ctx.householdId}
+			)
+		)
 			${kindFilter}
 			and (
 				p.name_norm % norm(${query})
@@ -108,7 +116,14 @@ export async function findStaplesOrRecentProducts(
 			(p.household_id is not null) as "isHouseholdCustom",
 			1.0::float as score
 		from products p
-		where (p.household_id is null or p.household_id = ${ctx.householdId})
+		where (
+			p.household_id is null
+			or p.household_id = ${ctx.householdId}
+			or exists (
+				select 1 from product_shares ps
+				where ps.product_id = p.id and ps.household_id = ${ctx.householdId}
+			)
+		)
 			${kindFilter}
 		order by p.is_staple desc, p.name asc
 		limit ${limit}
@@ -122,6 +137,11 @@ export async function findProductById(
 	productId: string,
 	exec: Executor = getDb(),
 ): Promise<Product | null> {
+	const sharedSubquery = exec
+		.select({ productId: productShares.productId })
+		.from(productShares)
+		.where(eq(productShares.householdId, ctx.householdId));
+
 	const [row] = await exec
 		.select()
 		.from(products)
@@ -131,6 +151,7 @@ export async function findProductById(
 				or(
 					isNull(products.householdId),
 					eq(products.householdId, ctx.householdId),
+					inArray(products.id, sharedSubquery),
 				),
 			),
 		)

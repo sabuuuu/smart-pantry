@@ -1,6 +1,7 @@
-import { PackageOpen, Tag, Trash2 } from "lucide-react";
+import { PackageOpen, Scale, Share2, Tag, Trash2 } from "lucide-react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import { useTranslation } from "~/shared/i18n";
+import { formatQuantity } from "~/shared/lib/units";
 import { cn } from "~/shared/lib/utils";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
@@ -14,6 +15,8 @@ export type ProductRowProps = {
 	/** `opened` is the state being moved to, so a mistap can be walked back. */
 	onSetOpened: (itemId: string, opened: boolean) => void;
 	onManageCollections?: (productId: string, productName: string) => void;
+	onEditQuantity?: (item: PantryItemDetail) => void;
+	onShareProduct?: (productId: string, productName: string) => void;
 	onMarkWasted?: (itemId: string) => void;
 	isPending?: boolean;
 	className?: string;
@@ -66,6 +69,8 @@ export function ProductRow({
 	onSetStatus,
 	onSetOpened,
 	onManageCollections,
+	onEditQuantity,
+	onShareProduct,
 	onMarkWasted,
 	isPending,
 	className,
@@ -75,8 +80,10 @@ export function ProductRow({
 	const isOpened = Boolean(item.openedAt);
 	const hasCollections = item.collections.length > 0;
 
+	const formattedQty = formatQuantity(item.quantity, item.unit);
 	const meta = [
 		item.productBrand,
+		formattedQty,
 		t(LOCATION_KEYS[item.location]),
 		// The icon marks it too, but an icon alone is a thing to decode.
 		isOpened ? t("pantry.opened") : null,
@@ -183,6 +190,37 @@ export function ProductRow({
 				>
 					<PackageOpen aria-hidden="true" />
 				</Button>
+
+				{onEditQuantity ? (
+					<Button
+						variant="ghost"
+						size="icon"
+						title={t("pantry.quantityTitle")}
+						aria-label={t("pantry.quantityTitle")}
+						disabled={isPending}
+						onClick={() => onEditQuantity(item)}
+						className={cn(
+							"size-9.5 shrink-0 hover:bg-brand-muted hover:text-brand",
+							formattedQty ? "text-brand" : "text-content-muted",
+						)}
+					>
+						<Scale aria-hidden="true" />
+					</Button>
+				) : null}
+
+				{onShareProduct && item.productHouseholdId === item.householdId ? (
+					<Button
+						variant="ghost"
+						size="icon"
+						title={t("pantry.shareProductTitle")}
+						aria-label={t("pantry.shareProductTitle")}
+						disabled={isPending}
+						onClick={() => onShareProduct(item.productId, item.productName)}
+						className="size-9.5 shrink-0 text-content-muted hover:bg-brand-muted hover:text-brand"
+					>
+						<Share2 aria-hidden="true" />
+					</Button>
+				) : null}
 
 				{onMarkWasted ? (
 					<Button

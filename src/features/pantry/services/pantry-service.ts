@@ -7,12 +7,14 @@ import type { Ctx } from "~/features/household";
 import { findProduct } from "~/features/products/server";
 import { NotFoundError } from "~/shared/lib/errors";
 import { findExpiringPantryItems } from "../db/expiry-queries";
+import { findCollectionNamesByProduct } from "../db/pantry-lookups";
 import {
 	deletePantryItem,
-	findCollectionNamesByProduct,
 	findPantryItemById,
 	findPantryItemsWithProduct,
+	type PantryItemRow,
 	updatePantryItemOpenState,
+	updatePantryItemQuantity,
 	updatePantryItemStatus,
 	upsertPantryItem,
 } from "../db/pantry-queries";
@@ -29,10 +31,7 @@ import {
 } from "./expiry-service";
 
 function toPantryItemDetail(
-	{
-		item,
-		product,
-	}: Awaited<ReturnType<typeof findPantryItemsWithProduct>>[number],
+	{ item, product }: PantryItemRow,
 	collectionsByProduct: Map<string, string[]>,
 ): PantryItemDetail {
 	const daysUntilExpiry = getDaysUntilExpiry(item.expiresAt);
@@ -40,6 +39,7 @@ function toPantryItemDetail(
 		id: item.id,
 		householdId: item.householdId,
 		productId: item.productId,
+		productHouseholdId: product.householdId,
 		productName: product.name,
 		productBrand: product.brand,
 		productKind: product.kind,
@@ -157,6 +157,19 @@ export async function markItemWasted(ctx: Ctx, itemId: string) {
 		unit: existing.item.unit,
 	});
 
+	return updated;
+}
+
+export async function setItemQuantity(
+	ctx: Ctx,
+	itemId: string,
+	quantity: string | null,
+	unit: string | null,
+) {
+	const updated = await updatePantryItemQuantity(ctx, itemId, quantity, unit);
+	if (!updated) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
 	return updated;
 }
 

@@ -133,4 +133,16 @@ export const pantry: Pantry = {
 	kindHousehold: "Maison",
 	kindPet: "Animaux",
 	kindOther: "Autre",
+	quantityTitle: "Modifier la quantité",
+	quantityLabel: "Quantité",
+	unitLabel: "Unité",
+	quantityClear: "Effacer",
+	quantitySaved: "Quantité mise à jour",
+	shareProductTitle: "Partager le produit",
+	shareProductHint:
+		"Rendez ce produit personnalisé disponible dans vos autres foyers.",
+	shareNoOtherHouseholds:
+		"Rejoignez ou créez un autre foyer pour partager des produits.",
+	productShared: "Produit partagé",
+	productUnshared: "Partage retiré",
 };

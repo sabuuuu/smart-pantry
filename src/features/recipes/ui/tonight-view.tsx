@@ -5,16 +5,14 @@ import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
-import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import {
 	useHouseholdReadiness,
-	useRecipe,
 	useToggleFavouriteRecipe,
 } from "../queries/use-recipes";
 import type { RecipeReadinessItem } from "../types";
-import { MissingList } from "./missing-list";
 import { PantryIdeasModal } from "./pantry-ideas-modal";
 import { RecipeCard } from "./recipe-card";
+import { RecipeDetailModal } from "./recipe-detail-modal";
 
 export type TonightViewProps = {
 	householdId: string;
@@ -46,7 +44,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 
 	return (
 		<div className={cn("flex flex-col gap-6", className)}>
-			{/* Header & Quick Filter */}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="flex flex-col">
 					<div className="flex items-center gap-2">
@@ -102,7 +99,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				</div>
 			</div>
 
-			{/* Empty State */}
 			{recipes.length === 0 && !isLoading ? (
 				<EmptyState
 					icon={CookingPot}
@@ -112,7 +108,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				/>
 			) : (
 				<div className="flex flex-col gap-8">
-					{/* Ready Section */}
 					{readyRecipes.length > 0 ? (
 						<div className="flex flex-col gap-3">
 							<div className="flex items-center gap-2">
@@ -121,7 +116,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 									{t("recipe.readyGroup")} ({readyRecipes.length})
 								</h3>
 							</div>
-
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 								{readyRecipes.map((recipe: RecipeReadinessItem) => (
 									<RecipeCard
@@ -142,7 +136,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 						</div>
 					) : null}
 
-					{/* Almost Section */}
 					{almostRecipes.length > 0 ? (
 						<div className="flex flex-col gap-3">
 							<div className="flex items-center gap-2">
@@ -151,7 +144,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 									{t("recipe.almostGroup")} ({almostRecipes.length})
 								</h3>
 							</div>
-
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 								{almostRecipes.map((recipe: RecipeReadinessItem) => (
 									<RecipeCard
@@ -172,7 +164,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 						</div>
 					) : null}
 
-					{/* Need Groceries Section */}
 					{noRecipes.length > 0 ? (
 						<div className="flex flex-col gap-3">
 							<div className="flex items-center gap-2">
@@ -181,7 +172,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 									{t("recipe.noGroup")} ({noRecipes.length})
 								</h3>
 							</div>
-
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 								{noRecipes.map((recipe: RecipeReadinessItem) => (
 									<RecipeCard
@@ -204,7 +194,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				</div>
 			)}
 
-			{/* Recipe Details & Missing Items Modal */}
 			{selectedRecipeId ? (
 				<RecipeDetailModal
 					householdId={householdId}
@@ -216,7 +205,6 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				/>
 			) : null}
 
-			{/* Morning Briefing Modal */}
 			<DigestModal
 				householdId={householdId}
 				open={showDigest}
@@ -228,71 +216,5 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				onOpenChange={setShowIdeas}
 			/>
 		</div>
-	);
-}
-
-function RecipeDetailModal({
-	householdId,
-	recipeId,
-	open,
-	onOpenChange,
-}: {
-	householdId: string;
-	recipeId: string;
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-}) {
-	const { t } = useTranslation();
-	const { data: recipe } = useRecipe(householdId, recipeId);
-
-	if (!recipe) return null;
-
-	return (
-		<ResponsiveModal
-			open={open}
-			onOpenChange={onOpenChange}
-			title={recipe.title}
-			description={
-				recipe.prepMinutes
-					? t("recipe.prepMinutes", { count: recipe.prepMinutes })
-					: undefined
-			}
-		>
-			<div className="flex flex-col gap-6 py-2">
-				{/* Missing Ingredients & 1-tap Shopping Action */}
-				<MissingList householdId={householdId} recipeId={recipeId} />
-
-				{/* All Ingredients */}
-				{recipe.ingredients.length > 0 ? (
-					<div className="flex flex-col gap-2 pt-4 border-t border-line">
-						<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
-							{t("recipe.ingredientCount", {
-								count: recipe.ingredients.length,
-							})}
-						</span>
-						<ul className="flex flex-col gap-1.5 text-sm text-content-strong">
-							{recipe.ingredients.map((ing) => (
-								<li key={ing.id} className="flex items-center gap-2">
-									<span className="size-1.5 rounded-full bg-brand shrink-0" />
-									<span>{ing.rawText}</span>
-								</li>
-							))}
-						</ul>
-					</div>
-				) : null}
-
-				{/* Instructions if present */}
-				{recipe.instructions ? (
-					<div className="flex flex-col gap-2 pt-4 border-t border-line">
-						<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
-							{t("recipe.instructionsLabel")}
-						</span>
-						<p className="text-sm text-content-muted whitespace-pre-line">
-							{recipe.instructions}
-						</p>
-					</div>
-				) : null}
-			</div>
-		</ResponsiveModal>
 	);
 }

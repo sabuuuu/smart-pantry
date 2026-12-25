@@ -155,7 +155,8 @@ Goal: the app tells you before you have to ask.
 - [x] "What can I cook with what I have?" (generative via Anthropic Messages API — D27, expiring-first prioritization, save to recipes from `TonightView`)
 - [x] Smart collections (saved filters via `collections.filter` JSONB)
 - [x] Recipe folders (`collectionRecipes` typed join table, folder filter chips in `RecipeList`)
+- [x] Multi-household product sharing (`product_shares` join table, membership verified on both households)
+- [x] Unit-aware quantity tracking (optional `g`/`kg`/`ml`/`cl`/`l`/`pcs` conversion & non-blocking recipe comparison)
 
 Remaining (not started):
-multi-household product sharing · unit-aware quantity tracking ·
 roles beyond owner/member

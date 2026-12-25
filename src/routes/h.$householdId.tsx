@@ -262,6 +262,7 @@ function HouseholdPage() {
 				) : view === "pantry" ? (
 					<PantryList
 						householdId={householdId}
+						households={session.households}
 						onNavigateToConsume={() => setView("consume")}
 					/>
 				) : view === "consume" ? (

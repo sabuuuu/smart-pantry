@@ -14,6 +14,11 @@ export {
 	useStaples,
 } from "./queries/use-product-search";
 export {
+	productShareKeys,
+	useProductShares,
+	useToggleProductShare,
+} from "./queries/use-product-shares";
+export {
 	type AddFromBarcodeInput,
 	addFromBarcodeSchema,
 	type CreateCustomProductInput,
@@ -34,6 +39,11 @@ export {
 	getStaplesFn,
 	searchProductsFn,
 } from "./server/product-fns";
+export {
+	getProductSharesFn,
+	shareProductFn,
+	unshareProductFn,
+} from "./server/product-share-fns";
 export type {
 	BarcodeLookupResult,
 	Product,
@@ -42,3 +52,7 @@ export type {
 	ProductSearchResult,
 	StorageLocation,
 } from "./types";
+export {
+	ShareProductDialog,
+	type ShareProductDialogProps,
+} from "./ui/share-product-dialog";

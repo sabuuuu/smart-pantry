@@ -15,6 +15,7 @@ export {
 	usePantry,
 	useRemovePantryItem,
 	useSetPantryItemStatus,
+	useUpdatePantryItemQuantity,
 } from "./queries/use-pantry";
 export {
 	useMarkPantryItemWasted,
@@ -40,6 +41,8 @@ export {
 	type SetPantryItemStatusInput,
 	searchInShopSchema,
 	setPantryItemStatusSchema,
+	type UpdatePantryItemQuantityInput,
+	updatePantryItemQuantitySchema,
 } from "./schema";
 export {
 	addPantryItemFn,
@@ -50,6 +53,7 @@ export {
 	removePantryItemFn,
 	searchInShopFn,
 	setPantryItemStatusFn,
+	updatePantryItemQuantityFn,
 } from "./server/pantry-fns";
 export {
 	getWasteStatsFn,

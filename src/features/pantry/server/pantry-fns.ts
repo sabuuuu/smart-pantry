@@ -10,6 +10,7 @@ import {
 	removePantryItemSchema,
 	searchInShopSchema,
 	setPantryItemStatusSchema,
+	updatePantryItemQuantitySchema,
 } from "../schema";
 import {
 	addPantryItem,
@@ -18,6 +19,7 @@ import {
 	listPantry,
 	openItem,
 	removePantryItem,
+	setItemQuantity,
 	setItemStatus,
 } from "../services/pantry-service";
 import { searchInShop } from "../services/shop-service";
@@ -45,6 +47,24 @@ export const setPantryItemStatusFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
 		const updated = await setItemStatus(ctx, data.itemId, data.status);
+		return {
+			...updated,
+			createdAt: updated.createdAt.toISOString(),
+			updatedAt: updated.updatedAt.toISOString(),
+		};
+	});
+
+export const updatePantryItemQuantityFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => updatePantryItemQuantitySchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		const updated = await setItemQuantity(
+			ctx,
+			data.itemId,
+			data.quantity,
+			data.unit,
+		);
 		return {
 			...updated,
 			createdAt: updated.createdAt.toISOString(),

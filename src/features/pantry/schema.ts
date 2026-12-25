@@ -51,6 +51,17 @@ export const removePantryItemSchema = z.object({
 	itemId: z.string().uuid(),
 });
 
+export const updatePantryItemQuantitySchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+	quantity: z
+		.string()
+		.trim()
+		.regex(/^\d+(?:[.,]\d{1,2})?$/)
+		.nullable(),
+	unit: z.string().trim().max(20).nullable(),
+});
+
 export const markPantryItemWastedSchema = z.object({
 	householdId: z.string().uuid(),
 	itemId: z.string().uuid(),
@@ -80,6 +91,9 @@ export type ClosePantryItemInput = z.infer<typeof closePantryItemSchema>;
 export type AddPantryItemInput = z.input<typeof addPantryItemSchema>;
 export type AddPantryItemOutput = z.infer<typeof addPantryItemSchema>;
 export type RemovePantryItemInput = z.infer<typeof removePantryItemSchema>;
+export type UpdatePantryItemQuantityInput = z.infer<
+	typeof updatePantryItemQuantitySchema
+>;
 export type MarkPantryItemWastedInput = z.infer<
 	typeof markPantryItemWastedSchema
 >;

@@ -13,6 +13,7 @@ import {
 	ManageCollectionsDialog,
 	useCollections,
 } from "~/features/collections";
+import { ShareProductDialog } from "~/features/products";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
@@ -23,18 +24,22 @@ import {
 	usePantry,
 	useSetPantryItemStatus,
 } from "../queries/use-pantry";
+import type { PantryItemDetail } from "../types";
 import { ProductRow } from "./product-row";
+import { QuantityModal } from "./quantity-modal";
 import { QuickAddSheet } from "./quick-add-sheet";
 import { ScannerSheet } from "./scanner-sheet";
 
 export type PantryListProps = {
 	householdId: string;
+	households?: Array<{ id: string; name: string }>;
 	onNavigateToConsume?: () => void;
 	className?: string;
 };
 
 export function PantryList({
 	householdId,
+	households = [],
 	onNavigateToConsume,
 	className,
 }: PantryListProps) {
@@ -49,6 +54,13 @@ export function PantryList({
 		id: string;
 		name: string;
 	} | null>(null);
+	const [editingQuantityItem, setEditingQuantityItem] =
+		useState<PantryItemDetail | null>(null);
+	const [sharingProduct, setSharingProduct] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
+	const otherHouseholds = households.filter((h) => h.id !== householdId);
 
 	const collectionsQuery = useCollections(householdId);
 	const pantryQuery = usePantry(householdId, selectedCollectionId);
@@ -182,6 +194,13 @@ export function PantryList({
 							onManageCollections={(productId, productName) =>
 								setAssigningProduct({ id: productId, name: productName })
 							}
+							onEditQuantity={(target) => setEditingQuantityItem(target)}
+							onShareProduct={
+								otherHouseholds.length > 0
+									? (productId, productName) =>
+											setSharingProduct({ id: productId, name: productName })
+									: undefined
+							}
 							isPending={
 								setStatusMutation.isPending ||
 								openItemMutation.isPending ||
@@ -217,6 +236,26 @@ export function PantryList({
 					productName={assigningProduct.name}
 					isOpen={true}
 					onClose={() => setAssigningProduct(null)}
+				/>
+			) : null}
+
+			{editingQuantityItem ? (
+				<QuantityModal
+					householdId={householdId}
+					item={editingQuantityItem}
+					isOpen={true}
+					onClose={() => setEditingQuantityItem(null)}
+				/>
+			) : null}
+
+			{sharingProduct ? (
+				<ShareProductDialog
+					householdId={householdId}
+					productId={sharingProduct.id}
+					productName={sharingProduct.name}
+					otherHouseholds={otherHouseholds}
+					isOpen={true}
+					onClose={() => setSharingProduct(null)}
 				/>
 			) : null}
 		</div>

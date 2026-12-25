@@ -4,13 +4,14 @@ import {
 	index,
 	integer,
 	pgTable,
+	primaryKey,
 	text,
 	timestamp,
 	unique,
 	uuid,
 } from "drizzle-orm/pg-core";
 import { productKind, storageLocation } from "./enums.ts";
-import { households } from "./household.ts";
+import { households, profiles } from "./household.ts";
 
 export const products = pgTable(
 	"products",
@@ -85,7 +86,26 @@ export const productAliases = pgTable(
 	],
 );
 
+export const productShares = pgTable(
+	"product_shares",
+	{
+		productId: uuid()
+			.notNull()
+			.references(() => products.id, { onDelete: "cascade" }),
+		householdId: uuid()
+			.notNull()
+			.references(() => households.id, { onDelete: "cascade" }),
+		sharedBy: uuid().references(() => profiles.id, { onDelete: "set null" }),
+		sharedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.productId, t.householdId] }),
+		index("product_shares_household_idx").on(t.householdId),
+	],
+);
+
 export type Product = typeof products.$inferSelect;
 export type ProductAlias = typeof productAliases.$inferSelect;
+export type ProductShare = typeof productShares.$inferSelect;
 export type ProductKind = (typeof productKind.enumValues)[number];
 export type StorageLocation = (typeof storageLocation.enumValues)[number];

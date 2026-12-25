@@ -3,12 +3,13 @@
  */
 
 export { findExpiringPantryItems } from "./db/expiry-queries";
+export { findTargetLocationForProduct } from "./db/pantry-lookups";
 export {
 	deletePantryItem,
 	findPantryItemById,
 	findPantryItemsWithProduct,
-	findTargetLocationForProduct,
 	updatePantryItemOpenState,
+	updatePantryItemQuantity,
 	updatePantryItemStatus,
 	upsertPantryItem,
 } from "./db/pantry-queries";

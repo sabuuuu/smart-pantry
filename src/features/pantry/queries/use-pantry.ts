@@ -11,6 +11,7 @@ import type {
 	AddPantryItemInput,
 	ClosePantryItemInput,
 	RemovePantryItemInput,
+	UpdatePantryItemQuantityInput,
 } from "../schema";
 import {
 	addPantryItemFn,
@@ -20,6 +21,7 @@ import {
 	removePantryItemFn,
 	searchInShopFn,
 	setPantryItemStatusFn,
+	updatePantryItemQuantityFn,
 } from "../server/pantry-fns";
 import type { PantryItemDetail } from "../types";
 
@@ -150,6 +152,21 @@ function isPantryItem(row: unknown): row is PantryItemDetail {
 	return (
 		typeof row === "object" && row !== null && "id" in row && "status" in row
 	);
+}
+
+export function useUpdatePantryItemQuantity() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: UpdatePantryItemQuantityInput) =>
+			updatePantryItemQuantityFn({ data: input }),
+		onSuccess: () => {
+			notify.success("pantry.quantitySaved");
+			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
 }
 
 export function useOpenPantryItem() {

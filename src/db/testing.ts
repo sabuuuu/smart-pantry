@@ -66,7 +66,7 @@ export async function resetDatabase(db: Db): Promise<void> {
 		truncate table
 			consumption_log, shopping_items, recipe_ingredients, recipes,
 			collection_recipes, collection_products, collections, pantry_items, product_aliases,
-			products, household_invites, household_members, households, profiles
+			products, product_shares, household_invites, household_members, households, profiles
 		restart identity cascade
 	`;
 }

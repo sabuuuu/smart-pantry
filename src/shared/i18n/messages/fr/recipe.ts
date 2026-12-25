@@ -141,4 +141,6 @@ export const recipe: Recipe = {
 	assignFoldersTitle: "Dossiers de recettes",
 	emptyFolderTitle: "Aucune recette dans ce dossier",
 	emptyFolderBody: "Assignez des recettes à ce dossier avec l'icône dossier.",
+	quantityEnough: "Suffisant",
+	quantityShort: "Manque {amount}",
 };

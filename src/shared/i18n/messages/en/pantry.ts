@@ -134,6 +134,17 @@ export const pantry = {
 	kindHousehold: "Household",
 	kindPet: "Pet",
 	kindOther: "Other",
+	quantityTitle: "Edit quantity",
+	quantityLabel: "Quantity",
+	unitLabel: "Unit",
+	quantityClear: "Clear",
+	quantitySaved: "Quantity updated",
+	shareProductTitle: "Share product",
+	shareProductHint:
+		"Make this custom product searchable in your other households.",
+	shareNoOtherHouseholds: "Join or create another household to share products.",
+	productShared: "Product shared",
+	productUnshared: "Sharing removed",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

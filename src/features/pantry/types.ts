@@ -7,6 +7,7 @@ export type PantryItemDetail = {
 	id: string;
 	householdId: string;
 	productId: string;
+	productHouseholdId: string | null;
 	productName: string;
 	productBrand: string | null;
 	productKind: ProductKind;

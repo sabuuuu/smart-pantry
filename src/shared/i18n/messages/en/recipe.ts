@@ -135,6 +135,8 @@ export const recipe = {
 	assignFoldersTitle: "Recipe folders",
 	emptyFolderTitle: "No recipes in this folder",
 	emptyFolderBody: "Assign recipes to this folder using the folder icon.",
+	quantityEnough: "Enough",
+	quantityShort: "Short {amount}",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

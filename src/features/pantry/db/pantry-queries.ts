@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
-import { collectionProducts, collections } from "~/db/schema/collections.ts";
+import { collectionProducts } from "~/db/schema/collections.ts";
 import {
 	type PantryItem,
 	pantryItems,
@@ -63,39 +63,6 @@ export async function findPantryItemsWithProduct(
 	return rows;
 }
 
-/**
- * Collection membership for every product in the household, in one query.
- *
- * Each row shows the collections its product belongs to, so asking per product
- * would cost one round trip per line of the pantry.
- */
-export async function findCollectionNamesByProduct(
-	ctx: Ctx,
-	exec: Executor = getDb(),
-): Promise<Map<string, string[]>> {
-	const rows = await exec
-		.select({
-			productId: collectionProducts.productId,
-			name: collections.name,
-		})
-		.from(collectionProducts)
-		.innerJoin(collections, eq(collections.id, collectionProducts.collectionId))
-		.where(eq(collections.householdId, ctx.householdId))
-		.orderBy(collections.position);
-
-	const byProduct = new Map<string, string[]>();
-	for (const row of rows) {
-		const names = byProduct.get(row.productId);
-		if (names) {
-			names.push(row.name);
-		} else {
-			byProduct.set(row.productId, [row.name]);
-		}
-	}
-
-	return byProduct;
-}
-
 export async function findPantryItemById(
 	ctx: Ctx,
 	itemId: string,
@@ -129,6 +96,32 @@ export async function updatePantryItemStatus(
 		.update(pantryItems)
 		.set({
 			status,
+			updatedAt: new Date(),
+		})
+		.where(
+			and(
+				eq(pantryItems.id, itemId),
+				eq(pantryItems.householdId, ctx.householdId),
+			),
+		)
+		.returning();
+
+	return updated ?? null;
+}
+
+export async function updatePantryItemQuantity(
+	ctx: Ctx,
+	itemId: string,
+	quantity: string | null,
+	unit: string | null,
+	exec: Executor = getDb(),
+): Promise<PantryItem | null> {
+	const normalizedQty = quantity ? quantity.replace(",", ".") : null;
+	const [updated] = await exec
+		.update(pantryItems)
+		.set({
+			quantity: normalizedQty,
+			unit: unit?.trim() || null,
 			updatedAt: new Date(),
 		})
 		.where(
@@ -252,38 +245,4 @@ export async function deletePantryItem(
 		.returning({ id: pantryItems.id });
 
 	return deleted.length > 0;
-}
-
-/**
- * Where a product should land in the pantry.
- *
- * `pantry_items` is unique on (household, product, location), so writing a
- * hardcoded location creates a *second* row for a product already stocked
- * somewhere else — the list then shows it twice with conflicting statuses.
- * Prefer the row that already exists, then the product's default, then pantry.
- */
-export async function findTargetLocationForProduct(
-	ctx: Ctx,
-	productId: string,
-	exec: Executor = getDb(),
-): Promise<StorageLocation> {
-	const [existing] = await exec
-		.select({ location: pantryItems.location })
-		.from(pantryItems)
-		.where(
-			and(
-				eq(pantryItems.householdId, ctx.householdId),
-				eq(pantryItems.productId, productId),
-			),
-		)
-		.limit(1);
-	if (existing) return existing.location;
-
-	const [product] = await exec
-		.select({ defaultLocation: products.defaultLocation })
-		.from(products)
-		.where(eq(products.id, productId))
-		.limit(1);
-
-	return product?.defaultLocation ?? "pantry";
 }

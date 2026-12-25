@@ -50,6 +50,13 @@
       "when": 1798242161001,
       "tag": "0006_cool_timeslip",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798242368519,
+      "tag": "0007_known_wendell_rand",
+      "breakpoints": true
     }
   ]
 }
