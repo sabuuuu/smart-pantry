@@ -3,6 +3,7 @@ import type { Shopping } from "../en/shopping";
 
 export const shopping: Shopping = {
 	title: "Liste de courses",
+	shortTitle: "Courses",
 	subtitle: "Articles à acheter en rentrant",
 	emptyTitle: "La liste de courses est vide",
 	emptyBody:

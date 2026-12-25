@@ -91,11 +91,11 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 				</div>
 
 				{/* Kind filter pills */}
-				<div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+				<div className="-mx-3.5 flex items-center gap-1.5 overflow-x-auto px-3.5 pb-1 no-scrollbar sm:mx-0 sm:px-0">
 					<Button
 						variant={selectedKind === undefined ? "default" : "outline"}
 						size="sm"
-						className="h-7 text-xs px-2.5 rounded-full"
+						className="h-9 shrink-0 rounded-full px-3 text-xs sm:h-7 sm:px-2.5"
 						onClick={() => setSelectedKind(undefined)}
 					>
 						{t("pantry.filterAll")}
@@ -103,7 +103,7 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 					<Button
 						variant={selectedKind === "food" ? "default" : "outline"}
 						size="sm"
-						className="h-7 text-xs px-2.5 rounded-full"
+						className="h-9 shrink-0 rounded-full px-3 text-xs sm:h-7 sm:px-2.5"
 						onClick={() => setSelectedKind("food")}
 					>
 						{t("pantry.filterFood")}
@@ -111,7 +111,7 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 					<Button
 						variant={selectedKind === "cleaning" ? "default" : "outline"}
 						size="sm"
-						className="h-7 text-xs px-2.5 rounded-full"
+						className="h-9 shrink-0 rounded-full px-3 text-xs sm:h-7 sm:px-2.5"
 						onClick={() => setSelectedKind("cleaning")}
 					>
 						{t("pantry.filterCleaning")}
@@ -119,7 +119,7 @@ export function InShopSearch({ householdId, className }: InShopSearchProps) {
 					<Button
 						variant={selectedKind === "hygiene" ? "default" : "outline"}
 						size="sm"
-						className="h-7 text-xs px-2.5 rounded-full"
+						className="h-9 shrink-0 rounded-full px-3 text-xs sm:h-7 sm:px-2.5"
 						onClick={() => setSelectedKind("hygiene")}
 					>
 						{t("pantry.filterHygiene")}

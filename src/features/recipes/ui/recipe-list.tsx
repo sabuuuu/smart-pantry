@@ -72,30 +72,30 @@ export function RecipeList({ householdId }: RecipeListProps) {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="flex items-center justify-between gap-4">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 				<div>
 					<h2 className="text-xl font-bold text-content-strong">
 						{t("recipe.title")}
 					</h2>
 					<p className="text-xs text-content-subtle">{t("recipe.subtitle")}</p>
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="grid grid-cols-2 items-center gap-2 sm:flex">
 					<Button
 						variant="outline"
 						onClick={() => setImportModalOpen(true)}
-						className="gap-1.5 shadow-soft"
+						className="h-10 gap-1.5 shadow-soft sm:h-8"
 						size="sm"
 					>
-						<Globe className="size-4" />
-						<span>{t("recipe.importUrl")}</span>
+						<Globe className="size-4 shrink-0" />
+						<span className="truncate">{t("recipe.importUrl")}</span>
 					</Button>
 					<Button
 						onClick={() => setEntryModalOpen(true)}
-						className="gap-1.5 shadow-soft"
+						className="h-10 gap-1.5 shadow-soft sm:h-8"
 						size="sm"
 					>
-						<Plus className="size-4" />
-						<span>{t("recipe.addRecipe")}</span>
+						<Plus className="size-4 shrink-0" />
+						<span className="truncate">{t("recipe.addRecipe")}</span>
 					</Button>
 				</div>
 			</div>

@@ -2,6 +2,7 @@ import type { Pantry } from "../en/pantry";
 
 export const pantry: Pantry = {
 	title: "Garde-manger",
+	shortTitle: "Stock",
 	allCollections: "Tout",
 	emptyTitle: "Votre garde-manger est vide",
 	emptyBody: "Ajoutez vos produits pour savoir ce que vous pouvez cuisiner.",
@@ -85,6 +86,7 @@ export const pantry: Pantry = {
 	scannerAddProduct: "Ajouter au garde-manger",
 	scannerUpdateStock: "Marquer en stock",
 	consumeTitle: "À consommer",
+	consumeShortTitle: "Urgent",
 	consumeSubtitle: "Produits à consommer ou cuisiner en priorité",
 	consumeEmptyTitle: "Rien d'urgent à consommer",
 	consumeEmptyBody:

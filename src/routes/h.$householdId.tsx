@@ -5,23 +5,17 @@ import {
 	redirect,
 	useRouter,
 } from "@tanstack/react-router";
-import {
-	Bell,
-	ClockAlert,
-	CookingPot,
-	LogOut,
-	Package,
-	ShoppingBag,
-	ShoppingCart,
-	Sparkles,
-	UserPlus,
-	UtensilsCrossed,
-} from "lucide-react";
+import { Bell, CookingPot, LogOut } from "lucide-react";
 import { useState } from "react";
 import { signOut, updateProfileLocaleFn } from "~/features/auth";
 import {
+	HouseholdBottomNav,
+	HouseholdDesktopTabs,
+	HouseholdMobileActions,
 	HouseholdSwitcher,
+	type HouseholdView,
 	InvitePanel,
+	isHouseholdView,
 	NotificationPreferencesModal,
 } from "~/features/household";
 import {
@@ -45,25 +39,6 @@ const ROLE_KEYS = {
 	admin: "household.roleAdmin",
 	member: "household.roleMember",
 } as const;
-
-const HOUSEHOLD_VIEWS = [
-	"tonight",
-	"pantry",
-	"consume",
-	"recipes",
-	"shopping",
-	"shop",
-	"invite",
-] as const;
-
-type HouseholdView = (typeof HOUSEHOLD_VIEWS)[number];
-
-function isHouseholdView(value: unknown): value is HouseholdView {
-	return (
-		typeof value === "string" &&
-		HOUSEHOLD_VIEWS.some((candidate) => candidate === value)
-	);
-}
 
 export const Route = createFileRoute("/h/$householdId")({
 	validateSearch: (
@@ -124,12 +99,13 @@ function HouseholdPage() {
 
 	return (
 		<AppShell
+			className="pb-28 md:pb-6"
 			header={
 				<>
-					<div className="flex items-center gap-2">
+					<div className="flex min-w-0 items-center gap-2">
 						<Link
 							to="/"
-							className="flex items-center gap-2 text-navbar-fg transition-opacity hover:opacity-85"
+							className="flex shrink-0 items-center gap-2 text-navbar-fg transition-opacity hover:opacity-85"
 							aria-label={t("app.name")}
 						>
 							<div className="flex size-8 items-center justify-center squircle squircle-m18 bg-navbar-fg text-navbar-bg shadow-soft">
@@ -139,9 +115,10 @@ function HouseholdPage() {
 						<HouseholdSwitcher
 							households={session.households}
 							currentId={householdId}
+							className="min-w-0 max-w-36 sm:max-w-none"
 						/>
 					</div>
-					<div className="ml-auto flex items-center gap-1">
+					<div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
 						<Button
 							variant="ghost"
 							size="icon"
@@ -170,91 +147,25 @@ function HouseholdPage() {
 				</>
 			}
 		>
-			<div className="flex flex-col gap-6">
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<div className="flex items-center gap-3">
-						<h1 className="text-display font-bold text-content-strong">
+			<div className="flex flex-col gap-5 sm:gap-6">
+				<div className="flex items-center justify-between gap-3 md:flex-wrap">
+					<div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+						<h1 className="truncate text-2xl font-bold text-content-strong sm:text-display">
 							{current?.name}
 						</h1>
 						{current ? (
-							<Badge tone="brand">{t(ROLE_KEYS[current.role])}</Badge>
+							<Badge tone="brand" className="shrink-0">
+								{t(ROLE_KEYS[current.role])}
+							</Badge>
 						) : null}
 					</div>
 
-					{/* View Switcher Tabs */}
-					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18 overflow-x-auto max-w-full">
-						<Button
-							variant={view === "tonight" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("tonight")}
-						>
-							<Sparkles className="size-3.5" />
-							<span>{t("recipe.tonightTitle")}</span>
-						</Button>
-						<Button
-							variant={view === "pantry" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("pantry")}
-						>
-							<Package className="size-3.5" />
-							<span>{t("pantry.title")}</span>
-						</Button>
-						<Button
-							variant={view === "consume" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("consume")}
-						>
-							<ClockAlert className="size-3.5" />
-							<span>{t("pantry.consumeTitle")}</span>
-							{urgentCount > 0 ? (
-								<Badge
-									tone="expired"
-									className="px-1.5 py-0 text-[0.625rem] font-bold h-4 leading-none"
-								>
-									{urgentCount}
-								</Badge>
-							) : null}
-						</Button>
-						<Button
-							variant={view === "recipes" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("recipes")}
-						>
-							<UtensilsCrossed className="size-3.5" />
-							<span>{t("recipe.title")}</span>
-						</Button>
-						<Button
-							variant={view === "shopping" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("shopping")}
-						>
-							<ShoppingCart className="size-3.5" />
-							<span>{t("shopping.title")}</span>
-						</Button>
-						<Button
-							variant={view === "shop" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("shop")}
-						>
-							<ShoppingBag className="size-3.5" />
-							<span>{t("pantry.shopMode")}</span>
-						</Button>
-						<Button
-							variant={view === "invite" ? "default" : "ghost"}
-							size="sm"
-							className="h-8 px-3 text-xs font-medium gap-1.5 shrink-0"
-							onClick={() => setView("invite")}
-						>
-							<UserPlus className="size-3.5" />
-							<span>{t("household.invite")}</span>
-						</Button>
-					</div>
+					<HouseholdMobileActions view={view} onSelectView={setView} />
+					<HouseholdDesktopTabs
+						view={view}
+						urgentCount={urgentCount}
+						onSelectView={setView}
+					/>
 				</div>
 
 				{view === "tonight" ? (
@@ -284,6 +195,12 @@ function HouseholdPage() {
 					/>
 				)}
 			</div>
+
+			<HouseholdBottomNav
+				view={view}
+				urgentCount={urgentCount}
+				onSelectView={setView}
+			/>
 
 			<NotificationPreferencesModal
 				householdId={householdId}

@@ -97,28 +97,113 @@ export function ProductRow({
 			: null,
 	].filter((part): part is string => Boolean(part));
 
+	const hasActions = Boolean(
+		onManageCollections ||
+			onEditQuantity ||
+			(onShareProduct && item.productHouseholdId === item.householdId) ||
+			onMarkWasted,
+	);
+
+	const actionButtons = (
+		<div className="flex shrink-0 items-center gap-1">
+			{onManageCollections ? (
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t("pantry.collections")}
+					aria-label={t("pantry.collections")}
+					disabled={isPending}
+					onClick={() => onManageCollections(item.productId, item.productName)}
+					className="size-10 shrink-0 border-line bg-surface-sunken text-content-muted hover:bg-brand-muted hover:text-brand sm:size-9.5"
+				>
+					<Tag aria-hidden="true" />
+				</Button>
+			) : null}
+
+			<Button
+				variant="ghost"
+				size="icon"
+				title={t(isOpened ? "pantry.markNotOpened" : "pantry.markOpened")}
+				aria-label={t(isOpened ? "pantry.markNotOpened" : "pantry.markOpened")}
+				aria-pressed={isOpened}
+				disabled={isPending}
+				onClick={() => onSetOpened(item.id, !isOpened)}
+				className={cn(
+					"size-10 shrink-0 hover:bg-brand-muted hover:text-brand sm:size-9.5",
+					isOpened ? "text-brand" : "text-content-muted",
+				)}
+			>
+				<PackageOpen aria-hidden="true" />
+			</Button>
+
+			{onEditQuantity ? (
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t("pantry.quantityTitle")}
+					aria-label={t("pantry.quantityTitle")}
+					disabled={isPending}
+					onClick={() => onEditQuantity(item)}
+					className={cn(
+						"size-10 shrink-0 hover:bg-brand-muted hover:text-brand sm:size-9.5",
+						formattedQty ? "text-brand" : "text-content-muted",
+					)}
+				>
+					<Scale aria-hidden="true" />
+				</Button>
+			) : null}
+
+			{onShareProduct && item.productHouseholdId === item.householdId ? (
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t("pantry.shareProductTitle")}
+					aria-label={t("pantry.shareProductTitle")}
+					disabled={isPending}
+					onClick={() => onShareProduct(item.productId, item.productName)}
+					className="size-10 shrink-0 text-content-muted hover:bg-brand-muted hover:text-brand sm:size-9.5"
+				>
+					<Share2 aria-hidden="true" />
+				</Button>
+			) : null}
+
+			{onMarkWasted ? (
+				<Button
+					variant="ghost"
+					size="icon"
+					title={t("pantry.markWasted")}
+					aria-label={t("pantry.markWasted")}
+					disabled={isPending}
+					onClick={() => onMarkWasted(item.id)}
+					className="size-10 shrink-0 text-content-muted hover:bg-status-expired-soft hover:text-status-expired sm:size-9.5"
+				>
+					<Trash2 aria-hidden="true" />
+				</Button>
+			) : null}
+		</div>
+	);
+
 	return (
 		<div
 			className={cn(
-				"squircle squircle-m3 flex flex-col gap-1.5 border border-line/50 bg-surface-raised py-2.5 pr-1 pl-3.5 shadow-soft",
+				"squircle squircle-m3 flex flex-col gap-2 border border-line/50 bg-surface-raised px-3.5 py-3 shadow-soft sm:gap-1.5 sm:py-2.5 sm:pr-1.5",
 				className,
 			)}
 		>
-			<div className="flex items-center gap-1">
+			{/* Row 1: name + urgent badges on the left, always-visible status switch on the right */}
+			<div className="flex items-center gap-2">
 				<div className="flex min-w-0 flex-1 items-center gap-1.5">
 					<p className="min-w-0 truncate font-semibold text-content-strong">
 						{item.productName}
 					</p>
 
-					{/* Collections are the household's own grouping, so the badge sits
-					    with the name rather than in the meta line of system facts. */}
 					{hasCollections ? (
 						<Badge
 							tone="brand"
 							title={t("pantry.inCollections", {
 								names: item.collections.join(", "),
 							})}
-							className="max-w-14 gap-0.5 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-normal normal-case"
+							className="hidden max-w-24 gap-0.5 px-2 py-0.5 text-xs font-semibold tracking-normal normal-case sm:inline-flex"
 						>
 							<span className="truncate">{item.collections[0]}</span>
 							{item.collections.length > 1 ? (
@@ -131,7 +216,6 @@ export function ProductRow({
 						</Badge>
 					) : null}
 
-					{/* Expiry pill for urgent dates (expired or <= 7 days) */}
 					{item.daysUntilExpiry != null &&
 					(item.isExpired || item.daysUntilExpiry <= 7) ? (
 						<ExpiryBadge
@@ -150,105 +234,45 @@ export function ProductRow({
 					className="shrink-0"
 				/>
 
-				{/* 2.375rem is the segmented control's outer height (32px track + its
-				    padding and border), so these read as its siblings rather than as
-				    a smaller second tier of actions. */}
-				{onManageCollections ? (
-					<Button
-						variant="ghost"
-						size="icon"
-						title={t("pantry.collections")}
-						aria-label={t("pantry.collections")}
-						disabled={isPending}
-						onClick={() =>
-							onManageCollections(item.productId, item.productName)
-						}
-						className="size-9.5 shrink-0 border-line bg-surface-sunken text-content-muted hover:bg-brand-muted hover:text-brand"
-					>
-						<Tag aria-hidden="true" />
-					</Button>
-				) : null}
-
-				{/* One button, both directions. It sits under the thumb on a
-				    crowded row, so it gets mistapped; tapping again puts the item
-				    back, sealed expiry and all. Tinted while open, so the row
-				    still shows the state at a glance. */}
-				<Button
-					variant="ghost"
-					size="icon"
-					title={t(isOpened ? "pantry.markNotOpened" : "pantry.markOpened")}
-					aria-label={t(
-						isOpened ? "pantry.markNotOpened" : "pantry.markOpened",
-					)}
-					aria-pressed={isOpened}
-					disabled={isPending}
-					onClick={() => onSetOpened(item.id, !isOpened)}
-					className={cn(
-						"size-9.5 shrink-0 hover:bg-brand-muted hover:text-brand",
-						isOpened ? "text-brand" : "text-content-muted",
-					)}
-				>
-					<PackageOpen aria-hidden="true" />
-				</Button>
-
-				{onEditQuantity ? (
-					<Button
-						variant="ghost"
-						size="icon"
-						title={t("pantry.quantityTitle")}
-						aria-label={t("pantry.quantityTitle")}
-						disabled={isPending}
-						onClick={() => onEditQuantity(item)}
-						className={cn(
-							"size-9.5 shrink-0 hover:bg-brand-muted hover:text-brand",
-							formattedQty ? "text-brand" : "text-content-muted",
-						)}
-					>
-						<Scale aria-hidden="true" />
-					</Button>
-				) : null}
-
-				{onShareProduct && item.productHouseholdId === item.householdId ? (
-					<Button
-						variant="ghost"
-						size="icon"
-						title={t("pantry.shareProductTitle")}
-						aria-label={t("pantry.shareProductTitle")}
-						disabled={isPending}
-						onClick={() => onShareProduct(item.productId, item.productName)}
-						className="size-9.5 shrink-0 text-content-muted hover:bg-brand-muted hover:text-brand"
-					>
-						<Share2 aria-hidden="true" />
-					</Button>
-				) : null}
-
-				{onMarkWasted ? (
-					<Button
-						variant="ghost"
-						size="icon"
-						title={t("pantry.markWasted")}
-						aria-label={t("pantry.markWasted")}
-						disabled={isPending}
-						onClick={() => onMarkWasted(item.id)}
-						className="size-9.5 shrink-0 text-content-muted hover:bg-status-expired-soft hover:text-status-expired"
-					>
-						<Trash2 aria-hidden="true" />
-					</Button>
-				) : null}
+				{/* On wider screens the icon actions stay inline with the segmented control */}
+				<div className="hidden sm:flex">{actionButtons}</div>
 			</div>
 
-			{/* Context under the controls: none of it is actionable, and the expiry
-			    note keeps its colour so an urgent one still carries. */}
-			{meta.length > 0 || expiry ? (
-				<div className="flex min-w-0 items-center gap-2 text-xs">
-					{meta.length > 0 ? (
-						<p className="truncate text-content-muted">{meta.join(" · ")}</p>
-					) : null}
-					{expiry ? (
-						<span className={cn("shrink-0 font-semibold", expiry.tone)}>
-							{expiry.text}
-						</span>
-					) : null}
+			{/* Row 2: context line + mobile secondary actions so product names keep full breathing room */}
+			{meta.length > 0 || expiry || hasCollections || hasActions ? (
+				<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-xs sm:flex-nowrap">
+					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+						{hasCollections ? (
+							<Badge
+								tone="brand"
+								title={t("pantry.inCollections", {
+									names: item.collections.join(", "),
+								})}
+								className="inline-flex max-w-28 gap-0.5 px-2 py-0.5 text-xs font-semibold tracking-normal normal-case sm:hidden"
+							>
+								<span className="truncate">{item.collections[0]}</span>
+								{item.collections.length > 1 ? (
+									<span className="shrink-0 opacity-70">
+										{t("pantry.collectionsMore", {
+											count: String(item.collections.length - 1),
+										})}
+									</span>
+								) : null}
+							</Badge>
+						) : null}
+						{meta.length > 0 ? (
+							<p className="min-w-0 truncate text-content-muted">
+								{meta.join(" · ")}
+							</p>
+						) : null}
+						{expiry ? (
+							<span className={cn("shrink-0 font-semibold", expiry.tone)}>
+								{expiry.text}
+							</span>
+						) : null}
+					</div>
+
+					<div className="ml-auto flex shrink-0 sm:hidden">{actionButtons}</div>
 				</div>
 			) : null}
 		</div>

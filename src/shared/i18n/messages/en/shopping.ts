@@ -2,6 +2,7 @@ import { type MessageTree, plural } from "../../types";
 
 export const shopping = {
 	title: "Shopping List",
+	shortTitle: "Shopping",
 	subtitle: "Items to pick up on your way home",
 	emptyTitle: "Shopping list is empty",
 	emptyBody:

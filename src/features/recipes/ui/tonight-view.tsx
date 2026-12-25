@@ -57,32 +57,32 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 					</p>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
 					<Button
 						variant="default"
 						size="sm"
 						onClick={() => setShowIdeas(true)}
-						className="h-8 px-2.5 text-xs font-medium gap-1.5"
+						className="h-10 flex-1 gap-1.5 px-3 text-xs font-medium sm:h-8 sm:flex-none sm:px-2.5"
 					>
-						<Wand2 className="size-3.5" aria-hidden="true" />
-						<span>{t("recipe.ideasAction")}</span>
+						<Wand2 className="size-3.5 shrink-0" aria-hidden="true" />
+						<span className="truncate">{t("recipe.ideasAction")}</span>
 					</Button>
 					<Button
 						variant="outline"
 						size="sm"
 						onClick={() => setShowDigest(true)}
-						className="h-8 px-2.5 text-xs font-medium gap-1.5"
+						className="h-10 flex-1 gap-1.5 px-3 text-xs font-medium sm:h-8 sm:flex-none sm:px-2.5"
 					>
-						<Sunrise className="size-3.5 text-brand" />
-						<span>{t("digest.actionPreview")}</span>
+						<Sunrise className="size-3.5 shrink-0 text-brand" />
+						<span className="truncate">{t("digest.actionPreview")}</span>
 					</Button>
 
-					<div className="flex items-center gap-1 p-1 bg-surface-sunken squircle squircle-m18">
+					<div className="flex w-full items-center gap-1 bg-surface-sunken p-1 squircle squircle-m18 sm:w-auto">
 						<Button
 							variant={!quickOnly ? "default" : "ghost"}
 							size="sm"
 							onClick={() => setQuickOnly(false)}
-							className="h-8 px-3 text-xs font-medium"
+							className="h-9 flex-1 px-3 text-xs font-medium sm:h-8 sm:flex-none"
 						>
 							{t("recipe.allFilter")}
 						</Button>
@@ -90,7 +90,7 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 							variant={quickOnly ? "default" : "ghost"}
 							size="sm"
 							onClick={() => setQuickOnly(true)}
-							className="h-8 px-3 text-xs font-medium gap-1"
+							className="h-9 flex-1 gap-1 px-3 text-xs font-medium sm:h-8 sm:flex-none"
 						>
 							<Clock className="size-3" />
 							<span>{t("recipe.quickFilter")}</span>

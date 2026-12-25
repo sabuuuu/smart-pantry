@@ -77,8 +77,11 @@ change the token it points at.
 | `MenuToggleIcon` | Animated hamburger ↔ close mark for the mobile nav trigger. | `open` · `duration` · `className` | `Navbar` |
 | `Navbar` | Sticky responsive navbar with scroll elevation, mobile animated drawer, and theme toggle. | `brand` · `links` · `children` · `showAuthButtons` · `className` · `maxWidth` | landing, app-shell |
 
-> `AppShell` has **no bottom navigation yet** — `Navbar` covers navigation for
-> now. Its `banner` slot carries `OfflineBanner` since Phase 4.
+> `AppShell` leaves bottom navigation to the signed-in household layout:
+> `HouseholdBottomNav` (fixed mobile thumb-zone bar), `HouseholdDesktopTabs`
+> (desktop segmented strip), and `HouseholdMobileActions` (mobile `shop` /
+> `invite` triggers) live in `features/household/ui/household-nav.tsx`.
+> `AppShell`'s `banner` slot carries `OfflineBanner` since Phase 4.
 
 ---
 

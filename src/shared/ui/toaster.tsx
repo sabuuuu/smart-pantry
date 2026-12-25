@@ -19,7 +19,8 @@ export function Toaster() {
 			// inset is not something the theme expresses — this is the library's own
 			// offset API, not styling the theme should own.
 			containerStyle={{
-				bottom: "max(1rem, env(safe-area-inset-bottom))",
+				bottom:
+					"calc(max(1rem, env(safe-area-inset-bottom)) + var(--bottom-nav-offset, 0px))",
 				right: "1rem",
 			}}
 			toastOptions={{

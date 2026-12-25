@@ -86,8 +86,8 @@ export function InShopItemCard({
 			</div>
 
 			{/* Expiry & In-Shop 1-Tap Action Row */}
-			<div className="flex items-center justify-between pt-1 border-t border-line/20 text-xs">
-				<div>
+			<div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-line/20 text-xs">
+				<div className="min-w-0">
 					{item.expiresAt && item.daysUntilExpiry !== null ? (
 						<span
 							className={
@@ -107,19 +107,19 @@ export function InShopItemCard({
 									})}
 						</span>
 					) : (
-						<span className="text-content-subtle text-[11px]">
+						<span className="hidden text-content-subtle text-xs sm:inline">
 							{t("pantry.shopHint")}
 						</span>
 					)}
 				</div>
 
-				<div className="flex items-center gap-1.5">
+				<div className="ml-auto flex items-center gap-1.5">
 					{item.pantryStatus === "in_stock" && item.pantryItemId ? (
 						<>
 							<Button
 								variant="outline"
 								size="sm"
-								className="h-7 text-xs px-2 text-status-low"
+								className="h-9 px-3 text-xs text-status-low sm:h-7 sm:px-2"
 								disabled={isPending}
 								onClick={() => onSetStatus(item.pantryItemId as string, "low")}
 							>
@@ -128,7 +128,7 @@ export function InShopItemCard({
 							<Button
 								variant="outline"
 								size="sm"
-								className="h-7 text-xs px-2 text-status-out"
+								className="h-9 px-3 text-xs text-status-out sm:h-7 sm:px-2"
 								disabled={isPending}
 								onClick={() => onSetStatus(item.pantryItemId as string, "out")}
 							>
@@ -140,7 +140,7 @@ export function InShopItemCard({
 							size="sm"
 							variant={isBoughtJustNow ? "secondary" : "default"}
 							disabled={isPending}
-							className="h-7 text-xs px-2.5 gap-1"
+							className="h-9 gap-1 px-3 text-xs sm:h-7 sm:px-2.5"
 							onClick={() => onBuy(item)}
 						>
 							{isBoughtJustNow ? (

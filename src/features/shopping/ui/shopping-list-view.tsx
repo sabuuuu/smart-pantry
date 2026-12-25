@@ -206,7 +206,7 @@ function ShoppingItemRow({
 					className={cn(
 						"flex size-6 shrink-0 items-center justify-center squircle squircle-m15 border transition-colors",
 						item.isChecked
-							? "bg-status-have border-status-have text-content-inverted"
+							? "bg-status-have border-status-have text-surface-raised"
 							: "border-content/25 bg-surface-raised hover:border-brand",
 					)}
 				>
@@ -238,7 +238,7 @@ function ShoppingItemRow({
 				) : item.sourceRecipeTitle ? (
 					<Badge
 						tone="brand"
-						className="text-[11px] py-0.5 px-2 max-w-40 truncate"
+						className="max-w-28 truncate px-2 py-0.5 text-xs sm:max-w-40"
 					>
 						{t("shopping.reasonRecipe", { recipe: item.sourceRecipeTitle })}
 					</Badge>

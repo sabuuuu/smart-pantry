@@ -144,7 +144,7 @@ export function Navbar({
 									</Button>
 								</div>
 							) : (
-								<div className="md:hidden">
+								<div className="flex items-center gap-1 md:hidden">
 									<LocaleToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 									<ThemeToggle className="h-9 w-9 text-navbar-muted hover:text-navbar-fg hover:bg-navbar-fg/10" />
 								</div>

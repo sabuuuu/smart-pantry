@@ -25,7 +25,7 @@ export function AppShell({
 			{header ? <Navbar maxWidth="max-w-5xl">{header}</Navbar> : null}
 			<main
 				className={cn(
-					"mx-auto w-full max-w-5xl flex-1 px-4 sm:px-5 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+					"mx-auto w-full max-w-5xl flex-1 px-3.5 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-6",
 					className,
 				)}
 			>

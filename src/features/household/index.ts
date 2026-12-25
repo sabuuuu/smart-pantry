@@ -43,6 +43,15 @@ export {
 export type { HouseholdMemberSummary } from "./services/member-service";
 export type { EffectiveNotificationPreferences } from "./services/notification-preferences-service";
 export type { Ctx } from "./types";
+export {
+	HOUSEHOLD_VIEWS,
+	HouseholdBottomNav,
+	HouseholdDesktopTabs,
+	HouseholdMobileActions,
+	type HouseholdNavProps,
+	type HouseholdView,
+	isHouseholdView,
+} from "./ui/household-nav";
 export { HouseholdSwitcher } from "./ui/household-switcher";
 export { InvitePanel } from "./ui/invite-panel";
 export {

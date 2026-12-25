@@ -2,6 +2,7 @@ import type { MessageTree } from "../../types";
 
 export const pantry = {
 	title: "Pantry",
+	shortTitle: "Pantry",
 	allCollections: "All",
 	emptyTitle: "Your pantry is empty",
 	emptyBody: "Add items you have at home to track what you can cook.",
@@ -86,6 +87,7 @@ export const pantry = {
 	scannerAddProduct: "Add to pantry",
 	scannerUpdateStock: "Mark in stock",
 	consumeTitle: "Eat first",
+	consumeShortTitle: "Eat first",
 	consumeSubtitle: "Items that need to be eaten or cooked soon",
 	consumeEmptyTitle: "Nothing urgent to consume",
 	consumeEmptyBody:

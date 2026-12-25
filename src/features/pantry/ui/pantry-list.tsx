@@ -89,47 +89,65 @@ export function PantryList({
 	return (
 		<div className={`flex flex-col gap-4 ${className ?? ""}`}>
 			{/* Action & Filter Bar */}
-			<div className="flex items-center justify-between gap-2">
-				<div className="flex-1 min-w-0 flex items-center gap-1.5">
-					{collections.length > 0 ? (
+			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+				{collections.length > 0 ? (
+					<div className="-mx-3.5 flex min-w-0 flex-1 items-center gap-1.5 px-3.5 sm:mx-0 sm:px-0">
 						<CollectionChips
 							collections={collections}
 							selectedId={selectedCollectionId}
 							onSelect={setSelectedCollectionId}
-							className="flex-1 min-w-0"
+							className="min-w-0 flex-1"
 						/>
-					) : null}
-
+						<Button
+							variant="ghost"
+							size="icon"
+							className="hidden size-9 shrink-0 text-content-muted hover:text-content sm:inline-flex"
+							onClick={() => setIsManageCollectionsOpen(true)}
+							aria-label={t("pantry.manageCollections")}
+						>
+							<SlidersHorizontal className="size-4" />
+						</Button>
+					</div>
+				) : (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-8 w-8 p-0 shrink-0 text-content-muted hover:text-content"
+						size="icon"
+						className="hidden size-9 shrink-0 text-content-muted hover:text-content sm:inline-flex"
 						onClick={() => setIsManageCollectionsOpen(true)}
 						aria-label={t("pantry.manageCollections")}
 					>
-						<SlidersHorizontal className="size-3.5" />
+						<SlidersHorizontal className="size-4" />
 					</Button>
-				</div>
+				)}
 
-				<div className="flex items-center gap-1.5 shrink-0">
-					<Button
-						variant="outline"
-						size="sm"
-						className="h-9 w-9 p-0"
-						onClick={() => setIsScannerOpen(true)}
-						aria-label={t("pantry.scanBarcode")}
-					>
-						<ScanBarcode className="size-4" />
-					</Button>
+				<div className="flex shrink-0 items-center gap-2 sm:gap-1.5">
 					<Button
 						size="sm"
-						className="h-9 px-3 gap-1.5"
+						className="h-11 flex-1 gap-1.5 px-4 sm:h-9 sm:flex-none sm:px-3"
 						onClick={() => setIsQuickAddOpen(true)}
 					>
 						<Plus className="size-4" aria-hidden="true" />
-						<span className="text-xs font-semibold">
+						<span className="text-sm font-semibold sm:text-xs">
 							{t("pantry.quickAdd")}
 						</span>
+					</Button>
+					<Button
+						variant="outline"
+						size="icon"
+						className="h-11 w-11 shrink-0 sm:h-9 sm:w-9"
+						onClick={() => setIsScannerOpen(true)}
+						aria-label={t("pantry.scanBarcode")}
+					>
+						<ScanBarcode className="size-4.5 sm:size-4" />
+					</Button>
+					<Button
+						variant="outline"
+						size="icon"
+						className="h-11 w-11 shrink-0 sm:hidden"
+						onClick={() => setIsManageCollectionsOpen(true)}
+						aria-label={t("pantry.manageCollections")}
+					>
+						<SlidersHorizontal className="size-4.5" />
 					</Button>
 				</div>
 			</div>
