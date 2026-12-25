@@ -39,3 +39,21 @@ export type GetNotificationPreferencesInput = z.infer<
 export type UpdateNotificationPreferencesInput = z.infer<
 	typeof updateNotificationPreferencesSchema
 >;
+
+export const getMembersSchema = z.object({
+	householdId: z.uuid(),
+});
+
+export const updateMemberRoleSchema = z.object({
+	householdId: z.uuid(),
+	userId: z.uuid(),
+	role: z.enum(["admin", "member"]),
+});
+
+export const removeMemberSchema = z.object({
+	householdId: z.uuid(),
+	userId: z.uuid(),
+});
+
+export type UpdateMemberRoleInput = z.infer<typeof updateMemberRoleSchema>;
+export type RemoveMemberInput = z.infer<typeof removeMemberSchema>;

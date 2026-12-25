@@ -5,6 +5,13 @@ export {
 export { findNotificationPreferences } from "./db/notification-preferences-queries";
 export { requireHousehold } from "./server/require-household";
 export {
+	canChangeMemberRole,
+	canRemoveMember,
+	changeMemberRole,
+	listHouseholdMembers,
+	removeMember,
+} from "./services/member-service";
+export {
 	DEFAULT_NOTIFICATION_PREFERENCES,
 	getLocalDate,
 	isDigestDue,

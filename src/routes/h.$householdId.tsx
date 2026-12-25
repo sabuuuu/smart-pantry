@@ -277,7 +277,11 @@ function HouseholdPage() {
 				) : view === "shop" ? (
 					<InShopSearch householdId={householdId} />
 				) : (
-					<InvitePanel householdId={householdId} />
+					<InvitePanel
+						householdId={householdId}
+						currentRole={current?.role}
+						currentUserId={session.userId}
+					/>
 				)}
 			</div>
 

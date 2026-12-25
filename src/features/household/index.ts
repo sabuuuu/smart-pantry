@@ -5,6 +5,12 @@
  */
 
 export {
+	memberKeys,
+	useHouseholdMembers,
+	useRemoveMember,
+	useUpdateMemberRole,
+} from "./queries/use-members";
+export {
 	notificationPreferencesKeys,
 	useNotificationPreferences,
 	useUpdateNotificationPreferences,
@@ -24,11 +30,17 @@ export {
 	type Session,
 } from "./server/household-fns";
 export {
+	getMembersFn,
+	removeMemberFn,
+	updateMemberRoleFn,
+} from "./server/member-fns";
+export {
 	getNotificationPreferencesFn,
 	updateNotificationPreferencesFn,
 } from "./server/notification-preferences-fns";
 // Type only: the service imports the database, and a value export here pulled
 // the postgres driver into the browser bundle, where it crashes on load.
+export type { HouseholdMemberSummary } from "./services/member-service";
 export type { EffectiveNotificationPreferences } from "./services/notification-preferences-service";
 export type { Ctx } from "./types";
 export { HouseholdSwitcher } from "./ui/household-switcher";

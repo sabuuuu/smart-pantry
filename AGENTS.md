@@ -12,10 +12,8 @@ Before any task, in this order:
 
 1. Read this file fully.
 2. Open the doc(s) the routing table points to for the task at hand.
-3. Check `docs/PHASES.md` — confirm the task belongs to the **current phase**.
-   If it does not, say so and stop. Do not build ahead.
-4. Check `docs/COMPONENTS.md` before creating any component.
-5. Check `docs/DECISIONS.md` before proposing a different library or pattern.
+3. Check `docs/COMPONENTS.md` before creating any component.
+4. Check `docs/DECISIONS.md` before proposing a different library or pattern.
 
 If a task conflicts with a rule here, **stop and ask**. Do not silently deviate.
 
@@ -29,7 +27,6 @@ If a task conflicts with a rule here, **stop and ask**. Do not silently deviate.
 | Why does this app exist / what should it do | `docs/PRODUCT.md` |
 | Tables, columns, queries, readiness logic | `docs/DATA-MODEL.md` |
 | Any UI work | `docs/DESIGN-SYSTEM.md` + `docs/COMPONENTS.md` |
-| What to build next | `docs/PHASES.md` |
 | "Should we use X instead?" | `docs/DECISIONS.md` |
 
 ---
@@ -99,7 +96,6 @@ A task is not done until:
 - [ ] No file exceeds 300 lines
 - [ ] No new colour value outside the theme tokens
 - [ ] No user-facing string outside `shared/i18n/messages/`
-- [ ] The relevant checkbox in `docs/PHASES.md` is ticked
 - [ ] If a shared component was added, `docs/COMPONENTS.md` is updated
 
 ---

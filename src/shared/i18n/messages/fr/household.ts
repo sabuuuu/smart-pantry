@@ -53,4 +53,11 @@ export const household: Household = {
 	quietHoursEndLabel: "À",
 	savePreferences: "Enregistrer les préférences",
 	preferencesSaved: "Préférences de notification enregistrées",
+	membersTitle: "Membres",
+	memberFallback: "Membre du foyer",
+	you: "vous",
+	roleSelectLabel: "Rôle du membre",
+	removeMember: "Retirer le membre",
+	memberRoleUpdated: "Rôle mis à jour",
+	memberRemoved: "Membre retiré",
 };

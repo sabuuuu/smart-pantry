@@ -52,6 +52,13 @@ export const household = {
 	quietHoursEndLabel: "Until",
 	savePreferences: "Save preferences",
 	preferencesSaved: "Notification preferences saved",
+	membersTitle: "Members",
+	memberFallback: "Household member",
+	you: "you",
+	roleSelectLabel: "Member role",
+	removeMember: "Remove member",
+	memberRoleUpdated: "Member role updated",
+	memberRemoved: "Member removed",
 } satisfies MessageTree;
 
 export type Household = typeof household;

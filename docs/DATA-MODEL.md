@@ -1,9 +1,7 @@
 # Data model
 
 Drizzle schema lives in `src/db/schema/`, one file per group below, all
-re-exported from `index.ts`. **Every table here already exists** — the schema is
-defined up front (D13). A table existing is not permission to build the feature
-over it; `docs/PHASES.md` decides that.
+re-exported from `index.ts`.
 
 ## Enums
 

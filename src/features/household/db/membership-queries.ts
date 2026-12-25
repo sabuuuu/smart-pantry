@@ -1,6 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { type Executor, getDb } from "~/db/client";
-import { householdMembers, households, type MemberRole } from "~/db/schema";
+import {
+	householdMembers,
+	households,
+	type MemberRole,
+	profiles,
+} from "~/db/schema";
 import type { Ctx } from "../types";
 
 /**
@@ -60,4 +65,54 @@ export function findMembers(ctx: Ctx, exec: Executor = getDb()) {
 		.from(householdMembers)
 		.where(eq(householdMembers.householdId, ctx.householdId))
 		.orderBy(householdMembers.joinedAt);
+}
+
+export function findMembersWithProfile(ctx: Ctx, exec: Executor = getDb()) {
+	return exec
+		.select({
+			userId: householdMembers.userId,
+			displayName: profiles.displayName,
+			role: householdMembers.role,
+			joinedAt: householdMembers.joinedAt,
+		})
+		.from(householdMembers)
+		.innerJoin(profiles, eq(profiles.id, householdMembers.userId))
+		.where(eq(householdMembers.householdId, ctx.householdId))
+		.orderBy(householdMembers.joinedAt);
+}
+
+export async function updateMemberRole(
+	ctx: Ctx,
+	targetUserId: string,
+	role: MemberRole,
+	exec: Executor = getDb(),
+) {
+	const [updated] = await exec
+		.update(householdMembers)
+		.set({ role })
+		.where(
+			and(
+				eq(householdMembers.householdId, ctx.householdId),
+				eq(householdMembers.userId, targetUserId),
+			),
+		)
+		.returning();
+	return updated ?? null;
+}
+
+export async function deleteMembership(
+	ctx: Ctx,
+	targetUserId: string,
+	exec: Executor = getDb(),
+): Promise<boolean> {
+	const deleted = await exec
+		.delete(householdMembers)
+		.where(
+			and(
+				eq(householdMembers.householdId, ctx.householdId),
+				eq(householdMembers.userId, targetUserId),
+			),
+		)
+		.returning({ userId: householdMembers.userId });
+	return deleted.length > 0;
 }
