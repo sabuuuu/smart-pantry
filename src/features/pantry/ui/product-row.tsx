@@ -1,4 +1,4 @@
-import { PackageOpen, Tag } from "lucide-react";
+import { PackageOpen, Tag, Trash2 } from "lucide-react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
@@ -14,6 +14,7 @@ export type ProductRowProps = {
 	/** `opened` is the state being moved to, so a mistap can be walked back. */
 	onSetOpened: (itemId: string, opened: boolean) => void;
 	onManageCollections?: (productId: string, productName: string) => void;
+	onMarkWasted?: (itemId: string) => void;
 	isPending?: boolean;
 	className?: string;
 };
@@ -65,6 +66,7 @@ export function ProductRow({
 	onSetStatus,
 	onSetOpened,
 	onManageCollections,
+	onMarkWasted,
 	isPending,
 	className,
 }: ProductRowProps) {
@@ -181,6 +183,20 @@ export function ProductRow({
 				>
 					<PackageOpen aria-hidden="true" />
 				</Button>
+
+				{onMarkWasted ? (
+					<Button
+						variant="ghost"
+						size="icon"
+						title={t("pantry.markWasted")}
+						aria-label={t("pantry.markWasted")}
+						disabled={isPending}
+						onClick={() => onMarkWasted(item.id)}
+						className="size-9.5 shrink-0 text-content-muted hover:bg-status-expired-soft hover:text-status-expired"
+					>
+						<Trash2 aria-hidden="true" />
+					</Button>
+				) : null}
 			</div>
 
 			{/* Context under the controls: none of it is actionable, and the expiry

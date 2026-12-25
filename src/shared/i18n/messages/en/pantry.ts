@@ -102,6 +102,25 @@ export const pantry = {
 	expiredBadge: "Expired",
 	expiresInCompact: "{days}d",
 	expiredAgoCompact: "{days}d ago",
+	markWasted: "Mark wasted",
+	markedWasted: "Logged as wasted",
+	wasteTitle: "Waste statistics",
+	wasteSubtitle: "Track how much food gets finished vs thrown out",
+	wasteRange7: "7d",
+	wasteRange30: "30d",
+	wasteRange90: "90d",
+	wasteStatWasted: "Wasted",
+	wasteStatFinished: "Finished",
+	wasteStatRate: "Waste rate",
+	wasteStatBought: "Bought",
+	wasteTopProducts: "Most wasted products",
+	wasteTopCategories: "By category",
+	wasteRecent: "Recent wasted items",
+	wasteEmptyTitle: "No wasted items logged",
+	wasteEmptyBody:
+		"Tap the trash icon on an expired or spoiled item above to track waste.",
+	wasteCount: "{count}×",
+	wasteCategoryOther: "Other",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

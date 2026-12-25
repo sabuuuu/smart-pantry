@@ -17,7 +17,9 @@ import {
 	useOpenPantryItem,
 	useSetPantryItemStatus,
 } from "../queries/use-pantry";
+import { useMarkPantryItemWasted } from "../queries/use-waste-stats";
 import { ProductRow } from "./product-row";
+import { WasteStatsPanel } from "./waste-stats-panel";
 
 export type ConsumeSoonViewProps = {
 	householdId: string;
@@ -35,6 +37,7 @@ export function ConsumeSoonView({
 	const setStatusMutation = useSetPantryItemStatus();
 	const openItemMutation = useOpenPantryItem();
 	const closeItemMutation = useClosePantryItem();
+	const markWastedMutation = useMarkPantryItemWasted();
 
 	const items = expiringQuery.data ?? [];
 
@@ -71,10 +74,15 @@ export function ConsumeSoonView({
 		mutation.mutate({ householdId, itemId });
 	};
 
+	const handleMarkWasted = (itemId: string) => {
+		markWastedMutation.mutate({ householdId, itemId });
+	};
+
 	const isPending =
 		setStatusMutation.isPending ||
 		openItemMutation.isPending ||
-		closeItemMutation.isPending;
+		closeItemMutation.isPending ||
+		markWastedMutation.isPending;
 
 	return (
 		<div className={cn("flex flex-col gap-6", className)}>
@@ -134,6 +142,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
 								))}
@@ -160,6 +169,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
 								))}
@@ -186,6 +196,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
 								))}
@@ -221,6 +232,8 @@ export function ConsumeSoonView({
 					) : null}
 				</div>
 			)}
+
+			<WasteStatsPanel householdId={householdId} />
 		</div>
 	);
 }

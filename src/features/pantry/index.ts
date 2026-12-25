@@ -17,12 +17,21 @@ export {
 	useSetPantryItemStatus,
 } from "./queries/use-pantry";
 export {
+	useMarkPantryItemWasted,
+	useWasteStats,
+	wasteStatsKeys,
+} from "./queries/use-waste-stats";
+export {
 	type AddPantryItemInput,
 	addPantryItemSchema,
 	type GetExpiringPantryInput,
+	type GetWasteStatsInput,
 	getExpiringPantrySchema,
+	getWasteStatsSchema,
 	type ListPantryInput,
 	listPantrySchema,
+	type MarkPantryItemWastedInput,
+	markPantryItemWastedSchema,
 	type OpenPantryItemInput,
 	openPantryItemSchema,
 	type RemovePantryItemInput,
@@ -43,6 +52,10 @@ export {
 	setPantryItemStatusFn,
 } from "./server/pantry-fns";
 export {
+	getWasteStatsFn,
+	markPantryItemWastedFn,
+} from "./server/waste-fns";
+export {
 	type ComputeExpiryInput,
 	type ExpiryCategory,
 	getDaysUntilExpiry,
@@ -51,6 +64,7 @@ export {
 	isExpiringSoon,
 	type ShelfLifeConfig,
 } from "./services/expiry-service";
+export type { WasteStats } from "./services/waste-service";
 export type {
 	InShopItem,
 	PantryItem,
@@ -68,3 +82,7 @@ export { PantryList } from "./ui/pantry-list";
 export { ProductRow } from "./ui/product-row";
 export { QuickAddSheet, type QuickAddSheetProps } from "./ui/quick-add-sheet";
 export { ScannerSheet, type ScannerSheetProps } from "./ui/scanner-sheet";
+export {
+	WasteStatsPanel,
+	type WasteStatsPanelProps,
+} from "./ui/waste-stats-panel";

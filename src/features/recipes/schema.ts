@@ -77,6 +77,13 @@ export const importRecipeSchema = z.object({
 	url: z.string().trim().url(),
 });
 
+export const suggestPantryRecipesSchema = z.object({
+	householdId: z.string().uuid(),
+	maxMinutes: z.coerce.number().int().min(5).max(240).optional(),
+	prioritizeExpiring: z.boolean().optional().default(true),
+	locale: z.enum(["en", "fr"]).optional().default("en"),
+});
+
 export type CreateRecipeInput = z.infer<typeof createRecipeSchema>;
 export type ListRecipesInput = z.infer<typeof listRecipesSchema>;
 export type ToggleFavouriteRecipeInput = z.infer<
@@ -93,3 +100,6 @@ export type GetMissingForRecipeInput = z.infer<
 	typeof getMissingForRecipeSchema
 >;
 export type ImportRecipeInput = z.infer<typeof importRecipeSchema>;
+export type SuggestPantryRecipesInput = z.infer<
+	typeof suggestPantryRecipesSchema
+>;

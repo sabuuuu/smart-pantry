@@ -42,3 +42,6 @@ export class RateLimiter {
 
 /** Default recipe import limiter: 10 imports per minute per household. */
 export const recipeImportRateLimiter = new RateLimiter(10, 60_000);
+
+/** Generative pantry ideas limiter: 5 requests per minute per household. */
+export const pantryIdeasRateLimiter = new RateLimiter(5, 60_000);

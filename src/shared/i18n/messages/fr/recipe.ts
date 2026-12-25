@@ -114,4 +114,27 @@ export const recipe: Recipe = {
 	importErrorRateLimited:
 		"Trop de requêtes. Veuillez patienter un instant avant de réessayer.",
 	aliasLearned: "Équivalence enregistrée pour vos prochaines recettes",
+	ideasAction: "Cuisiner avec mon stock",
+	ideasTitle: "Que cuisiner avec ce que j'ai ?",
+	ideasDescription:
+		"Idées de plats générées par IA à partir des produits comestibles de votre garde-manger.",
+	ideasQuickOnly: "≤ 30 min",
+	ideasPrioritizeExpiring: "Produits bientôt périmés d'abord",
+	ideasGenerate: "Générer des idées",
+	ideasRegenerate: "Régénérer",
+	ideasGenerating: "Création de recettes…",
+	ideasUsedExpiring: "Anti-gaspi :",
+	ideasMissingExtras: "Extras optionnels :",
+	ideasSave: "Enregistrer",
+	ideasSaved: "Recette enregistrée",
+	ideasEmptyPrompt:
+		"Appuyez sur générer pour obtenir 3 idées de repas avec votre stock.",
+	ideasErrorNoStock:
+		"Ajoutez d'abord quelques produits comestibles à votre garde-manger.",
+	ideasErrorRateLimited:
+		"Trop de requêtes. Veuillez patienter une minute avant de réessayer.",
+	ideasErrorFailed:
+		"Impossible de générer des idées pour le moment. Réessayez bientôt.",
+	ideasPantryCount: "Basé sur {count} produit(s) en stock",
+	ideasExpiringCount: "{count} bientôt périmé(s)",
 };

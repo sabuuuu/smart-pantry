@@ -151,9 +151,10 @@ Goal: the app tells you before you have to ask.
 
 ## Backlog — not scheduled
 
-Waste statistics · "what can I cook with what I have?" (generative) ·
+- [x] Waste statistics (`consumption_log` tracking for `opened` / `finished` / `wasted`, rolling 7/30/90-day stats in `ConsumeSoonView`)
+- [x] "What can I cook with what I have?" (generative via OpenRouter, expiring-first prioritization, save to recipes from `TonightView`)
+
+Remaining (not started):
 smart collections (saved filters) · recipe folders (`collectionRecipes`) ·
 multi-household product sharing · unit-aware quantity tracking ·
 roles beyond owner/member
-
-Do not start any of these. Revisit after Phase 6.

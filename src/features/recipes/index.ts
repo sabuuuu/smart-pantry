@@ -2,6 +2,7 @@
  * The recipes feature's client-safe public surface (per D16).
  */
 
+export { useSuggestPantryRecipes } from "./queries/use-pantry-ideas";
 export { useImportRecipe } from "./queries/use-recipe-import";
 export {
 	recipeKeys,
@@ -26,11 +27,13 @@ export {
 	importRecipeSchema,
 	listRecipesSchema,
 	mapIngredientSchema,
+	type SuggestPantryRecipesInput,
 	suggestCandidatesSchema,
+	suggestPantryRecipesSchema,
 	toggleFavouriteRecipeSchema,
 	unmapIngredientSchema,
 } from "./schema";
-
+export { suggestPantryRecipesFn } from "./server/pantry-ideas-fns";
 export {
 	createRecipeFn,
 	deleteRecipeFn,
@@ -44,7 +47,10 @@ export {
 	unmapIngredientFn,
 } from "./server/recipe-fns";
 export { importRecipeFromUrlFn } from "./server/recipe-import-fns";
-
+export type {
+	GeneratedRecipeIdea,
+	SuggestPantryRecipesResult,
+} from "./services/pantry-ideas-service";
 export type {
 	CreateRecipeInput,
 	DeleteRecipeInput,
@@ -63,10 +69,10 @@ export type {
 	ToggleFavouriteRecipeInput,
 	UnmapIngredientInput,
 } from "./types";
-
 export { IngredientMappingModal } from "./ui/ingredient-mapping-modal";
 export { IngredientMappingRow } from "./ui/ingredient-mapping-row";
 export { MissingList } from "./ui/missing-list";
+export { PantryIdeasModal } from "./ui/pantry-ideas-modal";
 export { RecipeCard } from "./ui/recipe-card";
 export { RecipeEntryModal } from "./ui/recipe-entry-modal";
 export { RecipeImportModal } from "./ui/recipe-import-modal";

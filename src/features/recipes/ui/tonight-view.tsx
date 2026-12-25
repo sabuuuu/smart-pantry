@@ -1,4 +1,4 @@
-import { Clock, CookingPot, Sparkles, Sunrise } from "lucide-react";
+import { Clock, CookingPot, Sparkles, Sunrise, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { DigestModal } from "~/features/digest";
 import { useTranslation } from "~/shared/i18n";
@@ -13,6 +13,7 @@ import {
 } from "../queries/use-recipes";
 import type { RecipeReadinessItem } from "../types";
 import { MissingList } from "./missing-list";
+import { PantryIdeasModal } from "./pantry-ideas-modal";
 import { RecipeCard } from "./recipe-card";
 
 export type TonightViewProps = {
@@ -25,6 +26,7 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 	const [quickOnly, setQuickOnly] = useState(false);
 	const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
 	const [showDigest, setShowDigest] = useState(false);
+	const [showIdeas, setShowIdeas] = useState(false);
 
 	const { data: recipes = [], isLoading } = useHouseholdReadiness(householdId, {
 		maxMinutes: quickOnly ? 30 : undefined,
@@ -58,7 +60,16 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 					</p>
 				</div>
 
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
+					<Button
+						variant="default"
+						size="sm"
+						onClick={() => setShowIdeas(true)}
+						className="h-8 px-2.5 text-xs font-medium gap-1.5"
+					>
+						<Wand2 className="size-3.5" aria-hidden="true" />
+						<span>{t("recipe.ideasAction")}</span>
+					</Button>
 					<Button
 						variant="outline"
 						size="sm"
@@ -210,6 +221,11 @@ export function TonightView({ householdId, className }: TonightViewProps) {
 				householdId={householdId}
 				open={showDigest}
 				onOpenChange={setShowDigest}
+			/>
+			<PantryIdeasModal
+				householdId={householdId}
+				open={showIdeas}
+				onOpenChange={setShowIdeas}
 			/>
 		</div>
 	);

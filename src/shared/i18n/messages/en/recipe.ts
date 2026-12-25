@@ -108,6 +108,29 @@ export const recipe = {
 	importErrorRateLimited:
 		"Too many import requests. Please wait a moment and try again.",
 	aliasLearned: "Learned alias for future recipes",
+	ideasAction: "Cook with what I have",
+	ideasTitle: "What can I cook right now?",
+	ideasDescription:
+		"AI-generated meal ideas built from the edible items currently in your pantry.",
+	ideasQuickOnly: "≤ 30 min",
+	ideasPrioritizeExpiring: "Use expiring first",
+	ideasGenerate: "Generate ideas",
+	ideasRegenerate: "Generate again",
+	ideasGenerating: "Dreaming up recipes…",
+	ideasUsedExpiring: "Uses expiring:",
+	ideasMissingExtras: "Optional extras:",
+	ideasSave: "Save to recipes",
+	ideasSaved: "Saved to recipes",
+	ideasEmptyPrompt:
+		"Tap generate to get 3 practical meal ideas from what's in stock.",
+	ideasErrorNoStock:
+		"Add some edible items to your pantry first so we have ingredients to work with.",
+	ideasErrorRateLimited:
+		"Too many requests right now. Please wait a minute and try again.",
+	ideasErrorFailed:
+		"Could not generate ideas right now. Please try again in a moment.",
+	ideasPantryCount: "Using {count} in-stock item(s)",
+	ideasExpiringCount: "{count} expiring soon",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

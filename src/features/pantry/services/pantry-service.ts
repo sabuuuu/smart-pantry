@@ -12,6 +12,7 @@ import {
 	updatePantryItemStatus,
 	upsertPantryItem,
 } from "../db/pantry-queries";
+import { insertConsumptionEvent } from "../db/waste-queries";
 import type { AddPantryItemInput } from "../schema";
 import type { PantryItemDetail } from "../types";
 import {
@@ -106,16 +107,57 @@ export async function listExpiringPantry(
 
 /**
  * Updates stock status of an item (in_stock, low, out).
+ * Logs a `finished` consumption event when transitioning into `out`.
  */
 export async function setItemStatus(
 	ctx: Ctx,
 	itemId: string,
 	status: StockStatus,
 ) {
+	const existing = await findPantryItemById(ctx, itemId);
+	if (!existing) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
 	const updated = await updatePantryItemStatus(ctx, itemId, status);
 	if (!updated) {
 		throw new NotFoundError(`Pantry item ${itemId} not found`);
 	}
+
+	if (status === "out" && existing.item.status !== "out") {
+		await insertConsumptionEvent(ctx, {
+			productId: existing.item.productId,
+			event: "finished",
+			quantity: existing.item.quantity,
+			unit: existing.item.unit,
+		});
+	}
+
+	return updated;
+}
+
+/**
+ * Marks a pantry item as wasted: sets status to `out` and records a `wasted`
+ * consumption event so waste statistics reflect discarded items.
+ */
+export async function markItemWasted(ctx: Ctx, itemId: string) {
+	const existing = await findPantryItemById(ctx, itemId);
+	if (!existing) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
+	const updated = await updatePantryItemStatus(ctx, itemId, "out");
+	if (!updated) {
+		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
+	await insertConsumptionEvent(ctx, {
+		productId: existing.item.productId,
+		event: "wasted",
+		quantity: existing.item.quantity,
+		unit: existing.item.unit,
+	});
+
 	return updated;
 }
 
@@ -147,6 +189,15 @@ export async function openItem(ctx: Ctx, itemId: string, openedAt?: string) {
 	});
 	if (!updated) {
 		throw new NotFoundError(`Pantry item ${itemId} not found`);
+	}
+
+	if (!row.item.openedAt) {
+		await insertConsumptionEvent(ctx, {
+			productId: row.item.productId,
+			event: "opened",
+			quantity: row.item.quantity,
+			unit: row.item.unit,
+		});
 	}
 
 	return updated;
