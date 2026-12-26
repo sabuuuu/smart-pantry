@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNotify } from "~/shared/hooks/use-notify";
 import type { CreateCustomProductInput } from "../schema";
+import { suggestProductDefaultsFn } from "../server/product-defaults-fns";
 import {
 	createCustomProductFn,
 	getStaplesFn,
@@ -68,5 +69,16 @@ export function useCreateCustomProduct() {
 			queryClient.invalidateQueries({ queryKey: productKeys.all });
 		},
 		onError: (error) => notify.error(error),
+	});
+}
+
+export function useSuggestProductDefaults() {
+	return useMutation({
+		mutationFn: (input: {
+			householdId: string;
+			name: string;
+			brand?: string;
+			locale: "en" | "fr";
+		}) => suggestProductDefaultsFn({ data: input }),
 	});
 }

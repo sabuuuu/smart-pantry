@@ -193,4 +193,11 @@ export const pantry: Pantry = {
 	smartParseListening: "Écoute…",
 	smartParseError: "Impossible d'analyser ces articles pour le moment.",
 	smartParseAddAll: "Ajouter {count} article(s)",
+	autoFillDefaults: "Remplir auto",
+	autoFillRunning: "Suggestion…",
+	autoFillApplied: "Valeurs suggérées — vérifiez avant d'enregistrer",
+	autoFillError: "Impossible de suggérer les valeurs.",
+	customProductCategory: "Catégorie (optionnel)",
+	customProductUnit: "Unité par défaut (optionnel)",
+	customShelfLifeHint: "Conservation suggérée : {days}j",
 };

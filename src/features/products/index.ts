@@ -12,6 +12,7 @@ export {
 	useCreateCustomProduct,
 	useProductSearch,
 	useStaples,
+	useSuggestProductDefaults,
 } from "./queries/use-product-search";
 export {
 	productShareKeys,
@@ -34,6 +35,7 @@ export {
 	addFromBarcodeFn,
 	lookupBarcodeFn,
 } from "./server/barcode-fns";
+export { suggestProductDefaultsFn } from "./server/product-defaults-fns";
 export {
 	createCustomProductFn,
 	getStaplesFn,

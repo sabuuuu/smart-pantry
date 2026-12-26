@@ -1,10 +1,19 @@
-import { CalendarDays, Clock, Plus, ShoppingCart, X } from "lucide-react";
+import {
+	CalendarDays,
+	Clock,
+	Plus,
+	ShoppingCart,
+	Sparkles,
+	X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import {
 	useAddMealPlan,
+	useFillWeekPlan,
 	useMealPlans,
 	useRemoveMealPlan,
 } from "../queries/use-meal-plans";
@@ -46,6 +55,31 @@ export function MealPlanView({
 	const { data: recipes = [] } = useRecipes(householdId);
 	const addPlan = useAddMealPlan();
 	const removePlan = useRemoveMealPlan();
+	const fillWeek = useFillWeekPlan();
+
+	const handleFillWeek = () => {
+		fillWeek.mutate(
+			{ householdId, weekDates, locale },
+			{
+				onSuccess: (res) => {
+					if (!res.ok) {
+						if (res.errorCode === "week_full") {
+							toast(t("recipe.fillWeekFull"));
+						} else if (res.errorCode === "no_recipes") {
+							toast(t("recipe.mealPlanNoRecipes"));
+						} else {
+							toast.error(t("recipe.fillWeekError"));
+						}
+						return;
+					}
+					toast.success(
+						t("recipe.fillWeekApplied", { count: String(res.addedCount) }),
+					);
+				},
+				onError: () => toast.error(t("recipe.fillWeekError")),
+			},
+		);
+	};
 
 	const [pickingDate, setPickingDate] = useState<string | null>(null);
 
@@ -80,17 +114,35 @@ export function MealPlanView({
 					</p>
 				</div>
 
-				{onAddWeekMissing && uniqueRecipeIds.length > 0 ? (
-					<Button
-						size="sm"
-						className="h-10 gap-1.5 sm:h-9"
-						loading={isAddingMissing}
-						onClick={() => onAddWeekMissing(uniqueRecipeIds)}
-					>
-						<ShoppingCart className="size-4" aria-hidden="true" />
-						<span>{t("recipe.mealPlanAddMissing")}</span>
-					</Button>
-				) : null}
+				<div className="flex flex-wrap items-center gap-2">
+					{recipes.length > 0 ? (
+						<Button
+							size="sm"
+							variant="secondary"
+							className="h-10 gap-1.5 sm:h-9"
+							loading={fillWeek.isPending}
+							onClick={handleFillWeek}
+						>
+							<Sparkles className="size-4" aria-hidden="true" />
+							<span>
+								{fillWeek.isPending
+									? t("recipe.fillWeekRunning")
+									: t("recipe.fillWeekAction")}
+							</span>
+						</Button>
+					) : null}
+					{onAddWeekMissing && uniqueRecipeIds.length > 0 ? (
+						<Button
+							size="sm"
+							className="h-10 gap-1.5 sm:h-9"
+							loading={isAddingMissing}
+							onClick={() => onAddWeekMissing(uniqueRecipeIds)}
+						>
+							<ShoppingCart className="size-4" aria-hidden="true" />
+							<span>{t("recipe.mealPlanAddMissing")}</span>
+						</Button>
+					) : null}
+				</div>
 			</div>
 
 			{isLoading ? (

@@ -1,12 +1,43 @@
 # Smart Pantry
 
-Household inventory and *"Can I cook this tonight?"* — mobile-first, offline-first.
+Household inventory and *"Can I cook this tonight, or do I stop at the shop on the way home?"* — mobile-first, offline-first, bilingual (EN / FR).
+
+## Screenshots
+
+### Desktop (Light & Dark)
+
+| Light | Dark |
+| --- | --- |
+| ![Smart Pantry landing page in light mode](docs/screenshots/landing-desktop.png) | ![Smart Pantry landing page in dark mode](docs/screenshots/landing-dark.png) |
+
+### Mobile (`390×844`)
+
+| English | French | Sign in |
+| --- | --- | --- |
+| ![Smart Pantry mobile home in English](docs/screenshots/landing-mobile.png) | ![Smart Pantry mobile home in French](docs/screenshots/landing-mobile-fr.png) | ![Smart Pantry mobile login screen](docs/screenshots/login-mobile.png) |
+
+## Features
+
+- **Pantry & expiry tracking** — Status-first stock switch (`In stock` / `Low` / `Out`), optional unit-aware quantities, inline editing for storage location and expiry dates (with `+3d` / `+7d` / `+30d` chips), opened/sealed date rollback, instant search/filter/sort, and barcode scanning (native `BarcodeDetector` + `@zxing/browser` + OpenFoodFacts).
+- **Eat first & waste stats** — Prioritized expired/urgent view with rolling 7/30/90-day waste statistics and one-tap **Undo** on waste actions (restores status and removes the `consumption_log` entry).
+- **Tonight, recipes & weekly meal plan** — Ready / almost / missing verdicts with serving scaling, full recipe editing (preserving ingredient mappings), recipe folders, **I cooked this** batched pantry updates, and a 7-day meal planner with one-tap sync of missing items to the shopping list.
+- **Shopping list & in-shop mode** — Offline-persisted checklist grouped by flat list, storage location (aisle proxy), or category; marking pantry items `Out` offers a one-tap **Add to list** toast action.
+- **AI assistance (Anthropic Messages API, D27)**
+  - Receipt / fridge photo → bulk pantry add with client-side image resize & review sheet
+  - Natural-language / voice quick parsing (Web Speech API) for pantry and shopping lists
+  - Generative **"What can I cook with what I have?"** meal ideas prioritizing expiring items
+  - Batch ingredient auto-mapping (allow-listed, high-confidence only)
+  - Missing-ingredient substitutions grounded in current pantry stock
+  - Recipe import from URL (JSON-LD + LLM fallback) or pasted social captions/notes
+  - **Fill my week** AI meal planner and **Auto-fill defaults** for custom products
+- **Mobile-first PWA & collaboration** — Fixed bottom thumb-zone tab bar, safe-area insets, IndexedDB cache persistence, service worker, multi-household workspaces with role management (`owner` / `admin` / `member`), smart collections, custom product sharing, and Telegram morning digest with quiet hours.
 
 ## Stack
 
 TanStack Start (Vite) · React 19 · TypeScript strict · Tailwind v4 · shadcn/ui ·
 TanStack Query (persisted to IndexedDB) · Zod · Drizzle ORM · PostgreSQL (Neon) ·
-Neon Auth (Managed Better Auth: email + password, Google OAuth) · Biome · Vitest · Playwright · pnpm
+Neon Auth (Managed Better Auth: email + password, Google OAuth) · Anthropic Messages API ·
+Biome · Vitest · Playwright · pnpm
 
 ## Local setup
 
@@ -31,7 +62,7 @@ Optional Telegram digest webhook registration (once per deployment URL):
 - `pnpm typecheck` — TypeScript check
 - `pnpm lint` — Biome lint & format check (`pnpm format` to fix)
 - `pnpm test` — Vitest unit tests (no DB required; `*.db.test.ts` runs only when `TEST_DATABASE_URL` is set)
-- `pnpm test:e2e` — Playwright smoke test
+- `pnpm test:e2e` — Playwright smoke & `390×844` mobile suites (`e2e/smoke.spec.ts`, `e2e/mobile.spec.ts`)
 - `pnpm build` — Production build
 
 ## Documentation

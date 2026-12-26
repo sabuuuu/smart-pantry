@@ -3,6 +3,10 @@ import { z } from "zod";
 import { requireHousehold } from "~/features/household/server";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
+	type FillWeekResult,
+	fillWeekMealPlan,
+} from "../services/meal-plan-ai-service";
+import {
 	addMealPlan,
 	listMealPlans,
 	removeMealPlan,
@@ -27,6 +31,12 @@ export const removeMealPlanSchema = z.object({
 	entryId: z.string().uuid(),
 });
 
+export const fillWeekPlanSchema = z.object({
+	householdId: z.string().uuid(),
+	weekDates: z.array(isoDate).length(7),
+	locale: z.enum(["en", "fr"]).optional().default("en"),
+});
+
 export const getMealPlansFn = createServerFn({ method: "GET" })
 	.middleware([appErrorMiddleware])
 	.validator((data: unknown) => listMealPlansSchema.parse(data))
@@ -49,4 +59,12 @@ export const removeMealPlanFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
 		return removeMealPlan(ctx, data.entryId);
+	});
+
+export const fillWeekPlanFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => fillWeekPlanSchema.parse(data))
+	.handler(async ({ data }): Promise<FillWeekResult> => {
+		const ctx = await requireHousehold(data.householdId);
+		return fillWeekMealPlan(ctx, data.weekDates, data.locale);
 	});

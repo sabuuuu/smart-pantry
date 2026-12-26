@@ -177,6 +177,11 @@ export const recipe = {
 	importTextPlaceholder: "Paste an Instagram, TikTok, or WhatsApp recipe here…",
 	importTextHint:
 		"Works great for social captions, screenshots copied as text, or messy notes.",
+	fillWeekAction: "Fill my week",
+	fillWeekRunning: "Planning…",
+	fillWeekApplied: "Planned {count} dinner(s)",
+	fillWeekFull: "Every day already has a meal planned.",
+	fillWeekError: "Could not auto-fill the week right now.",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

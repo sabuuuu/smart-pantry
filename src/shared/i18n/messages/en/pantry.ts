@@ -192,6 +192,13 @@ export const pantry = {
 	smartParseListening: "Listening…",
 	smartParseError: "Could not parse those items right now.",
 	smartParseAddAll: "Add {count} parsed item(s)",
+	autoFillDefaults: "Auto-fill defaults",
+	autoFillRunning: "Suggesting…",
+	autoFillApplied: "Defaults suggested — review before saving",
+	autoFillError: "Could not suggest defaults right now.",
+	customProductCategory: "Category (optional)",
+	customProductUnit: "Default unit (optional)",
+	customShelfLifeHint: "Suggested shelf life: {days}d",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

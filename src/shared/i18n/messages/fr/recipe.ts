@@ -184,4 +184,9 @@ export const recipe: Recipe = {
 		"Collez ici une recette Instagram, TikTok ou WhatsApp…",
 	importTextHint:
 		"Idéal pour les légendes de réseaux sociaux ou vos notes en vrac.",
+	fillWeekAction: "Remplir ma semaine",
+	fillWeekRunning: "Planification…",
+	fillWeekApplied: "{count} repas planifié(s)",
+	fillWeekFull: "Chaque jour a déjà un repas prévu.",
+	fillWeekError: "Impossible de planifier la semaine pour le moment.",
 };

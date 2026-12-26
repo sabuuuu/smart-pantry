@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNotify } from "~/shared/hooks/use-notify";
 import {
 	addMealPlanFn,
+	fillWeekPlanFn,
 	getMealPlansFn,
 	removeMealPlanFn,
 } from "../server/meal-plan-fns";
@@ -54,5 +55,20 @@ export function useRemoveMealPlan() {
 			queryClient.invalidateQueries({ queryKey: mealPlanKeys.all });
 		},
 		onError: (error) => notify.error(error),
+	});
+}
+
+export function useFillWeekPlan() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: {
+			householdId: string;
+			weekDates: string[];
+			locale: "en" | "fr";
+		}) => fillWeekPlanFn({ data: input }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: mealPlanKeys.all });
+		},
 	});
 }
