@@ -1,4 +1,4 @@
-import { PackageOpen, Scale, Share2, Tag, Trash2 } from "lucide-react";
+import { PackageOpen, Pencil, Share2, Tag, Trash2 } from "lucide-react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import { useTranslation } from "~/shared/i18n";
 import { formatQuantity } from "~/shared/lib/units";
@@ -140,16 +140,18 @@ export function ProductRow({
 				<Button
 					variant="ghost"
 					size="icon"
-					title={t("pantry.quantityTitle")}
-					aria-label={t("pantry.quantityTitle")}
+					title={t("pantry.editItemTitle")}
+					aria-label={t("pantry.editItemTitle")}
 					disabled={isPending}
 					onClick={() => onEditQuantity(item)}
 					className={cn(
 						"size-10 shrink-0 hover:bg-brand-muted hover:text-brand sm:size-9.5",
-						formattedQty ? "text-brand" : "text-content-muted",
+						formattedQty || item.expiresAt
+							? "text-brand"
+							: "text-content-muted",
 					)}
 				>
-					<Scale aria-hidden="true" />
+					<Pencil aria-hidden="true" />
 				</Button>
 			) : null}
 

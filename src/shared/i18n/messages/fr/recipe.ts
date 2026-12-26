@@ -143,4 +143,12 @@ export const recipe: Recipe = {
 	emptyFolderBody: "Assignez des recettes à ce dossier avec l'icône dossier.",
 	quantityEnough: "Suffisant",
 	quantityShort: "Manque {amount}",
+	cookedAction: "J'ai cuisiné ça",
+	cookedTitle: "Mettre à jour le stock",
+	cookedHint: "Ajustez ce que vous avez utilisé puis validez.",
+	cookedKeep: "Garder",
+	cookedDeduct: "−{amount}",
+	cookedApply: "Mettre à jour",
+	cookedNone: "Aucun ingrédient en stock à mettre à jour.",
+	cookedCancel: "Retour",
 };

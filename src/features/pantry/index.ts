@@ -9,12 +9,14 @@ export {
 export {
 	pantryKeys,
 	useAddPantryItem,
+	useApplyCookedChanges,
 	useClosePantryItem,
 	useInShopSearch,
 	useOpenPantryItem,
 	usePantry,
 	useRemovePantryItem,
 	useSetPantryItemStatus,
+	useUpdatePantryItemDetails,
 	useUpdatePantryItemQuantity,
 } from "./queries/use-pantry";
 export {
@@ -24,7 +26,11 @@ export {
 } from "./queries/use-waste-stats";
 export {
 	type AddPantryItemInput,
+	type ApplyCookedChangesInput,
 	addPantryItemSchema,
+	applyCookedChangesSchema,
+	type CookedItemChange,
+	cookedItemChangeSchema,
 	type GetExpiringPantryInput,
 	type GetWasteStatsInput,
 	getExpiringPantrySchema,
@@ -41,11 +47,14 @@ export {
 	type SetPantryItemStatusInput,
 	searchInShopSchema,
 	setPantryItemStatusSchema,
+	type UpdatePantryItemDetailsInput,
 	type UpdatePantryItemQuantityInput,
+	updatePantryItemDetailsSchema,
 	updatePantryItemQuantitySchema,
 } from "./schema";
 export {
 	addPantryItemFn,
+	applyCookedChangesFn,
 	closePantryItemFn,
 	getExpiringPantryFn,
 	getPantryFn,
@@ -53,6 +62,7 @@ export {
 	removePantryItemFn,
 	searchInShopFn,
 	setPantryItemStatusFn,
+	updatePantryItemDetailsFn,
 	updatePantryItemQuantityFn,
 } from "./server/pantry-fns";
 export {

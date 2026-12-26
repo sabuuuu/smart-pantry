@@ -62,6 +62,39 @@ export const updatePantryItemQuantitySchema = z.object({
 	unit: z.string().trim().max(20).nullable(),
 });
 
+export const updatePantryItemDetailsSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+	location: z.enum(["pantry", "fridge", "freezer", "counter"]),
+	expiresAt: z
+		.string()
+		.regex(/^\d{4}-\d{2}-\d{2}$/)
+		.nullable(),
+	quantity: z
+		.string()
+		.trim()
+		.regex(/^\d+(?:[.,]\d{1,2})?$/)
+		.nullable(),
+	unit: z.string().trim().max(20).nullable(),
+});
+
+export const cookedItemChangeSchema = z.object({
+	itemId: z.string().uuid(),
+	status: z.enum(["in_stock", "low", "out"]),
+	quantity: z
+		.string()
+		.trim()
+		.regex(/^\d+(?:[.,]\d{1,2})?$/)
+		.nullable()
+		.optional(),
+	unit: z.string().trim().max(20).nullable().optional(),
+});
+
+export const applyCookedChangesSchema = z.object({
+	householdId: z.string().uuid(),
+	changes: z.array(cookedItemChangeSchema).min(1).max(50),
+});
+
 export const markPantryItemWastedSchema = z.object({
 	householdId: z.string().uuid(),
 	itemId: z.string().uuid(),
@@ -94,6 +127,11 @@ export type RemovePantryItemInput = z.infer<typeof removePantryItemSchema>;
 export type UpdatePantryItemQuantityInput = z.infer<
 	typeof updatePantryItemQuantitySchema
 >;
+export type UpdatePantryItemDetailsInput = z.infer<
+	typeof updatePantryItemDetailsSchema
+>;
+export type CookedItemChange = z.infer<typeof cookedItemChangeSchema>;
+export type ApplyCookedChangesInput = z.infer<typeof applyCookedChangesSchema>;
 export type MarkPantryItemWastedInput = z.infer<
 	typeof markPantryItemWastedSchema
 >;

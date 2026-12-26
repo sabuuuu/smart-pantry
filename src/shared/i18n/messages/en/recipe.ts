@@ -137,6 +137,14 @@ export const recipe = {
 	emptyFolderBody: "Assign recipes to this folder using the folder icon.",
 	quantityEnough: "Enough",
 	quantityShort: "Short {amount}",
+	cookedAction: "I cooked this",
+	cookedTitle: "Update pantry after cooking",
+	cookedHint: "Adjust what you used, then tap once to save.",
+	cookedKeep: "Keep",
+	cookedDeduct: "−{amount}",
+	cookedApply: "Update pantry",
+	cookedNone: "No matched in-stock ingredients to update.",
+	cookedCancel: "Back",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

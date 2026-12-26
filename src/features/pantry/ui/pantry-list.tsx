@@ -7,13 +7,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
-import {
-	AssignCollectionDialog,
-	CollectionChips,
-	ManageCollectionsDialog,
-	useCollections,
-} from "~/features/collections";
-import { ShareProductDialog } from "~/features/products";
+import { CollectionChips, useCollections } from "~/features/collections";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
@@ -24,16 +18,28 @@ import {
 	usePantry,
 	useSetPantryItemStatus,
 } from "../queries/use-pantry";
+import {
+	filterAndSortPantry,
+	hasActivePantryFilter,
+	type PantryFilterOptions,
+} from "../services/pantry-filter";
 import type { PantryItemDetail } from "../types";
+import { PantryFilterBar } from "./pantry-filter-bar";
+import { PantryModals } from "./pantry-modals";
 import { ProductRow } from "./product-row";
-import { QuantityModal } from "./quantity-modal";
-import { QuickAddSheet } from "./quick-add-sheet";
-import { ScannerSheet } from "./scanner-sheet";
+
+const DEFAULT_FILTERS: PantryFilterOptions = {
+	query: "",
+	location: "all",
+	status: "all",
+	sortBy: "name",
+};
 
 export type PantryListProps = {
 	householdId: string;
 	households?: Array<{ id: string; name: string }>;
 	onNavigateToConsume?: () => void;
+	onItemMarkedOut?: (item: PantryItemDetail) => void;
 	className?: string;
 };
 
@@ -41,12 +47,14 @@ export function PantryList({
 	householdId,
 	households = [],
 	onNavigateToConsume,
+	onItemMarkedOut,
 	className,
 }: PantryListProps) {
 	const { t } = useTranslation();
 	const [selectedCollectionId, setSelectedCollectionId] = useState<
 		string | undefined
 	>(undefined);
+	const [filters, setFilters] = useState<PantryFilterOptions>(DEFAULT_FILTERS);
 	const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
 	const [isScannerOpen, setIsScannerOpen] = useState(false);
 	const [isManageCollectionsOpen, setIsManageCollectionsOpen] = useState(false);
@@ -65,20 +73,32 @@ export function PantryList({
 	const collectionsQuery = useCollections(householdId);
 	const pantryQuery = usePantry(householdId, selectedCollectionId);
 	const expiringQuery = useExpiringPantry(householdId, 3);
-	const setStatusMutation = useSetPantryItemStatus();
+	const setStatusMutation = useSetPantryItemStatus({
+		suppressOutToast: Boolean(onItemMarkedOut),
+	});
 	const openItemMutation = useOpenPantryItem();
 	const closeItemMutation = useClosePantryItem();
 
 	const collections = collectionsQuery.data ?? [];
-	const items = pantryQuery.data ?? [];
+	const rawItems = pantryQuery.data ?? [];
+	const items = filterAndSortPantry(rawItems, filters);
+	const filtersActive = hasActivePantryFilter(filters);
 	const urgentCount = expiringQuery.data?.length ?? 0;
 
 	const handleSetStatus = (itemId: string, status: StockStatus) => {
-		setStatusMutation.mutate({
-			householdId,
-			itemId,
-			status,
-		});
+		const target = rawItems.find((row) => row.id === itemId);
+		const transitionedToOut =
+			status === "out" && target && target.status !== "out";
+		setStatusMutation.mutate(
+			{ householdId, itemId, status },
+			{
+				onSuccess: () => {
+					if (transitionedToOut && target && onItemMarkedOut) {
+						onItemMarkedOut(target);
+					}
+				},
+			},
+		);
 	};
 
 	const handleSetOpened = (itemId: string, opened: boolean) => {
@@ -152,6 +172,15 @@ export function PantryList({
 				</div>
 			</div>
 
+			{/* Search, filter & sort */}
+			{rawItems.length > 0 ? (
+				<PantryFilterBar
+					value={filters}
+					onChange={setFilters}
+					onReset={() => setFilters(DEFAULT_FILTERS)}
+				/>
+			) : null}
+
 			{/* Urgent Expiry Nudge Banner */}
 			{urgentCount > 0 ? (
 				<div className="flex items-center justify-between gap-3 p-3 squircle squircle-m18 bg-status-low-soft text-status-low border border-status-low/20">
@@ -181,7 +210,7 @@ export function PantryList({
 					<div className="h-16 squircle squircle-m3 bg-surface-sunken animate-pulse" />
 					<div className="h-16 squircle squircle-m3 bg-surface-sunken animate-pulse" />
 				</div>
-			) : items.length === 0 ? (
+			) : rawItems.length === 0 ? (
 				<EmptyState
 					icon={Package}
 					title={
@@ -198,6 +227,20 @@ export function PantryList({
 						<Button onClick={() => setIsQuickAddOpen(true)} className="gap-2">
 							<Plus className="size-4" aria-hidden="true" />
 							{t("pantry.quickAdd")}
+						</Button>
+					}
+				/>
+			) : items.length === 0 && filtersActive ? (
+				<EmptyState
+					icon={Package}
+					title={t("pantry.emptyFilteredTitle")}
+					body={t("pantry.emptyFilteredBody")}
+					action={
+						<Button
+							variant="outline"
+							onClick={() => setFilters(DEFAULT_FILTERS)}
+						>
+							{t("pantry.clearFilters")}
 						</Button>
 					}
 				/>
@@ -229,53 +272,22 @@ export function PantryList({
 				</div>
 			)}
 
-			<QuickAddSheet
+			<PantryModals
 				householdId={householdId}
-				isOpen={isQuickAddOpen}
-				onClose={() => setIsQuickAddOpen(false)}
+				otherHouseholds={otherHouseholds}
+				isQuickAddOpen={isQuickAddOpen}
+				onCloseQuickAdd={() => setIsQuickAddOpen(false)}
+				isScannerOpen={isScannerOpen}
+				onCloseScanner={() => setIsScannerOpen(false)}
+				isManageCollectionsOpen={isManageCollectionsOpen}
+				onCloseManageCollections={() => setIsManageCollectionsOpen(false)}
+				assigningProduct={assigningProduct}
+				onCloseAssigningProduct={() => setAssigningProduct(null)}
+				editingItem={editingQuantityItem}
+				onCloseEditingItem={() => setEditingQuantityItem(null)}
+				sharingProduct={sharingProduct}
+				onCloseSharingProduct={() => setSharingProduct(null)}
 			/>
-
-			<ScannerSheet
-				householdId={householdId}
-				isOpen={isScannerOpen}
-				onClose={() => setIsScannerOpen(false)}
-			/>
-
-			<ManageCollectionsDialog
-				householdId={householdId}
-				isOpen={isManageCollectionsOpen}
-				onClose={() => setIsManageCollectionsOpen(false)}
-			/>
-
-			{assigningProduct ? (
-				<AssignCollectionDialog
-					householdId={householdId}
-					productId={assigningProduct.id}
-					productName={assigningProduct.name}
-					isOpen={true}
-					onClose={() => setAssigningProduct(null)}
-				/>
-			) : null}
-
-			{editingQuantityItem ? (
-				<QuantityModal
-					householdId={householdId}
-					item={editingQuantityItem}
-					isOpen={true}
-					onClose={() => setEditingQuantityItem(null)}
-				/>
-			) : null}
-
-			{sharingProduct ? (
-				<ShareProductDialog
-					householdId={householdId}
-					productId={sharingProduct.id}
-					productName={sharingProduct.name}
-					otherHouseholds={otherHouseholds}
-					isOpen={true}
-					onClose={() => setSharingProduct(null)}
-				/>
-			) : null}
 		</div>
 	);
 }

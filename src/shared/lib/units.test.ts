@@ -4,6 +4,7 @@ import {
 	convertQuantity,
 	formatQuantity,
 	parseQuantity,
+	subtractQuantities,
 } from "./units";
 
 describe("parseQuantity", () => {
@@ -89,5 +90,58 @@ describe("compareQuantities", () => {
 				needUnit: "g",
 			}),
 		).toEqual({ status: "unknown" });
+	});
+});
+
+describe("subtractQuantities", () => {
+	it("subtracts across compatible units and clamps at 0", () => {
+		expect(
+			subtractQuantities({
+				haveQuantity: "1",
+				haveUnit: "kg",
+				needQuantity: "250",
+				needUnit: "g",
+			}),
+		).toEqual({ remaining: 0.75, remainingText: "0.75", unit: "kg" });
+
+		expect(
+			subtractQuantities({
+				haveQuantity: "150",
+				haveUnit: "g",
+				needQuantity: "300",
+				needUnit: "g",
+			}),
+		).toEqual({ remaining: 0, remainingText: "0", unit: "g" });
+	});
+
+	it("returns null when quantities are missing or dimensions differ", () => {
+		expect(
+			subtractQuantities({
+				haveQuantity: null,
+				haveUnit: "g",
+				needQuantity: "200",
+				needUnit: "g",
+			}),
+		).toBeNull();
+
+		expect(
+			subtractQuantities({
+				haveQuantity: "2",
+				haveUnit: "pcs",
+				needQuantity: "100",
+				needUnit: "g",
+			}),
+		).toBeNull();
+	});
+
+	it("subtracts unitless quantities when both omit units", () => {
+		expect(
+			subtractQuantities({
+				haveQuantity: "5",
+				haveUnit: null,
+				needQuantity: "2",
+				needUnit: null,
+			}),
+		).toEqual({ remaining: 3, remainingText: "3", unit: null });
 	});
 });

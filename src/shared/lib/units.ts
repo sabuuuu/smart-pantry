@@ -191,3 +191,43 @@ export function compareQuantities(params: {
 		unit: base.unit,
 	};
 }
+
+export type SubtractResult = {
+	remaining: number;
+	remainingText: string;
+	unit: string | null;
+};
+
+/**
+ * Subtracts a recipe ingredient's required quantity from pantry stock across
+ * compatible units, clamped at 0. Returns `null` when either quantity is missing
+ * or units belong to different dimensions.
+ */
+export function subtractQuantities(params: {
+	haveQuantity: string | number | null | undefined;
+	haveUnit: string | null | undefined;
+	needQuantity: string | number | null | undefined;
+	needUnit: string | null | undefined;
+}): SubtractResult | null {
+	const have = parseQuantity(params.haveQuantity);
+	const need = parseQuantity(params.needQuantity);
+	if (have === null || need === null) return null;
+
+	const haveTrimmedUnit = params.haveUnit?.trim() || null;
+	const needTrimmedUnit = params.needUnit?.trim() || null;
+
+	if (!haveTrimmedUnit && !needTrimmedUnit) {
+		const remaining = Math.max(0, roundQuantity(have - need));
+		return { remaining, remainingText: String(remaining), unit: null };
+	}
+
+	const needInHave = convertQuantity(need, needTrimmedUnit, haveTrimmedUnit);
+	if (needInHave === null) return null;
+
+	const remaining = Math.max(0, roundQuantity(have - needInHave));
+	return {
+		remaining,
+		remainingText: String(remaining),
+		unit: haveTrimmedUnit,
+	};
+}

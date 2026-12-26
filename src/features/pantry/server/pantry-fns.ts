@@ -3,6 +3,7 @@ import { requireHousehold } from "~/features/household/server";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
 	addPantryItemSchema,
+	applyCookedChangesSchema,
 	closePantryItemSchema,
 	getExpiringPantrySchema,
 	listPantrySchema,
@@ -10,8 +11,13 @@ import {
 	removePantryItemSchema,
 	searchInShopSchema,
 	setPantryItemStatusSchema,
+	updatePantryItemDetailsSchema,
 	updatePantryItemQuantitySchema,
 } from "../schema";
+import {
+	applyCookedChanges,
+	updateItemDetails,
+} from "../services/pantry-item-service";
 import {
 	addPantryItem,
 	closeItem,
@@ -70,6 +76,33 @@ export const updatePantryItemQuantityFn = createServerFn({ method: "POST" })
 			createdAt: updated.createdAt.toISOString(),
 			updatedAt: updated.updatedAt.toISOString(),
 		};
+	});
+
+export const updatePantryItemDetailsFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => updatePantryItemDetailsSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		const updated = await updateItemDetails(ctx, {
+			itemId: data.itemId,
+			location: data.location,
+			expiresAt: data.expiresAt,
+			quantity: data.quantity,
+			unit: data.unit,
+		});
+		return {
+			...updated,
+			createdAt: updated.createdAt.toISOString(),
+			updatedAt: updated.updatedAt.toISOString(),
+		};
+	});
+
+export const applyCookedChangesFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => applyCookedChangesSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		return applyCookedChanges(ctx, data.changes);
 	});
 
 export const openPantryItemFn = createServerFn({ method: "POST" })

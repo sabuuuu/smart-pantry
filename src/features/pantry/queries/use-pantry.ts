@@ -9,18 +9,22 @@ import type { ProductKind } from "~/db/schema/products.ts";
 import { useNotify } from "~/shared/hooks/use-notify";
 import type {
 	AddPantryItemInput,
+	ApplyCookedChangesInput,
 	ClosePantryItemInput,
 	RemovePantryItemInput,
+	UpdatePantryItemDetailsInput,
 	UpdatePantryItemQuantityInput,
 } from "../schema";
 import {
 	addPantryItemFn,
+	applyCookedChangesFn,
 	closePantryItemFn,
 	getPantryFn,
 	openPantryItemFn,
 	removePantryItemFn,
 	searchInShopFn,
 	setPantryItemStatusFn,
+	updatePantryItemDetailsFn,
 	updatePantryItemQuantityFn,
 } from "../server/pantry-fns";
 import type { PantryItemDetail } from "../types";
@@ -93,7 +97,9 @@ export function usePantry(householdId: string, collectionId?: string) {
 	});
 }
 
-export function useSetPantryItemStatus() {
+export function useSetPantryItemStatus(options?: {
+	suppressOutToast?: boolean;
+}) {
 	const queryClient = useQueryClient();
 	const notify = useNotify();
 
@@ -128,6 +134,7 @@ export function useSetPantryItemStatus() {
 			}
 		},
 		onSuccess: (_data, input) => {
+			if (input.status === "out" && options?.suppressOutToast) return;
 			notify.success(STATUS_TOAST[input.status]);
 		},
 		onSettled: () => {
@@ -163,6 +170,36 @@ export function useUpdatePantryItemQuantity() {
 			updatePantryItemQuantityFn({ data: input }),
 		onSuccess: () => {
 			notify.success("pantry.quantitySaved");
+			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
+}
+
+export function useUpdatePantryItemDetails() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: UpdatePantryItemDetailsInput) =>
+			updatePantryItemDetailsFn({ data: input }),
+		onSuccess: () => {
+			notify.success("pantry.itemUpdated");
+			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
+}
+
+export function useApplyCookedChanges() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: ApplyCookedChangesInput) =>
+			applyCookedChangesFn({ data: input }),
+		onSuccess: () => {
+			notify.success("pantry.cookedUpdated");
 			queryClient.invalidateQueries({ queryKey: pantryKeys.all });
 		},
 		onError: (error) => notify.error(error),

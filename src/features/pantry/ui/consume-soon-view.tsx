@@ -6,6 +6,7 @@ import {
 	CookingPot,
 	Sparkles,
 } from "lucide-react";
+import { useState } from "react";
 import type { StockStatus } from "~/db/schema/pantry.ts";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
@@ -18,23 +19,30 @@ import {
 	useSetPantryItemStatus,
 } from "../queries/use-pantry";
 import { useMarkPantryItemWasted } from "../queries/use-waste-stats";
+import type { PantryItemDetail } from "../types";
+import { ItemDetailsModal } from "./item-details-modal";
 import { ProductRow } from "./product-row";
 import { WasteStatsPanel } from "./waste-stats-panel";
 
 export type ConsumeSoonViewProps = {
 	householdId: string;
 	onNavigateToTonight?: () => void;
+	onItemMarkedOut?: (item: PantryItemDetail) => void;
 	className?: string;
 };
 
 export function ConsumeSoonView({
 	householdId,
 	onNavigateToTonight,
+	onItemMarkedOut,
 	className,
 }: ConsumeSoonViewProps) {
 	const { t } = useTranslation();
+	const [editingItem, setEditingItem] = useState<PantryItemDetail | null>(null);
 	const expiringQuery = useExpiringPantry(householdId, 7);
-	const setStatusMutation = useSetPantryItemStatus();
+	const setStatusMutation = useSetPantryItemStatus({
+		suppressOutToast: Boolean(onItemMarkedOut),
+	});
 	const openItemMutation = useOpenPantryItem();
 	const closeItemMutation = useClosePantryItem();
 	const markWastedMutation = useMarkPantryItemWasted();
@@ -62,11 +70,19 @@ export function ConsumeSoonView({
 	);
 
 	const handleSetStatus = (itemId: string, status: StockStatus) => {
-		setStatusMutation.mutate({
-			householdId,
-			itemId,
-			status,
-		});
+		const target = items.find((row) => row.id === itemId);
+		const transitionedToOut =
+			status === "out" && target && target.status !== "out";
+		setStatusMutation.mutate(
+			{ householdId, itemId, status },
+			{
+				onSuccess: () => {
+					if (transitionedToOut && target && onItemMarkedOut) {
+						onItemMarkedOut(target);
+					}
+				},
+			},
+		);
 	};
 
 	const handleSetOpened = (itemId: string, opened: boolean) => {
@@ -142,6 +158,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onEditQuantity={(target) => setEditingItem(target)}
 										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
@@ -169,6 +186,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onEditQuantity={(target) => setEditingItem(target)}
 										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
@@ -196,6 +214,7 @@ export function ConsumeSoonView({
 										item={item}
 										onSetStatus={handleSetStatus}
 										onSetOpened={handleSetOpened}
+										onEditQuantity={(target) => setEditingItem(target)}
 										onMarkWasted={handleMarkWasted}
 										isPending={isPending}
 									/>
@@ -234,6 +253,15 @@ export function ConsumeSoonView({
 			)}
 
 			<WasteStatsPanel householdId={householdId} />
+
+			{editingItem ? (
+				<ItemDetailsModal
+					householdId={householdId}
+					item={editingItem}
+					isOpen={true}
+					onClose={() => setEditingItem(null)}
+				/>
+			) : null}
 		</div>
 	);
 }

@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { Bell, CookingPot, LogOut } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { signOut, updateProfileLocaleFn } from "~/features/auth";
 import {
 	HouseholdBottomNav,
@@ -21,11 +22,15 @@ import {
 import {
 	ConsumeSoonView,
 	InShopSearch,
+	type PantryItemDetail,
 	PantryList,
 	useExpiringPantry,
 } from "~/features/pantry";
 import { RecipeList, TonightView } from "~/features/recipes";
-import { ShoppingListView } from "~/features/shopping";
+import {
+	ShoppingListView,
+	useAddCustomShoppingItem,
+} from "~/features/shopping";
 import { useNotify } from "~/shared/hooks/use-notify";
 import { type Locale, useTranslation } from "~/shared/i18n";
 import { AppShell } from "~/shared/ui/app-shell";
@@ -96,6 +101,33 @@ function HouseholdPage() {
 
 	const expiringQuery = useExpiringPantry(householdId, 3);
 	const urgentCount = expiringQuery.data?.length ?? 0;
+	const addShoppingItem = useAddCustomShoppingItem();
+
+	const handleItemMarkedOut = (item: PantryItemDetail) => {
+		toast(
+			(instance) => (
+				<div className="flex items-center gap-3">
+					<span className="text-sm font-medium">{t("toast.markedOut")}</span>
+					<Button
+						size="sm"
+						variant="secondary"
+						className="h-8 shrink-0 px-2.5 text-xs font-semibold"
+						onClick={() => {
+							toast.dismiss(instance.id);
+							addShoppingItem.mutate({
+								householdId,
+								label: item.productName,
+								productId: item.productId,
+							});
+						}}
+					>
+						{t("pantry.addToShoppingAction")}
+					</Button>
+				</div>
+			),
+			{ duration: 6000 },
+		);
+	};
 
 	return (
 		<AppShell
@@ -175,11 +207,13 @@ function HouseholdPage() {
 						householdId={householdId}
 						households={session.households}
 						onNavigateToConsume={() => setView("consume")}
+						onItemMarkedOut={handleItemMarkedOut}
 					/>
 				) : view === "consume" ? (
 					<ConsumeSoonView
 						householdId={householdId}
 						onNavigateToTonight={() => setView("tonight")}
+						onItemMarkedOut={handleItemMarkedOut}
 					/>
 				) : view === "recipes" ? (
 					<RecipeList householdId={householdId} />
