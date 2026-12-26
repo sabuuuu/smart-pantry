@@ -167,4 +167,21 @@ export const recipe: Recipe = {
 	mealPlanAddMissing: "Ajouter tous les manquants",
 	mealPlanNoRecipes: "Ajoutez des recettes pour planifier votre semaine.",
 	mealPlanToday: "Aujourd'hui",
+	autoMapAction: "Associer par IA",
+	autoMapRunning: "Association…",
+	autoMapApplied: "{count} ingrédient(s) associé(s)",
+	autoMapNone: "Aucune correspondance sûre trouvée",
+	autoMapError: "Impossible d'associer pour le moment.",
+	substitutionsAction: "Remplacer avec mon stock",
+	substitutionsLoading: "Recherche…",
+	substitutionsTitle: "Substitutions IA",
+	substitutionsEmpty: "Aucun remplacement évident dans votre stock.",
+	substitutionsError: "Impossible de suggérer des remplacements.",
+	importTabUrl: "Depuis un lien",
+	importTabText: "Coller du texte",
+	importTextLabel: "Texte ou légende de recette",
+	importTextPlaceholder:
+		"Collez ici une recette Instagram, TikTok ou WhatsApp…",
+	importTextHint:
+		"Idéal pour les légendes de réseaux sociaux ou vos notes en vrac.",
 };

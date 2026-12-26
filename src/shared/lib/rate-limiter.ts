@@ -45,3 +45,6 @@ export const recipeImportRateLimiter = new RateLimiter(10, 60_000);
 
 /** Generative pantry ideas limiter: 5 requests per minute per household. */
 export const pantryIdeasRateLimiter = new RateLimiter(5, 60_000);
+
+/** General AI assistant limiter (auto-map, swaps, photo/text parse): 12/min per household. */
+export const aiAssistantRateLimiter = new RateLimiter(12, 60_000);

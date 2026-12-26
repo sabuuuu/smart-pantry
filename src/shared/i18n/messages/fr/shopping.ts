@@ -29,4 +29,7 @@ export const shopping: Shopping = {
 	groupCategory: "Catégorie",
 	groupOther: "Autre",
 	weekMissingAdded: "Manquants de la semaine ajoutés",
+	smartParsePlaceholder: "ex. lait, 2 citrons, essuie-tout",
+	smartParseAdded: "{count} article(s) ajouté(s) à la liste",
+	smartParseError: "Impossible d'analyser pour le moment.",
 };

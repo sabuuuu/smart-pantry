@@ -1,4 +1,4 @@
-import { Clock, ScanBarcode, Search, X } from "lucide-react";
+import { Camera, Clock, ScanBarcode, Search, X } from "lucide-react";
 import type { ProductKind } from "~/features/products";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
@@ -19,6 +19,7 @@ export function QuickAddControls({
 	expiryDays,
 	onExpiryDaysChange,
 	onOpenScanner,
+	onOpenPhotoScan,
 }: {
 	query: string;
 	onQueryChange: (value: string) => void;
@@ -27,6 +28,7 @@ export function QuickAddControls({
 	expiryDays: number | null;
 	onExpiryDaysChange: (days: number | null) => void;
 	onOpenScanner: () => void;
+	onOpenPhotoScan: () => void;
 }) {
 	const { t } = useTranslation();
 
@@ -64,6 +66,15 @@ export function QuickAddControls({
 					aria-label={t("pantry.scanBarcode")}
 				>
 					<ScanBarcode className="size-5" />
+				</Button>
+				<Button
+					variant="outline"
+					size="icon"
+					className="size-11 shrink-0 bg-surface-raised border-line text-content hover:text-content-strong"
+					onClick={onOpenPhotoScan}
+					aria-label={t("pantry.photoScanAction")}
+				>
+					<Camera className="size-5" />
 				</Button>
 			</div>
 

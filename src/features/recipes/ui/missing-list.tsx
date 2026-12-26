@@ -1,11 +1,13 @@
-import { Check, Plus, ShoppingCart } from "lucide-react";
+import { Check, Plus, ShoppingCart, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useAddMissingToShopping } from "~/features/shopping";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button } from "~/shared/ui/button";
 import { StatusBadge } from "~/shared/ui/status-badge";
+import { useMissingSubstitutions } from "../queries/use-recipe-ai";
 import { useMissingForRecipe } from "../queries/use-recipes";
+import type { SubstitutionSuggestion } from "../services/substitutions-service";
 import type { MissingIngredient } from "../types";
 
 export type MissingListProps = {
@@ -21,14 +23,34 @@ export function MissingList({
 	onAdded,
 	className,
 }: MissingListProps) {
-	const { t } = useTranslation();
+	const { t, locale } = useTranslation();
 	const [justAdded, setJustAdded] = useState(false);
+	const [swaps, setSwaps] = useState<SubstitutionSuggestion[] | null>(null);
+	const [swapError, setSwapError] = useState(false);
 
 	const { data: missing = [], isLoading } = useMissingForRecipe(
 		householdId,
 		recipeId,
 	);
 	const addMissing = useAddMissingToShopping();
+	const substitutions = useMissingSubstitutions();
+
+	const handleSuggestSwaps = () => {
+		setSwapError(false);
+		substitutions.mutate(
+			{ householdId, recipeId, locale },
+			{
+				onSuccess: (res) => {
+					if (!res.ok) {
+						setSwapError(true);
+						return;
+					}
+					setSwaps(res.substitutions);
+				},
+				onError: () => setSwapError(true),
+			},
+		);
+	};
 
 	const handleAddAll = () => {
 		addMissing.mutate(
@@ -95,6 +117,52 @@ export function MissingList({
 					</div>
 				))}
 			</div>
+
+			<Button
+				type="button"
+				variant="outline"
+				loading={substitutions.isPending}
+				onClick={handleSuggestSwaps}
+				className="h-11 w-full gap-2 text-sm font-medium"
+			>
+				<Sparkles className="size-4 text-brand" aria-hidden="true" />
+				<span>
+					{substitutions.isPending
+						? t("recipe.substitutionsLoading")
+						: t("recipe.substitutionsAction")}
+				</span>
+			</Button>
+
+			{swapError ? (
+				<p className="text-xs font-medium text-status-out">
+					{t("recipe.substitutionsError")}
+				</p>
+			) : swaps ? (
+				<div className="flex flex-col gap-2 border border-line bg-surface-sunken p-3 squircle squircle-m18">
+					<span className="flex items-center gap-1.5 text-xs font-semibold text-content-strong">
+						<Sparkles className="size-3.5 text-brand" aria-hidden="true" />
+						{t("recipe.substitutionsTitle")}
+					</span>
+					{swaps.length === 0 ? (
+						<p className="text-xs text-content-muted">
+							{t("recipe.substitutionsEmpty")}
+						</p>
+					) : (
+						<ul className="flex flex-col gap-2">
+							{swaps.map((s) => (
+								<li key={`${s.missing}-${s.substitute}`} className="text-xs">
+									<p className="font-semibold text-content-strong">
+										{s.missing} → {s.substitute}
+									</p>
+									{s.note ? (
+										<p className="text-content-muted">{s.note}</p>
+									) : null}
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
+			) : null}
 
 			<Button
 				type="button"

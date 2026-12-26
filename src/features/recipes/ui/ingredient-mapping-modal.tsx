@@ -1,7 +1,9 @@
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles, Wand2 } from "lucide-react";
+import toast from "react-hot-toast";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
+import { useAutoMapIngredients } from "../queries/use-recipe-ai";
 import { useRecipe } from "../queries/use-recipes";
 import type { RecipeWithIngredients } from "../types";
 import { IngredientMappingRow } from "./ingredient-mapping-row";
@@ -19,7 +21,8 @@ export function IngredientMappingModal({
 	open,
 	onOpenChange,
 }: IngredientMappingModalProps) {
-	const { t } = useTranslation();
+	const { t, locale } = useTranslation();
+	const autoMap = useAutoMapIngredients();
 
 	// Keep live query data so when an ingredient is mapped/unmapped, the modal updates instantly
 	const { data: liveRecipe } = useRecipe(householdId, initialRecipe?.id ?? "");
@@ -33,6 +36,30 @@ export function IngredientMappingModal({
 	const allMapped = total > 0 && mappedCount === total;
 	const progressPercent =
 		total > 0 ? Math.round((mappedCount / total) * 100) : 0;
+
+	const handleAutoMap = () => {
+		autoMap.mutate(
+			{ householdId, recipeId: recipe.id, locale },
+			{
+				onSuccess: (result) => {
+					if (!result.ok) {
+						toast.error(t("recipe.autoMapError"));
+						return;
+					}
+					if (result.appliedCount > 0) {
+						toast.success(
+							t("recipe.autoMapApplied", {
+								count: String(result.appliedCount),
+							}),
+						);
+					} else {
+						toast(t("recipe.autoMapNone"));
+					}
+				},
+				onError: () => toast.error(t("recipe.autoMapError")),
+			},
+		);
+	};
 
 	return (
 		<ResponsiveModal
@@ -92,7 +119,26 @@ export function IngredientMappingModal({
 				</div>
 
 				{/* Modal Footer */}
-				<div className="flex items-center justify-end pt-2 border-t border-line/40">
+				<div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line/40">
+					{!allMapped ? (
+						<Button
+							type="button"
+							variant="secondary"
+							size="sm"
+							loading={autoMap.isPending}
+							onClick={handleAutoMap}
+							className="h-10 gap-1.5 sm:h-9"
+						>
+							<Wand2 className="size-4" aria-hidden="true" />
+							<span>
+								{autoMap.isPending
+									? t("recipe.autoMapRunning")
+									: t("recipe.autoMapAction")}
+							</span>
+						</Button>
+					) : (
+						<span />
+					)}
 					<Button onClick={() => onOpenChange(false)}>
 						{t("recipe.close")}
 					</Button>

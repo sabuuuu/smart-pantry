@@ -1,6 +1,8 @@
-import { Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { type FormEvent, useMemo, useState } from "react";
+import { Mic, MicOff, Plus, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
+import { type FormEvent, useCallback, useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import type { StorageLocation } from "~/db/schema/products.ts";
+import { useSpeechInput } from "~/shared/hooks/use-speech-input";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button } from "~/shared/ui/button";
@@ -9,6 +11,7 @@ import { Input } from "~/shared/ui/input";
 import {
 	useAddCustomShoppingItem,
 	useClearCheckedShoppingItems,
+	useParseAndAddShoppingItems,
 	useShoppingItems,
 	useToggleShoppingItem,
 } from "../queries/use-shopping";
@@ -53,14 +56,41 @@ export function ShoppingListView({
 	householdId,
 	className,
 }: ShoppingListViewProps) {
-	const { t } = useTranslation();
+	const { t, locale } = useTranslation();
 	const [newLabel, setNewLabel] = useState("");
 	const [groupMode, setGroupMode] = useState<ShoppingGroupMode>("location");
 
 	const { data: items = [], isLoading } = useShoppingItems(householdId);
 	const addItem = useAddCustomShoppingItem();
+	const parseItems = useParseAndAddShoppingItems();
 	const toggleItem = useToggleShoppingItem();
 	const clearChecked = useClearCheckedShoppingItems();
+
+	const onTranscript = useCallback((transcript: string) => {
+		setNewLabel((prev) => (prev ? `${prev}, ${transcript}` : transcript));
+	}, []);
+	const speech = useSpeechInput(locale, onTranscript);
+
+	const handleSmartParse = () => {
+		const trimmed = newLabel.trim();
+		if (trimmed.length < 2) return;
+		parseItems.mutate(
+			{ householdId, text: trimmed, locale },
+			{
+				onSuccess: (res) => {
+					if (!res.ok) {
+						toast.error(t("shopping.smartParseError"));
+						return;
+					}
+					setNewLabel("");
+					toast.success(
+						t("shopping.smartParseAdded", { count: String(res.addedCount) }),
+					);
+				},
+				onError: () => toast.error(t("shopping.smartParseError")),
+			},
+		);
+	};
 
 	const handleAdd = (e: FormEvent) => {
 		e.preventDefault();
@@ -102,20 +132,48 @@ export function ShoppingListView({
 					<p className="text-sm text-content-muted">{t("shopping.subtitle")}</p>
 				</div>
 
-				<form onSubmit={handleAdd} className="flex items-center gap-2">
+				<form onSubmit={handleAdd} className="flex items-center gap-1.5">
 					<Input
 						value={newLabel}
 						onChange={(e) => setNewLabel(e.target.value)}
-						placeholder={t("shopping.addItemPlaceholder")}
+						placeholder={t("shopping.smartParsePlaceholder")}
 						className="h-12 flex-1 bg-surface-raised shadow-xs"
 					/>
+					{speech.supported ? (
+						<Button
+							type="button"
+							variant={speech.listening ? "default" : "outline"}
+							size="icon"
+							aria-label={t("pantry.smartParseVoice")}
+							onClick={speech.listening ? speech.stop : speech.start}
+							className="h-12 w-12 shrink-0"
+						>
+							{speech.listening ? (
+								<MicOff className="size-4" aria-hidden="true" />
+							) : (
+								<Mic className="size-4" aria-hidden="true" />
+							)}
+						</Button>
+					) : null}
+					<Button
+						type="button"
+						variant="secondary"
+						size="icon"
+						aria-label={t("pantry.smartParseAction")}
+						loading={parseItems.isPending}
+						disabled={newLabel.trim().length < 2 || parseItems.isPending}
+						onClick={handleSmartParse}
+						className="h-12 w-12 shrink-0"
+					>
+						<Sparkles className="size-4" aria-hidden="true" />
+					</Button>
 					<Button
 						type="submit"
 						disabled={!newLabel.trim() || addItem.isPending}
-						className="h-12 px-4 gap-1.5 shrink-0"
+						className="h-12 px-3.5 gap-1.5 shrink-0"
 					>
 						<Plus className="size-4" />
-						<span>{t("shopping.add")}</span>
+						<span className="hidden sm:inline">{t("shopping.add")}</span>
 					</Button>
 				</form>
 			</div>

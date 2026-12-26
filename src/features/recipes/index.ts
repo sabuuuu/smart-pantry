@@ -9,7 +9,14 @@ export {
 	useRemoveMealPlan,
 } from "./queries/use-meal-plans";
 export { useSuggestPantryRecipes } from "./queries/use-pantry-ideas";
-export { useImportRecipe } from "./queries/use-recipe-import";
+export {
+	useAutoMapIngredients,
+	useMissingSubstitutions,
+} from "./queries/use-recipe-ai";
+export {
+	useImportRecipe,
+	useImportRecipeFromText,
+} from "./queries/use-recipe-import";
 export {
 	recipeKeys,
 	useCreateRecipe,

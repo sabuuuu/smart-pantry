@@ -4,8 +4,8 @@ import {
 	findPantryItemsWithProduct,
 	getDaysUntilExpiry,
 } from "~/features/pantry/server";
+import { callAnthropicMessages } from "~/shared/lib/anthropic-client";
 import { pantryIdeasRateLimiter } from "~/shared/lib/rate-limiter";
-import { callAnthropicMessages } from "./anthropic-client";
 
 const EDIBLE_KINDS = new Set(["food", "drink"]);
 

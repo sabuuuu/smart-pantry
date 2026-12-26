@@ -14,6 +14,7 @@ import type {
 	ClearCheckedShoppingItemsInput,
 	ToggleShoppingItemInput,
 } from "../schema";
+import { parseAndAddShoppingItemsFn } from "../server/parse-shopping-fns";
 import {
 	addCustomShoppingItemFn,
 	addMissingForRecipesFn,
@@ -97,6 +98,23 @@ export function useAddCustomShoppingItem() {
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 		},
 		onError: (error) => notify.error(error),
+	});
+}
+
+export function useParseAndAddShoppingItems() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: {
+			householdId: string;
+			text: string;
+			locale: "en" | "fr";
+		}) => parseAndAddShoppingItemsFn({ data: input }),
+		onSuccess: (res) => {
+			if (res.ok) {
+				queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
+			}
+		},
 	});
 }
 

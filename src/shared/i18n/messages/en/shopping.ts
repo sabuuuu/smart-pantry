@@ -28,6 +28,9 @@ export const shopping = {
 	groupCategory: "Category",
 	groupOther: "Other",
 	weekMissingAdded: "Week's missing items added to list",
+	smartParsePlaceholder: "e.g. milk, 2 lemons, paper towels",
+	smartParseAdded: "Added {count} item(s) to list",
+	smartParseError: "Could not parse items right now.",
 } satisfies MessageTree;
 
 export type Shopping = typeof shopping;

@@ -161,6 +161,22 @@ export const recipe = {
 	mealPlanAddMissing: "Add week's missing items",
 	mealPlanNoRecipes: "Save some recipes first to plan your week.",
 	mealPlanToday: "Today",
+	autoMapAction: "Auto-map with AI",
+	autoMapRunning: "Matching…",
+	autoMapApplied: "Matched {count} ingredient(s)",
+	autoMapNone: "No high-confidence matches found",
+	autoMapError: "Could not auto-map right now. Try again shortly.",
+	substitutionsAction: "Swap with what I have",
+	substitutionsLoading: "Checking pantry…",
+	substitutionsTitle: "AI swap suggestions",
+	substitutionsEmpty: "No easy swap found in your current pantry.",
+	substitutionsError: "Could not suggest swaps right now.",
+	importTabUrl: "From link",
+	importTabText: "Paste text",
+	importTextLabel: "Recipe caption or notes",
+	importTextPlaceholder: "Paste an Instagram, TikTok, or WhatsApp recipe here…",
+	importTextHint:
+		"Works great for social captions, screenshots copied as text, or messy notes.",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

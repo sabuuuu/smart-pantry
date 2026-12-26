@@ -12,6 +12,7 @@ import { Button } from "~/shared/ui/button";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
 import { useAddPantryItem, usePantry } from "../queries/use-pantry";
 import { addDays, formatIsoDate } from "../services/expiry-service";
+import { PhotoScanSheet } from "./photo-scan-sheet";
 import { QuickAddControls } from "./quick-add-controls";
 import { QuickAddCustomForm } from "./quick-add-custom-form";
 import { QuickAddItemCard } from "./quick-add-item-card";
@@ -37,6 +38,7 @@ export function QuickAddSheet({
 	const [showCustomForm, setShowCustomForm] = useState(false);
 	const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 	const [isScannerOpen, setIsScannerOpen] = useState(false);
+	const [isPhotoScanOpen, setIsPhotoScanOpen] = useState(false);
 	const [expiryDays, setExpiryDays] = useState<number | null>(null);
 	const [recentIds, setRecentIds] = useState<string[]>([]);
 
@@ -152,6 +154,7 @@ export function QuickAddSheet({
 					expiryDays={expiryDays}
 					onExpiryDaysChange={setExpiryDays}
 					onOpenScanner={() => setIsScannerOpen(true)}
+					onOpenPhotoScan={() => setIsPhotoScanOpen(true)}
 				/>
 
 				{/* Content area: Custom Form OR Results */}
@@ -258,6 +261,12 @@ export function QuickAddSheet({
 				isOpen={isScannerOpen}
 				onClose={() => setIsScannerOpen(false)}
 				onCreatedCustom={handleCustomCreated}
+			/>
+
+			<PhotoScanSheet
+				householdId={householdId}
+				isOpen={isPhotoScanOpen}
+				onClose={() => setIsPhotoScanOpen(false)}
 			/>
 		</ResponsiveModal>
 	);

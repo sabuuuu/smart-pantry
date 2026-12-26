@@ -173,6 +173,25 @@ export const pantry = {
 	expiryPresetLabel: "Expiry",
 	expiryPresetDefault: "Default",
 	recentlyAdded: "Recently added",
+	photoScanAction: "Scan photo",
+	photoScanTitle: "Scan receipt or fridge",
+	photoScanHint:
+		"Take a photo of a grocery receipt or open shelf to bulk-add items.",
+	photoScanPick: "Take or choose photo",
+	photoScanAnalyzing: "Reading photo…",
+	photoScanEmpty: "No grocery items spotted in this photo.",
+	photoScanAddSelected: "Add {count} item(s)",
+	photoScanAdded: "Added {count} item(s) to pantry",
+	photoScanTooLarge: "Photo is too large. Try a smaller image.",
+	photoScanError: "Could not read this photo. Try again with clearer lighting.",
+	photoScanMatched: "Catalog match",
+	photoScanCustom: "New custom item",
+	smartParsePlaceholder: "e.g. milk, 6 eggs, chicken expires Friday",
+	smartParseAction: "Parse",
+	smartParseVoice: "Dictate items",
+	smartParseListening: "Listening…",
+	smartParseError: "Could not parse those items right now.",
+	smartParseAddAll: "Add {count} parsed item(s)",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

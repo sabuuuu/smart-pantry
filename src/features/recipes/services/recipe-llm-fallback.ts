@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { callAnthropicMessages } from "./anthropic-client";
+import { callAnthropicMessages } from "~/shared/lib/anthropic-client";
 import type { ExtractedRecipe } from "./recipe-extractor";
 
 const llmRecipeSchema = z.object({

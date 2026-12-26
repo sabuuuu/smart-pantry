@@ -1,16 +1,43 @@
 import { getEnv } from "~/env";
 
+export type AnthropicImageInput = {
+	mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+	base64: string;
+};
+
+type AnthropicContentBlock =
+	| { type: "text"; text: string }
+	| {
+			type: "image";
+			source: {
+				type: "base64";
+				media_type: AnthropicImageInput["mediaType"];
+				data: string;
+			};
+	  };
+
 type AnthropicMessageResponse = {
 	content?: Array<{ type?: string; text?: string }>;
 };
 
+/** Removes optional markdown ```json fences so strict JSON.parse succeeds. */
+export function stripJsonFences(raw: string): string {
+	return raw
+		.trim()
+		.replace(/^```(?:json)?\s*/i, "")
+		.replace(/\s*```$/, "")
+		.trim();
+}
+
 /**
  * Minimal fetch wrapper for Anthropic's Messages API (D27) — no SDK dependency.
  * Sends `anthropic-workspace-id` when configured, which org-scoped keys require.
+ * Supports optional base64 images for vision requests (receipt/fridge scans).
  */
 export async function callAnthropicMessages(params: {
 	system: string;
 	user: string;
+	images?: AnthropicImageInput[];
 	maxTokens?: number;
 	timeoutMs?: number;
 }): Promise<string | null> {
@@ -24,6 +51,23 @@ export async function callAnthropicMessages(params: {
 		headers["anthropic-workspace-id"] = env.ANTHROPIC_WORKSPACE_ID;
 	}
 
+	const userContent: string | AnthropicContentBlock[] =
+		params.images && params.images.length > 0
+			? [
+					...params.images.map(
+						(img): AnthropicContentBlock => ({
+							type: "image",
+							source: {
+								type: "base64",
+								media_type: img.mediaType,
+								data: img.base64,
+							},
+						}),
+					),
+					{ type: "text", text: params.user },
+				]
+			: params.user;
+
 	const response = await fetch("https://api.anthropic.com/v1/messages", {
 		method: "POST",
 		headers,
@@ -31,7 +75,7 @@ export async function callAnthropicMessages(params: {
 			model: env.ANTHROPIC_MODEL,
 			max_tokens: params.maxTokens ?? 2048,
 			system: params.system,
-			messages: [{ role: "user", content: params.user }],
+			messages: [{ role: "user", content: userContent }],
 		}),
 		signal: AbortSignal.timeout(params.timeoutMs ?? 25_000),
 	});
