@@ -1,7 +1,8 @@
 # Smart Pantry
 
-Household inventory and *"Can I cook this tonight, or do I stop at the shop on the way home?"* — mobile-first, offline-first, bilingual (EN / FR).
+🥫 Smart Pantry is your pocket-sized kitchen sidekick! Keep track of what’s in your cupboards, fridge, and freezer, spot what’s running low, and discover whether tonight’s dinner is already at home—or whether you need a quick shop-stop on the way. 🍳🛒
 
+📱 Built mobile-first, it works online or offline, and speaks both English and French. Less waste, fewer forgotten ingredients, and more “what can I cook?” confidence. ✨🥘
 ## Screenshots
 
 ### Desktop (Light & Dark)
