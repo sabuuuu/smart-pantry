@@ -11,6 +11,7 @@ import {
 	suggestCandidatesSchema,
 	toggleFavouriteRecipeSchema,
 	unmapIngredientSchema,
+	updateRecipeSchema,
 } from "../schema";
 import {
 	getHouseholdReadiness,
@@ -25,6 +26,7 @@ import {
 	removeRecipe,
 	toggleFavourite,
 	unmapIngredient,
+	updateRecipe,
 } from "../services/recipe-service";
 import type { RecipeWithIngredients } from "../types";
 
@@ -71,6 +73,15 @@ export const createRecipeFn = createServerFn({ method: "POST" })
 		const ctx = await requireHousehold(data.householdId);
 		const created = await createRecipe(ctx, data);
 		return serializeRecipe(created);
+	});
+
+export const updateRecipeFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => updateRecipeSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		const updated = await updateRecipe(ctx, data);
+		return serializeRecipe(updated);
 	});
 
 export const toggleFavouriteRecipeFn = createServerFn({ method: "POST" })

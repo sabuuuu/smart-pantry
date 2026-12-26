@@ -25,6 +25,8 @@ export async function findShoppingItemsByHousehold(
 			checkedBy: shoppingItems.checkedBy,
 			productName: products.name,
 			productBrand: products.brand,
+			productCategory: products.category,
+			productDefaultLocation: products.defaultLocation,
 			createdAt: shoppingItems.createdAt,
 			checkedAt: shoppingItems.checkedAt,
 		})
@@ -58,6 +60,8 @@ export async function findShoppingItemById(
 			checkedBy: shoppingItems.checkedBy,
 			productName: products.name,
 			productBrand: products.brand,
+			productCategory: products.category,
+			productDefaultLocation: products.defaultLocation,
 			createdAt: shoppingItems.createdAt,
 			checkedAt: shoppingItems.checkedAt,
 		})

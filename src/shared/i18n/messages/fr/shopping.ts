@@ -24,4 +24,9 @@ export const shopping: Shopping = {
 	toBuy: "À acheter",
 	completed: "Terminé",
 	itemAdded: "Article ajouté à la liste",
+	groupNone: "Liste",
+	groupLocation: "Lieu",
+	groupCategory: "Catégorie",
+	groupOther: "Autre",
+	weekMissingAdded: "Manquants de la semaine ajoutés",
 };

@@ -168,6 +168,9 @@ export const pantry = {
 	emptyFilteredBody: "Try clearing your search or filters.",
 	addToShoppingAction: "Add to list",
 	cookedUpdated: "Pantry updated",
+	expiryPresetLabel: "Expiry",
+	expiryPresetDefault: "Default",
+	recentlyAdded: "Recently added",
 } satisfies MessageTree;
 
 export type Pantry = typeof pantry;

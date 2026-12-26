@@ -6,6 +6,7 @@ import type {
 	MapIngredientInput,
 	ToggleFavouriteRecipeInput,
 	UnmapIngredientInput,
+	UpdateRecipeInput,
 } from "../schema";
 import {
 	createRecipeFn,
@@ -18,6 +19,7 @@ import {
 	suggestCandidatesFn,
 	toggleFavouriteRecipeFn,
 	unmapIngredientFn,
+	updateRecipeFn,
 } from "../server/recipe-fns";
 
 export const recipeKeys = {
@@ -118,6 +120,20 @@ export function useCreateRecipe() {
 		mutationFn: (input: CreateRecipeInput) => createRecipeFn({ data: input }),
 		onSuccess: () => {
 			notify.success("toast.recipeCreated");
+			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
+}
+
+export function useUpdateRecipe() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: UpdateRecipeInput) => updateRecipeFn({ data: input }),
+		onSuccess: () => {
+			notify.success("recipe.recipeUpdated");
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},
 		onError: (error) => notify.error(error),

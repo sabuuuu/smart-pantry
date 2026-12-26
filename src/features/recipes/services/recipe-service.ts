@@ -13,6 +13,8 @@ import {
 	updateRecipeFavourite,
 	updateRecipeIngredientProduct,
 } from "../db/recipe-queries";
+import { updateRecipeWithIngredients } from "../db/recipe-update-queries";
+import type { UpdateRecipeInput } from "../schema";
 import type {
 	CreateRecipeInput,
 	MapIngredientInput,
@@ -68,6 +70,47 @@ export async function createRecipe(
 		},
 		rows,
 	);
+
+	return {
+		...result.recipe,
+		ingredients: result.ingredients,
+	};
+}
+
+export async function updateRecipe(
+	ctx: Ctx,
+	input: UpdateRecipeInput,
+): Promise<RecipeWithIngredients> {
+	const rows = input.ingredients
+		.filter((row) => row.name.trim().length > 0)
+		.map((row) => ({
+			rawText: composeIngredientLine(row),
+			quantity: row.quantity?.trim() || null,
+			unit: row.unit?.trim() || null,
+			optional: row.optional ?? false,
+			productId: row.productId ?? null,
+		}));
+
+	if (rows.length === 0) {
+		throw new Error("At least one ingredient is required");
+	}
+
+	const result = await updateRecipeWithIngredients(
+		ctx,
+		input.recipeId,
+		{
+			title: input.title.trim(),
+			prepMinutes: input.prepMinutes ?? null,
+			servings: input.servings ?? null,
+			sourceUrl: input.sourceUrl?.trim() || null,
+			instructions: input.instructions?.trim() || null,
+			rawText: rows.map((row) => row.rawText).join("\n"),
+		},
+		rows,
+	);
+	if (!result) {
+		throw new NotFoundError("Recipe not found");
+	}
 
 	return {
 		...result.recipe,

@@ -9,6 +9,11 @@ export const addMissingToShoppingSchema = z.object({
 	recipeId: z.string().uuid(),
 });
 
+export const addMissingForRecipesSchema = z.object({
+	householdId: z.string().uuid(),
+	recipeIds: z.array(z.string().uuid()).min(1).max(30),
+});
+
 export const addCustomShoppingItemSchema = z.object({
 	householdId: z.string().uuid(),
 	label: z.string().trim().min(1).max(120),
@@ -28,6 +33,9 @@ export const clearCheckedShoppingItemsSchema = z.object({
 export type ListShoppingItemsInput = z.infer<typeof listShoppingItemsSchema>;
 export type AddMissingToShoppingInput = z.infer<
 	typeof addMissingToShoppingSchema
+>;
+export type AddMissingForRecipesInput = z.infer<
+	typeof addMissingForRecipesSchema
 >;
 export type AddCustomShoppingItemInput = z.infer<
 	typeof addCustomShoppingItemSchema

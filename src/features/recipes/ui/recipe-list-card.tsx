@@ -1,6 +1,7 @@
 import {
 	Clock,
 	Folder,
+	Pencil,
 	Sparkles,
 	Star,
 	Trash2,
@@ -17,6 +18,7 @@ export function RecipeListCard({
 	recipe,
 	folderNames,
 	onToggleFavourite,
+	onEdit,
 	onOpenMapping,
 	onOpenFolders,
 	onDelete,
@@ -24,6 +26,7 @@ export function RecipeListCard({
 	recipe: RecipeWithIngredients;
 	folderNames: string[];
 	onToggleFavourite: () => void;
+	onEdit: () => void;
 	onOpenMapping: () => void;
 	onOpenFolders: () => void;
 	onDelete: () => void;
@@ -161,6 +164,14 @@ export function RecipeListCard({
 				</div>
 
 				<div className="flex items-center gap-0.5">
+					<button
+						type="button"
+						onClick={onEdit}
+						className="p-1.5 text-content-subtle hover:text-brand transition-colors"
+						aria-label={t("recipe.editRecipe")}
+					>
+						<Pencil className="size-4" />
+					</button>
 					<button
 						type="button"
 						onClick={onOpenFolders}

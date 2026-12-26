@@ -30,6 +30,7 @@ import { RecipeList, TonightView } from "~/features/recipes";
 import {
 	ShoppingListView,
 	useAddCustomShoppingItem,
+	useAddMissingForRecipes,
 } from "~/features/shopping";
 import { useNotify } from "~/shared/hooks/use-notify";
 import { type Locale, useTranslation } from "~/shared/i18n";
@@ -102,6 +103,7 @@ function HouseholdPage() {
 	const expiringQuery = useExpiringPantry(householdId, 3);
 	const urgentCount = expiringQuery.data?.length ?? 0;
 	const addShoppingItem = useAddCustomShoppingItem();
+	const addMissingForRecipes = useAddMissingForRecipes();
 
 	const handleItemMarkedOut = (item: PantryItemDetail) => {
 		toast(
@@ -201,7 +203,13 @@ function HouseholdPage() {
 				</div>
 
 				{view === "tonight" ? (
-					<TonightView householdId={householdId} />
+					<TonightView
+						householdId={householdId}
+						onAddWeekMissing={(recipeIds) =>
+							addMissingForRecipes.mutate({ householdId, recipeIds })
+						}
+						isAddingWeekMissing={addMissingForRecipes.isPending}
+					/>
 				) : view === "pantry" ? (
 					<PantryList
 						householdId={householdId}

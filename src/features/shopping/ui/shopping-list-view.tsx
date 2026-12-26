@@ -1,8 +1,8 @@
-import { Check, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { type FormEvent, useMemo, useState } from "react";
+import type { StorageLocation } from "~/db/schema/products.ts";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
-import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { EmptyState } from "~/shared/ui/empty-state";
 import { Input } from "~/shared/ui/input";
@@ -12,7 +12,37 @@ import {
 	useShoppingItems,
 	useToggleShoppingItem,
 } from "../queries/use-shopping";
+import {
+	groupShoppingItems,
+	type ShoppingGroupMode,
+} from "../services/group-shopping";
 import type { ShoppingItemWithProduct } from "../types";
+import { ShoppingItemRow } from "./shopping-item-row";
+
+const LOCATION_KEYS: Record<
+	StorageLocation,
+	| "pantry.locationPantry"
+	| "pantry.locationFridge"
+	| "pantry.locationFreezer"
+	| "pantry.locationCounter"
+> = {
+	pantry: "pantry.locationPantry",
+	fridge: "pantry.locationFridge",
+	freezer: "pantry.locationFreezer",
+	counter: "pantry.locationCounter",
+};
+
+const GROUP_MODES: readonly {
+	mode: ShoppingGroupMode;
+	labelKey:
+		| "shopping.groupNone"
+		| "shopping.groupLocation"
+		| "shopping.groupCategory";
+}[] = [
+	{ mode: "none", labelKey: "shopping.groupNone" },
+	{ mode: "location", labelKey: "shopping.groupLocation" },
+	{ mode: "category", labelKey: "shopping.groupCategory" },
+];
 
 export type ShoppingListViewProps = {
 	householdId: string;
@@ -25,6 +55,7 @@ export function ShoppingListView({
 }: ShoppingListViewProps) {
 	const { t } = useTranslation();
 	const [newLabel, setNewLabel] = useState("");
+	const [groupMode, setGroupMode] = useState<ShoppingGroupMode>("location");
 
 	const { data: items = [], isLoading } = useShoppingItems(householdId);
 	const addItem = useAddCustomShoppingItem();
@@ -35,23 +66,30 @@ export function ShoppingListView({
 		e.preventDefault();
 		const trimmed = newLabel.trim();
 		if (!trimmed) return;
-
 		addItem.mutate(
 			{ householdId, label: trimmed },
-			{
-				onSuccess: () => {
-					setNewLabel("");
-				},
-			},
+			{ onSuccess: () => setNewLabel("") },
 		);
 	};
 
-	const toBuyItems = items.filter(
-		(item: ShoppingItemWithProduct) => !item.isChecked,
+	const toBuyItems = useMemo(
+		() => items.filter((item: ShoppingItemWithProduct) => !item.isChecked),
+		[items],
 	);
-	const completedItems = items.filter(
-		(item: ShoppingItemWithProduct) => item.isChecked,
+	const completedItems = useMemo(
+		() => items.filter((item: ShoppingItemWithProduct) => item.isChecked),
+		[items],
 	);
+	const groupedToBuy = useMemo(
+		() => groupShoppingItems(toBuyItems, groupMode),
+		[toBuyItems, groupMode],
+	);
+
+	const formatGroupLabel = (key: string, location?: StorageLocation) => {
+		if (key === "__other__") return t("shopping.groupOther");
+		if (location) return t(LOCATION_KEYS[location]);
+		return key.charAt(0).toUpperCase() + key.slice(1);
+	};
 
 	return (
 		<div className={cn("flex flex-col gap-6", className)}>
@@ -82,7 +120,6 @@ export function ShoppingListView({
 				</form>
 			</div>
 
-			{/* Empty State */}
 			{items.length === 0 && !isLoading ? (
 				<EmptyState
 					icon={ShoppingBag}
@@ -93,11 +130,28 @@ export function ShoppingListView({
 			) : (
 				<div className="flex flex-col gap-6">
 					{/* To Buy Section */}
-					<div className="flex flex-col gap-2">
-						<div className="flex items-center justify-between">
+					<div className="flex flex-col gap-3">
+						<div className="flex flex-wrap items-center justify-between gap-2">
 							<span className="text-xs font-bold uppercase tracking-wider text-content-muted">
 								{t("shopping.toBuy")} ({toBuyItems.length})
 							</span>
+
+							{toBuyItems.length > 0 ? (
+								<div className="flex items-center gap-0.5 bg-surface-sunken p-0.5 squircle squircle-m18">
+									{GROUP_MODES.map(({ mode, labelKey }) => (
+										<Button
+											key={mode}
+											type="button"
+											size="sm"
+											variant={groupMode === mode ? "default" : "ghost"}
+											onClick={() => setGroupMode(mode)}
+											className="h-8 px-2.5 text-xs font-medium sm:h-7"
+										>
+											{t(labelKey)}
+										</Button>
+									))}
+								</div>
+							) : null}
 						</div>
 
 						{toBuyItems.length === 0 ? (
@@ -105,21 +159,30 @@ export function ShoppingListView({
 								{t("recipe.allInStock")}
 							</p>
 						) : (
-							<div className="flex flex-col gap-2">
-								{toBuyItems.map((item: ShoppingItemWithProduct) => (
-									<ShoppingItemRow
-										key={item.id}
-										item={item}
-										householdId={householdId}
-										onToggle={(checked) =>
-											toggleItem.mutate({
-												householdId,
-												itemId: item.id,
-												isChecked: checked,
-											})
-										}
-										isPending={toggleItem.isPending}
-									/>
+							<div className="flex flex-col gap-4">
+								{groupedToBuy.map((group) => (
+									<div key={group.key} className="flex flex-col gap-2">
+										{group.key !== "__all__" ? (
+											<span className="px-1 text-xs font-semibold text-content-muted">
+												{formatGroupLabel(group.key, group.location)} (
+												{group.items.length})
+											</span>
+										) : null}
+										{group.items.map((item) => (
+											<ShoppingItemRow
+												key={item.id}
+												item={item}
+												onToggle={(checked) =>
+													toggleItem.mutate({
+														householdId,
+														itemId: item.id,
+														isChecked: checked,
+													})
+												}
+												isPending={toggleItem.isPending}
+											/>
+										))}
+									</div>
 								))}
 							</div>
 						)}
@@ -149,11 +212,10 @@ export function ShoppingListView({
 							</div>
 
 							<div className="flex flex-col gap-2">
-								{completedItems.map((item: ShoppingItemWithProduct) => (
+								{completedItems.map((item) => (
 									<ShoppingItemRow
 										key={item.id}
 										item={item}
-										householdId={householdId}
 										onToggle={(checked) =>
 											toggleItem.mutate({
 												householdId,
@@ -169,81 +231,6 @@ export function ShoppingListView({
 					) : null}
 				</div>
 			)}
-		</div>
-	);
-}
-
-function ShoppingItemRow({
-	item,
-	onToggle,
-	isPending,
-}: {
-	item: ShoppingItemWithProduct;
-	householdId: string;
-	onToggle: (checked: boolean) => void;
-	isPending: boolean;
-}) {
-	const { t } = useTranslation();
-	const displayName = item.productName ?? item.label ?? "";
-
-	return (
-		<div
-			className={cn(
-				"flex items-center justify-between gap-3 p-3 bg-surface-raised border border-line squircle squircle-m18 transition-opacity shadow-soft min-h-12",
-				item.isChecked && "opacity-60 bg-surface-sunken/60",
-			)}
-		>
-			<label className="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
-				<input
-					type="checkbox"
-					checked={item.isChecked}
-					disabled={isPending}
-					onChange={(e) => onToggle(e.target.checked)}
-					className="sr-only"
-				/>
-				<div
-					aria-hidden="true"
-					className={cn(
-						"flex size-6 shrink-0 items-center justify-center squircle squircle-m15 border transition-colors",
-						item.isChecked
-							? "bg-status-have border-status-have text-surface-raised"
-							: "border-content/25 bg-surface-raised hover:border-brand",
-					)}
-				>
-					{item.isChecked ? <Check className="size-3.5 stroke-[3]" /> : null}
-				</div>
-
-				<div className="flex flex-col min-w-0">
-					<span
-						className={cn(
-							"text-sm font-medium text-content-strong truncate",
-							item.isChecked && "line-through text-content-muted",
-						)}
-					>
-						{displayName}
-					</span>
-					{item.productBrand ? (
-						<span className="text-xs text-content-muted truncate">
-							{item.productBrand}
-						</span>
-					) : null}
-				</div>
-			</label>
-
-			<div className="flex items-center gap-2 shrink-0">
-				{item.isChecked && item.productId ? (
-					<Badge tone="have" className="text-[11px] py-0.5 px-2">
-						{t("shopping.pantryUpdated")}
-					</Badge>
-				) : item.sourceRecipeTitle ? (
-					<Badge
-						tone="brand"
-						className="max-w-28 truncate px-2 py-0.5 text-xs sm:max-w-40"
-					>
-						{t("shopping.reasonRecipe", { recipe: item.sourceRecipeTitle })}
-					</Badge>
-				) : null}
-			</div>
 		</div>
 	);
 }

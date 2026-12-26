@@ -9,12 +9,14 @@ import { recipeKeys } from "~/features/recipes";
 import { useNotify } from "~/shared/hooks/use-notify";
 import type {
 	AddCustomShoppingItemInput,
+	AddMissingForRecipesInput,
 	AddMissingToShoppingInput,
 	ClearCheckedShoppingItemsInput,
 	ToggleShoppingItemInput,
 } from "../schema";
 import {
 	addCustomShoppingItemFn,
+	addMissingForRecipesFn,
 	addMissingToShoppingFn,
 	clearCheckedShoppingItemsFn,
 	getShoppingItemsFn,
@@ -60,6 +62,22 @@ export function useAddMissingToShopping() {
 			addMissingToShoppingFn({ data: input }),
 		onSuccess: () => {
 			notify.success("toast.missingAdded");
+			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
+			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
+		},
+		onError: (error) => notify.error(error),
+	});
+}
+
+export function useAddMissingForRecipes() {
+	const queryClient = useQueryClient();
+	const notify = useNotify();
+
+	return useMutation({
+		mutationFn: (input: AddMissingForRecipesInput) =>
+			addMissingForRecipesFn({ data: input }),
+		onSuccess: () => {
+			notify.success("shopping.weekMissingAdded");
 			queryClient.invalidateQueries({ queryKey: shoppingKeys.all });
 			queryClient.invalidateQueries({ queryKey: recipeKeys.all });
 		},

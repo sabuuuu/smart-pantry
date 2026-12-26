@@ -33,6 +33,8 @@ export function RecipeList({ householdId }: RecipeListProps) {
 	);
 	const [mappingRecipe, setMappingRecipe] =
 		useState<RecipeWithIngredients | null>(null);
+	const [editingRecipe, setEditingRecipe] =
+		useState<RecipeWithIngredients | null>(null);
 	const [folderRecipe, setFolderRecipe] =
 		useState<RecipeWithIngredients | null>(null);
 
@@ -156,6 +158,7 @@ export function RecipeList({ householdId }: RecipeListProps) {
 										isFavourite: !item.isFavourite,
 									})
 								}
+								onEdit={() => setEditingRecipe(item)}
 								onOpenMapping={() => setMappingRecipe(item)}
 								onOpenFolders={() => setFolderRecipe(item)}
 								onDelete={() => {
@@ -174,8 +177,14 @@ export function RecipeList({ householdId }: RecipeListProps) {
 
 			<RecipeEntryModal
 				householdId={householdId}
-				open={entryModalOpen}
-				onOpenChange={setEntryModalOpen}
+				open={entryModalOpen || Boolean(editingRecipe)}
+				recipe={editingRecipe}
+				onOpenChange={(open) => {
+					if (!open) {
+						setEntryModalOpen(false);
+						setEditingRecipe(null);
+					}
+				}}
 			/>
 
 			<RecipeImportModal

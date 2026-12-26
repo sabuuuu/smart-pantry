@@ -27,6 +27,28 @@ export const createRecipeSchema = z.object({
 		.max(60),
 });
 
+export const updateRecipeSchema = z.object({
+	householdId: z.string().uuid(),
+	recipeId: z.string().uuid(),
+	title: z.string().trim().min(1, "Title is required").max(120),
+	prepMinutes: z.coerce.number().int().min(1).max(1440).optional().nullable(),
+	servings: z.coerce.number().int().min(1).max(100).optional().nullable(),
+	sourceUrl: z.string().trim().url().optional().nullable().or(z.literal("")),
+	instructions: z.string().trim().max(5000).optional().nullable(),
+	ingredients: z
+		.array(
+			z.object({
+				name: z.string().trim().min(1).max(120),
+				quantity: z.string().trim().max(20).optional(),
+				unit: z.string().trim().max(20).optional(),
+				optional: z.boolean().optional(),
+				productId: z.string().uuid().nullable().optional(),
+			}),
+		)
+		.min(1, "At least one ingredient is required")
+		.max(60),
+});
+
 export const listRecipesSchema = z.object({
 	householdId: z.string().uuid(),
 });
@@ -85,6 +107,7 @@ export const suggestPantryRecipesSchema = z.object({
 });
 
 export type CreateRecipeInput = z.infer<typeof createRecipeSchema>;
+export type UpdateRecipeInput = z.infer<typeof updateRecipeSchema>;
 export type ListRecipesInput = z.infer<typeof listRecipesSchema>;
 export type ToggleFavouriteRecipeInput = z.infer<
 	typeof toggleFavouriteRecipeSchema

@@ -5,6 +5,7 @@
 export {
 	shoppingKeys,
 	useAddCustomShoppingItem,
+	useAddMissingForRecipes,
 	useAddMissingToShopping,
 	useClearCheckedShoppingItems,
 	useShoppingItems,
@@ -12,6 +13,7 @@ export {
 } from "./queries/use-shopping";
 export type {
 	AddCustomShoppingItemInput,
+	AddMissingForRecipesInput,
 	AddMissingToShoppingInput,
 	ClearCheckedShoppingItemsInput,
 	ListShoppingItemsInput,
@@ -19,6 +21,7 @@ export type {
 } from "./schema";
 export {
 	addCustomShoppingItemSchema,
+	addMissingForRecipesSchema,
 	addMissingToShoppingSchema,
 	clearCheckedShoppingItemsSchema,
 	listShoppingItemsSchema,
@@ -26,6 +29,7 @@ export {
 } from "./schema";
 export {
 	addCustomShoppingItemFn,
+	addMissingForRecipesFn,
 	addMissingToShoppingFn,
 	clearCheckedShoppingItemsFn,
 	getShoppingItemsFn,

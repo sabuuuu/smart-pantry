@@ -29,6 +29,19 @@ export async function addMissingToShopping(
 	return { addedCount };
 }
 
+export async function addMissingForRecipes(
+	ctx: Ctx,
+	recipeIds: string[],
+): Promise<{ addedCount: number }> {
+	const uniqueIds = [...new Set(recipeIds)];
+	let addedCount = 0;
+	for (const recipeId of uniqueIds) {
+		const missing = await getMissingForRecipe(ctx, recipeId);
+		addedCount += await insertMissingItemsForRecipe(ctx, recipeId, missing);
+	}
+	return { addedCount };
+}
+
 export async function addCustomItem(
 	ctx: Ctx,
 	input: AddCustomShoppingItemInput,

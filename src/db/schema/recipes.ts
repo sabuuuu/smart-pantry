@@ -1,11 +1,13 @@
 import {
 	boolean,
+	date,
 	index,
 	numeric,
 	pgTable,
 	smallint,
 	text,
 	timestamp,
+	unique,
 	uuid,
 } from "drizzle-orm/pg-core";
 import { households, profiles } from "./household";
@@ -60,3 +62,28 @@ export const recipeIngredients = pgTable(
 
 export type Recipe = typeof recipes.$inferSelect;
 export type RecipeIngredient = typeof recipeIngredients.$inferSelect;
+
+export const mealPlans = pgTable(
+	"meal_plans",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		householdId: uuid()
+			.notNull()
+			.references(() => households.id, { onDelete: "cascade" }),
+		plannedDate: date().notNull(),
+		recipeId: uuid()
+			.notNull()
+			.references(() => recipes.id, { onDelete: "cascade" }),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(t) => [
+		unique("meal_plans_household_date_recipe_key").on(
+			t.householdId,
+			t.plannedDate,
+			t.recipeId,
+		),
+		index("meal_plans_household_date_idx").on(t.householdId, t.plannedDate),
+	],
+);
+
+export type MealPlan = typeof mealPlans.$inferSelect;

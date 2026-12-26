@@ -145,6 +145,22 @@ export const recipe = {
 	cookedApply: "Update pantry",
 	cookedNone: "No matched in-stock ingredients to update.",
 	cookedCancel: "Back",
+	editRecipe: "Edit recipe",
+	editModalTitle: "Edit recipe",
+	recipeUpdated: "Recipe updated",
+	scaleServings: "Servings",
+	scaleReset: "Reset",
+	viewTonight: "Tonight",
+	viewWeek: "Week plan",
+	mealPlanTitle: "Weekly meal plan",
+	mealPlanSubtitle: "Plan dinners and send missing items to shopping",
+	mealPlanAdd: "Plan recipe",
+	mealPlanPickTitle: "Add recipe to {date}",
+	mealPlanRemove: "Remove from day",
+	mealPlanEmptyDay: "Nothing planned",
+	mealPlanAddMissing: "Add week's missing items",
+	mealPlanNoRecipes: "Save some recipes first to plan your week.",
+	mealPlanToday: "Today",
 } satisfies MessageTree;
 
 export type Recipe = typeof recipe;

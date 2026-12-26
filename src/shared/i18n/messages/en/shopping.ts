@@ -23,6 +23,11 @@ export const shopping = {
 	toBuy: "To buy",
 	completed: "Completed",
 	itemAdded: "Item added to list",
+	groupNone: "List",
+	groupLocation: "Location",
+	groupCategory: "Category",
+	groupOther: "Other",
+	weekMissingAdded: "Week's missing items added to list",
 } satisfies MessageTree;
 
 export type Shopping = typeof shopping;

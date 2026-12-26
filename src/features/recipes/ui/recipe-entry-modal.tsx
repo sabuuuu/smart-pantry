@@ -1,22 +1,26 @@
-import { Clock, Plus, Users } from "lucide-react";
-import { useState } from "react";
+import { Clock, Plus, Save, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "~/shared/i18n";
 import { cn } from "~/shared/lib/utils";
 import { Button } from "~/shared/ui/button";
 import { Input } from "~/shared/ui/input";
 import { Label } from "~/shared/ui/label";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
-import { useCreateRecipe } from "../queries/use-recipes";
+import { useCreateRecipe, useUpdateRecipe } from "../queries/use-recipes";
+import type { RecipeWithIngredients } from "../types";
 import {
 	emptyIngredient,
 	type IngredientDraft,
 	IngredientRows,
 } from "./ingredient-rows";
+import { toIngredientDrafts } from "./recipe-draft";
 
 interface RecipeEntryModalProps {
 	householdId: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** When supplied, edits this recipe and preserves mapped `productId`s. */
+	recipe?: RecipeWithIngredients | null;
 }
 
 const PREP_TIME_PRESETS = [10, 15, 20, 30, 45, 60];
@@ -25,9 +29,12 @@ export function RecipeEntryModal({
 	householdId,
 	open,
 	onOpenChange,
+	recipe,
 }: RecipeEntryModalProps) {
 	const { t } = useTranslation();
 	const createRecipe = useCreateRecipe();
+	const updateRecipe = useUpdateRecipe();
+	const isEditing = Boolean(recipe);
 
 	const [title, setTitle] = useState("");
 	const [prepMinutes, setPrepMinutes] = useState<number | undefined>(15);
@@ -39,6 +46,27 @@ export function RecipeEntryModal({
 	const [instructions, setInstructions] = useState("");
 	const [error, setError] = useState<string | null>(null);
 
+	useEffect(() => {
+		if (!open) return;
+		if (recipe) {
+			setTitle(recipe.title);
+			setPrepMinutes(recipe.prepMinutes ?? undefined);
+			setServings(recipe.servings ?? undefined);
+			setSourceUrl(recipe.sourceUrl ?? "");
+			setIngredients(toIngredientDrafts(recipe));
+			setInstructions(recipe.instructions ?? "");
+			setError(null);
+		} else {
+			setTitle("");
+			setPrepMinutes(15);
+			setServings(2);
+			setSourceUrl("");
+			setIngredients([emptyIngredient()]);
+			setInstructions("");
+			setError(null);
+		}
+	}, [open, recipe]);
+
 	const resetForm = () => {
 		setTitle("");
 		setPrepMinutes(15);
@@ -48,6 +76,8 @@ export function RecipeEntryModal({
 		setInstructions("");
 		setError(null);
 	};
+
+	const isPending = createRecipe.isPending || updateRecipe.isPending;
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -63,7 +93,7 @@ export function RecipeEntryModal({
 
 		setError(null);
 		try {
-			await createRecipe.mutateAsync({
+			const payload = {
 				householdId,
 				title: title.trim(),
 				prepMinutes: prepMinutes ?? null,
@@ -75,12 +105,18 @@ export function RecipeEntryModal({
 					quantity: row.quantity.trim() || undefined,
 					unit: row.unit.trim() || undefined,
 					optional: row.optional,
+					productId: row.productId ?? null,
 				})),
-			});
+			};
+			if (recipe) {
+				await updateRecipe.mutateAsync({ ...payload, recipeId: recipe.id });
+			} else {
+				await createRecipe.mutateAsync(payload);
+			}
 			resetForm();
 			onOpenChange(false);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Failed to create recipe");
+			setError(err instanceof Error ? err.message : "Failed to save recipe");
 		}
 	};
 
@@ -91,7 +127,7 @@ export function RecipeEntryModal({
 				if (!val) resetForm();
 				onOpenChange(val);
 			}}
-			title={t("recipe.modalTitle")}
+			title={isEditing ? t("recipe.editModalTitle") : t("recipe.modalTitle")}
 			description={t("recipe.modalDescription")}
 			size="xl"
 		>
@@ -216,16 +252,14 @@ export function RecipeEntryModal({
 					>
 						{t("recipe.cancel")}
 					</Button>
-					<Button
-						type="submit"
-						loading={createRecipe.isPending}
-						className="gap-2"
-					>
-						<Plus className="size-4" />
+					<Button type="submit" loading={isPending} className="gap-2">
+						{isEditing ? (
+							<Save className="size-4" />
+						) : (
+							<Plus className="size-4" />
+						)}
 						<span>
-							{createRecipe.isPending
-								? t("recipe.saving")
-								: t("recipe.saveRecipe")}
+							{isPending ? t("recipe.saving") : t("recipe.saveRecipe")}
 						</span>
 					</Button>
 				</div>

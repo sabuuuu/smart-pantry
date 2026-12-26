@@ -11,6 +11,7 @@ export type IngredientDraft = {
 	quantity: string;
 	unit: string;
 	optional: boolean;
+	productId?: string | null;
 };
 
 export function emptyIngredient(): IngredientDraft {

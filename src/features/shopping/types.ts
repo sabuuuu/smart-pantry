@@ -1,3 +1,5 @@
+import type { StorageLocation } from "~/db/schema/products.ts";
+
 export type ShoppingReason = "manual" | "ran_out" | "recipe" | "expiring";
 
 export type ShoppingItemWithProduct = {
@@ -15,6 +17,8 @@ export type ShoppingItemWithProduct = {
 	checkedBy: string | null;
 	productName: string | null;
 	productBrand: string | null;
+	productCategory: string | null;
+	productDefaultLocation: StorageLocation | null;
 	createdAt: Date | string;
 	checkedAt: Date | string | null;
 };

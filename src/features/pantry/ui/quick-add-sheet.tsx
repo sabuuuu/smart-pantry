@@ -1,5 +1,5 @@
-import { ScanBarcode, Search, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { Clock, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	type ProductKind,
 	type ProductSearchResult,
@@ -9,11 +9,13 @@ import {
 import { useDebounced } from "~/shared/hooks/use-debounced";
 import { useTranslation } from "~/shared/i18n";
 import { Button } from "~/shared/ui/button";
-import { Input } from "~/shared/ui/input";
 import { ResponsiveModal } from "~/shared/ui/responsive-modal";
-import { useAddPantryItem } from "../queries/use-pantry";
+import { useAddPantryItem, usePantry } from "../queries/use-pantry";
+import { addDays, formatIsoDate } from "../services/expiry-service";
+import { QuickAddControls } from "./quick-add-controls";
 import { QuickAddCustomForm } from "./quick-add-custom-form";
 import { QuickAddItemCard } from "./quick-add-item-card";
+import { pushRecentProductId, readRecentProductIds } from "./recent-products";
 import { ScannerSheet } from "./scanner-sheet";
 
 export type QuickAddSheetProps = {
@@ -35,8 +37,17 @@ export function QuickAddSheet({
 	const [showCustomForm, setShowCustomForm] = useState(false);
 	const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 	const [isScannerOpen, setIsScannerOpen] = useState(false);
+	const [expiryDays, setExpiryDays] = useState<number | null>(null);
+	const [recentIds, setRecentIds] = useState<string[]>([]);
+
+	useEffect(() => {
+		if (isOpen) {
+			setRecentIds(readRecentProductIds(householdId));
+		}
+	}, [householdId, isOpen]);
 
 	const addMutation = useAddPantryItem();
+	const pantryQuery = usePantry(householdId);
 
 	const isSearching = query.trim().length > 0;
 	const debouncedQuery = useDebounced(query);
@@ -51,20 +62,66 @@ export function QuickAddSheet({
 		? (searchQuery.data ?? [])
 		: (staplesQuery.data ?? []);
 
+	const recentProducts = useMemo<ProductSearchResult[]>(() => {
+		if (isSearching || recentIds.length === 0) return [];
+		const catalogById = new Map<string, ProductSearchResult>();
+		for (const staple of staplesQuery.data ?? []) {
+			catalogById.set(staple.id, staple);
+		}
+		for (const row of pantryQuery.data ?? []) {
+			if (selectedKind && row.productKind !== selectedKind) continue;
+			if (!catalogById.has(row.productId)) {
+				catalogById.set(row.productId, {
+					id: row.productId,
+					name: row.productName,
+					brand: row.productBrand,
+					kind: row.productKind,
+					category: row.productCategory,
+					isStaple: row.isStaple,
+					defaultLocation: row.location,
+					defaultUnit: row.unit,
+					shelfLifePantry: null,
+					shelfLifeFridge: null,
+					shelfLifeFreezer: null,
+					shelfLifeOpened: null,
+					matchedAlias: null,
+					score: 0,
+					isHouseholdCustom: row.productHouseholdId !== null,
+				});
+			}
+		}
+		return recentIds
+			.map((id) => catalogById.get(id))
+			.filter((p): p is ProductSearchResult => Boolean(p))
+			.slice(0, 4);
+	}, [
+		isSearching,
+		recentIds,
+		staplesQuery.data,
+		pantryQuery.data,
+		selectedKind,
+	]);
+
 	const isLoading = isSearching
 		? searchQuery.isLoading
 		: staplesQuery.isLoading;
 
 	const handleAdd = (product: ProductSearchResult) => {
+		const expiresAt =
+			expiryDays !== null
+				? formatIsoDate(addDays(new Date(), expiryDays))
+				: undefined;
 		addMutation.mutate(
 			{
 				householdId,
 				productId: product.id,
 				location: product.defaultLocation ?? undefined,
+				expiresAt,
 			},
 			{
 				onSuccess: () => {
 					setAddedIds((prev) => new Set(prev).add(product.id));
+					setRecentIds(pushRecentProductId(householdId, product.id));
 				},
 			},
 		);
@@ -84,82 +141,18 @@ export function QuickAddSheet({
 			title={t("pantry.quickAddTitle")}
 		>
 			<div className="flex flex-col gap-4">
-				{/* Search & Kind Filters */}
-				<div className="flex flex-col gap-3 pt-1">
-					<div className="flex items-center gap-2">
-						<div className="relative flex-1 flex items-center">
-							<Search
-								className="absolute left-3.5 size-4 text-content-subtle pointer-events-none"
-								aria-hidden="true"
-							/>
-							<Input
-								value={query}
-								onChange={(e) => {
-									setQuery(e.target.value);
-									if (showCustomForm) setShowCustomForm(false);
-								}}
-								placeholder={t("pantry.searchPlaceholder")}
-								className="pl-10 pr-9 h-11 text-sm bg-surface-raised"
-								autoFocus
-							/>
-							{query ? (
-								<Button
-									variant="ghost"
-									size="sm"
-									className="absolute right-1.5 h-7 w-7 p-0"
-									onClick={() => setQuery("")}
-								>
-									<X className="size-3.5" aria-hidden="true" />
-								</Button>
-							) : null}
-						</div>
-						<Button
-							variant="outline"
-							size="icon"
-							className="size-11 shrink-0 bg-surface-raised border-line text-content hover:text-content-strong"
-							onClick={() => setIsScannerOpen(true)}
-							aria-label={t("pantry.scanBarcode")}
-						>
-							<ScanBarcode className="size-5" />
-						</Button>
-					</div>
-
-					{/* Category chips */}
-					<div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-						<Button
-							variant={selectedKind === undefined ? "default" : "outline"}
-							size="sm"
-							className="h-7 text-xs px-2.5 rounded-full"
-							onClick={() => setSelectedKind(undefined)}
-						>
-							{t("pantry.filterAll")}
-						</Button>
-						<Button
-							variant={selectedKind === "food" ? "default" : "outline"}
-							size="sm"
-							className="h-7 text-xs px-2.5 rounded-full"
-							onClick={() => setSelectedKind("food")}
-						>
-							{t("pantry.filterFood")}
-						</Button>
-						<Button
-							variant={selectedKind === "cleaning" ? "default" : "outline"}
-							size="sm"
-							className="h-7 text-xs px-2.5 rounded-full"
-							onClick={() => setSelectedKind("cleaning")}
-						>
-							{t("pantry.filterCleaning")}
-						</Button>
-						<Button
-							variant={selectedKind === "hygiene" ? "default" : "outline"}
-							size="sm"
-							className="h-7 text-xs px-2.5 rounded-full"
-							onClick={() => setSelectedKind("hygiene")}
-						>
-							{t("pantry.filterHygiene")}
-						</Button>
-					</div>
-				</div>
+				<QuickAddControls
+					query={query}
+					onQueryChange={(value) => {
+						setQuery(value);
+						if (showCustomForm) setShowCustomForm(false);
+					}}
+					selectedKind={selectedKind}
+					onKindChange={setSelectedKind}
+					expiryDays={expiryDays}
+					onExpiryDaysChange={setExpiryDays}
+					onOpenScanner={() => setIsScannerOpen(true)}
+				/>
 
 				{/* Content area: Custom Form OR Results */}
 				<div className="flex flex-col gap-2">
@@ -172,6 +165,24 @@ export function QuickAddSheet({
 						/>
 					) : (
 						<>
+							{recentProducts.length > 0 ? (
+								<div className="flex flex-col gap-2 pb-2">
+									<span className="flex items-center gap-1.5 text-xs font-medium text-content-muted">
+										<Clock className="size-3.5 text-brand" aria-hidden="true" />
+										{t("pantry.recentlyAdded")}
+									</span>
+									{recentProducts.map((product) => (
+										<QuickAddItemCard
+											key={`recent-${product.id}`}
+											product={product}
+											onAdd={handleAdd}
+											isPending={addMutation.isPending}
+											isAdded={addedIds.has(product.id)}
+										/>
+									))}
+								</div>
+							) : null}
+
 							<div className="flex items-center justify-between text-xs font-medium text-content-muted py-1">
 								<span className="flex items-center gap-1.5">
 									{!isSearching ? (

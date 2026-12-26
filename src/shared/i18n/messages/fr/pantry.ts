@@ -168,4 +168,7 @@ export const pantry: Pantry = {
 	emptyFilteredBody: "Essayez d'effacer la recherche ou les filtres.",
 	addToShoppingAction: "Aux courses",
 	cookedUpdated: "Garde-manger mis à jour",
+	expiryPresetLabel: "Péremption",
+	expiryPresetDefault: "Auto",
+	recentlyAdded: "Ajouts récents",
 };

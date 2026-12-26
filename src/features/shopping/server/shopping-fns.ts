@@ -3,6 +3,7 @@ import { requireHousehold } from "~/features/household/server";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
 import {
 	addCustomShoppingItemSchema,
+	addMissingForRecipesSchema,
 	addMissingToShoppingSchema,
 	clearCheckedShoppingItemsSchema,
 	listShoppingItemsSchema,
@@ -10,6 +11,7 @@ import {
 } from "../schema";
 import {
 	addCustomItem,
+	addMissingForRecipes,
 	addMissingToShopping,
 	clearChecked,
 	getShoppingItems,
@@ -31,6 +33,14 @@ export const addMissingToShoppingFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
 		return addMissingToShopping(ctx, data.recipeId);
+	});
+
+export const addMissingForRecipesFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => addMissingForRecipesSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		return addMissingForRecipes(ctx, data.recipeIds);
 	});
 
 export const addCustomShoppingItemFn = createServerFn({ method: "POST" })
