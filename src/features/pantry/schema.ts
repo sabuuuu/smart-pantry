@@ -100,6 +100,13 @@ export const markPantryItemWastedSchema = z.object({
 	itemId: z.string().uuid(),
 });
 
+export const undoPantryItemWastedSchema = z.object({
+	householdId: z.string().uuid(),
+	itemId: z.string().uuid(),
+	previousStatus: z.enum(["in_stock", "low", "out"]),
+	eventId: z.string().uuid().nullable(),
+});
+
 export const getWasteStatsSchema = z.object({
 	householdId: z.string().uuid(),
 	days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30),
@@ -134,6 +141,9 @@ export type CookedItemChange = z.infer<typeof cookedItemChangeSchema>;
 export type ApplyCookedChangesInput = z.infer<typeof applyCookedChangesSchema>;
 export type MarkPantryItemWastedInput = z.infer<
 	typeof markPantryItemWastedSchema
+>;
+export type UndoPantryItemWastedInput = z.infer<
+	typeof undoPantryItemWastedSchema
 >;
 export type GetWasteStatsInput = z.infer<typeof getWasteStatsSchema>;
 export type SearchInShopInput = z.input<typeof searchInShopSchema>;

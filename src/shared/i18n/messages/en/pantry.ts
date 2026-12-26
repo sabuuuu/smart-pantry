@@ -147,6 +147,8 @@ export const pantry = {
 	shareNoOtherHouseholds: "Join or create another household to share products.",
 	productShared: "Product shared",
 	productUnshared: "Sharing removed",
+	undo: "Undo",
+	wasteUndone: "Restored to pantry",
 	editItemTitle: "Edit item",
 	locationLabel: "Location",
 	expiryLabel: "Expiry date",

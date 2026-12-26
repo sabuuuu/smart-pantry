@@ -1,4 +1,5 @@
 import { getDb } from "~/db/client";
+import type { StockStatus } from "~/db/schema/pantry.ts";
 import type { Ctx } from "~/features/household";
 import { ConflictError, NotFoundError } from "~/shared/lib/errors";
 import {
@@ -6,8 +7,14 @@ import {
 	updatePantryItemDetails,
 	updatePantryItemStatusAndQuantity,
 } from "../db/pantry-item-queries";
-import { findPantryItemById } from "../db/pantry-queries";
-import { insertConsumptionEvent } from "../db/waste-queries";
+import {
+	findPantryItemById,
+	updatePantryItemStatus,
+} from "../db/pantry-queries";
+import {
+	deleteConsumptionEventById,
+	insertConsumptionEvent,
+} from "../db/waste-queries";
 import type { CookedItemChange, UpdatePantryItemDetailsInput } from "../schema";
 
 /**
@@ -49,6 +56,70 @@ export async function updateItemDetails(
 	}
 
 	return updated;
+}
+
+/**
+ * Marks a pantry item as wasted and returns the undo token (`previousStatus` +
+ * inserted `eventId`) so a mistap on a phone can be rolled back cleanly.
+ */
+export async function markItemWasted(ctx: Ctx, itemId: string) {
+	const db = getDb();
+	return db.transaction(async (tx) => {
+		const existing = await findPantryItemById(ctx, itemId, tx);
+		if (!existing) {
+			throw new NotFoundError(`Pantry item ${itemId} not found`);
+		}
+
+		const updated = await updatePantryItemStatus(ctx, itemId, "out", tx);
+		if (!updated) {
+			throw new NotFoundError(`Pantry item ${itemId} not found`);
+		}
+
+		const [event] = await insertConsumptionEvent(
+			ctx,
+			{
+				productId: existing.item.productId,
+				event: "wasted",
+				quantity: existing.item.quantity,
+				unit: existing.item.unit,
+			},
+			tx,
+		);
+
+		return {
+			itemId: updated.id,
+			previousStatus: existing.item.status,
+			eventId: event?.id ?? null,
+		};
+	});
+}
+
+/**
+ * Reverts a `markItemWasted` action: restores stock status and removes the
+ * matching `wasted` event so waste statistics stay accurate.
+ */
+export async function undoItemWasted(
+	ctx: Ctx,
+	itemId: string,
+	previousStatus: StockStatus,
+	eventId: string | null,
+) {
+	const db = getDb();
+	return db.transaction(async (tx) => {
+		const updated = await updatePantryItemStatus(
+			ctx,
+			itemId,
+			previousStatus,
+			tx,
+		);
+		if (!updated) {
+			throw new NotFoundError(`Pantry item ${itemId} not found`);
+		}
+		if (eventId) {
+			await deleteConsumptionEventById(ctx, eventId, tx);
+		}
+		return { itemId: updated.id, status: updated.status };
+	});
 }
 
 /**

@@ -16,14 +16,35 @@ export function insertConsumptionEvent(
 	},
 	exec: Executor = getDb(),
 ) {
-	return exec.insert(consumptionLog).values({
-		householdId: ctx.householdId,
-		productId: input.productId,
-		event: input.event,
-		userId: ctx.userId ?? null,
-		quantity: input.quantity ?? null,
-		unit: input.unit ?? null,
-	});
+	return exec
+		.insert(consumptionLog)
+		.values({
+			householdId: ctx.householdId,
+			productId: input.productId,
+			event: input.event,
+			userId: ctx.userId ?? null,
+			quantity: input.quantity ?? null,
+			unit: input.unit ?? null,
+		})
+		.returning({ id: consumptionLog.id });
+}
+
+export async function deleteConsumptionEventById(
+	ctx: Ctx,
+	eventId: string,
+	exec: Executor = getDb(),
+): Promise<boolean> {
+	const deleted = await exec
+		.delete(consumptionLog)
+		.where(
+			and(
+				eq(consumptionLog.id, eventId),
+				eq(consumptionLog.householdId, ctx.householdId),
+			),
+		)
+		.returning({ id: consumptionLog.id });
+
+	return deleted.length > 0;
 }
 
 export async function findConsumptionCountsByEvent(

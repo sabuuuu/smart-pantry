@@ -1,8 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireHousehold } from "~/features/household/server";
 import { appErrorMiddleware } from "~/shared/lib/app-error-middleware";
-import { getWasteStatsSchema, markPantryItemWastedSchema } from "../schema";
-import { markItemWasted } from "../services/pantry-service";
+import {
+	getWasteStatsSchema,
+	markPantryItemWastedSchema,
+	undoPantryItemWastedSchema,
+} from "../schema";
+import {
+	markItemWasted,
+	undoItemWasted,
+} from "../services/pantry-item-service";
 import { getWasteStats, type WasteStats } from "../services/waste-service";
 
 export const getWasteStatsFn = createServerFn({ method: "GET" })
@@ -19,4 +26,12 @@ export const markPantryItemWastedFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		const ctx = await requireHousehold(data.householdId);
 		return markItemWasted(ctx, data.itemId);
+	});
+
+export const undoPantryItemWastedFn = createServerFn({ method: "POST" })
+	.middleware([appErrorMiddleware])
+	.validator((data: unknown) => undoPantryItemWastedSchema.parse(data))
+	.handler(async ({ data }) => {
+		const ctx = await requireHousehold(data.householdId);
+		return undoItemWasted(ctx, data.itemId, data.previousStatus, data.eventId);
 	});

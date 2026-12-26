@@ -21,6 +21,7 @@ export {
 } from "./queries/use-pantry";
 export {
 	useMarkPantryItemWasted,
+	useUndoPantryItemWasted,
 	useWasteStats,
 	wasteStatsKeys,
 } from "./queries/use-waste-stats";
@@ -47,8 +48,10 @@ export {
 	type SetPantryItemStatusInput,
 	searchInShopSchema,
 	setPantryItemStatusSchema,
+	type UndoPantryItemWastedInput,
 	type UpdatePantryItemDetailsInput,
 	type UpdatePantryItemQuantityInput,
+	undoPantryItemWastedSchema,
 	updatePantryItemDetailsSchema,
 	updatePantryItemQuantitySchema,
 } from "./schema";
@@ -68,6 +71,7 @@ export {
 export {
 	getWasteStatsFn,
 	markPantryItemWastedFn,
+	undoPantryItemWastedFn,
 } from "./server/waste-fns";
 export {
 	type ComputeExpiryInput,

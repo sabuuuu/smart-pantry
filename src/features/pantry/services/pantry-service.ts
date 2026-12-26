@@ -135,31 +135,6 @@ export async function setItemStatus(
 	return updated;
 }
 
-/**
- * Marks a pantry item as wasted: sets status to `out` and records a `wasted`
- * consumption event so waste statistics reflect discarded items.
- */
-export async function markItemWasted(ctx: Ctx, itemId: string) {
-	const existing = await findPantryItemById(ctx, itemId);
-	if (!existing) {
-		throw new NotFoundError(`Pantry item ${itemId} not found`);
-	}
-
-	const updated = await updatePantryItemStatus(ctx, itemId, "out");
-	if (!updated) {
-		throw new NotFoundError(`Pantry item ${itemId} not found`);
-	}
-
-	await insertConsumptionEvent(ctx, {
-		productId: existing.item.productId,
-		event: "wasted",
-		quantity: existing.item.quantity,
-		unit: existing.item.unit,
-	});
-
-	return updated;
-}
-
 export async function setItemQuantity(
 	ctx: Ctx,
 	itemId: string,

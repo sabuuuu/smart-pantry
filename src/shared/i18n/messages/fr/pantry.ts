@@ -147,6 +147,8 @@ export const pantry: Pantry = {
 		"Rejoignez ou créez un autre foyer pour partager des produits.",
 	productShared: "Produit partagé",
 	productUnshared: "Partage retiré",
+	undo: "Annuler",
+	wasteUndone: "Remis au garde-manger",
 	editItemTitle: "Modifier l'article",
 	locationLabel: "Emplacement",
 	expiryLabel: "Date de péremption",
