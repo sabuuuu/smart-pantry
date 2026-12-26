@@ -6,6 +6,10 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+const publicOutDir = process.env.VERCEL
+	? ".vercel/output/static"
+	: ".output/public";
+
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
@@ -15,7 +19,10 @@ const config = defineConfig({
 		tanstackStart(),
 		viteReact(),
 		VitePWA({
-			outDir: ".output/public",
+			// Nitro emits static assets to `.vercel/output/static` on Vercel and
+			// `.output/public` elsewhere. Hardcoding `.output/public` left `sw.js`
+			// 404ing on Vercel while `manifest.webmanifest` returned 200.
+			outDir: publicOutDir,
 			registerType: "autoUpdate",
 			// TanStack Start renders the document at request time, so there is no
 			// static index.html for vite-plugin-pwa to inject a registration into.
