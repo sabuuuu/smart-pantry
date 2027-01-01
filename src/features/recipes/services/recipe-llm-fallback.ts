@@ -85,7 +85,7 @@ Respond ONLY with the JSON object. Do not include markdown code block syntax or 
 		const rawContent = await callAnthropicMessages({
 			system: systemPrompt,
 			user: cleanedText,
-			maxTokens: 1536,
+			maxTokens: 3072,
 			timeoutMs: 15_000,
 		});
 		if (!rawContent) return null;

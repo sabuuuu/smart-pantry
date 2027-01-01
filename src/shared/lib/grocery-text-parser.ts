@@ -69,7 +69,7 @@ Rules:
 	const raw = await callAnthropicMessages({
 		system,
 		user: trimmed.slice(0, 2000),
-		maxTokens: 1024,
+		maxTokens: 2048,
 		timeoutMs: 15_000,
 	});
 	if (!raw) return null;

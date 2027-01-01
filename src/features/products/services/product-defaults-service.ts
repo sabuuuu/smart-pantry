@@ -71,7 +71,7 @@ Use null for inapplicable storage locations or non-perishable items without a me
 		const raw = await callAnthropicMessages({
 			system,
 			user,
-			maxTokens: 512,
+			maxTokens: 1024,
 			timeoutMs: 12_000,
 		});
 		if (!raw) return { ok: false, errorCode: "failed" };

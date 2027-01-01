@@ -79,7 +79,7 @@ Only include swaps that genuinely work and use items listed as available. Omit a
 		const raw = await callAnthropicMessages({
 			system,
 			user,
-			maxTokens: 1024,
+			maxTokens: 2048,
 			timeoutMs: 20_000,
 		});
 		if (!raw) return { ok: false, errorCode: "failed" };

@@ -132,7 +132,7 @@ Rules:
 			system,
 			user: "List every grocery or household product visible in this image.",
 			images: [params.image],
-			maxTokens: 1536,
+			maxTokens: 3072,
 			timeoutMs: 30_000,
 		});
 		if (!raw) return { ok: false, errorCode: "failed" };

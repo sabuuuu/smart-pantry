@@ -117,7 +117,7 @@ Rules:
 		const raw = await callAnthropicMessages({
 			system,
 			user: `Empty dates to fill:\n${emptyDates.join(", ")}\n\n${expiringLine}\n\nSaved recipes:\n${recipeLines}`,
-			maxTokens: 1024,
+			maxTokens: 2048,
 			timeoutMs: 20_000,
 		});
 		if (!raw) return { ok: false, errorCode: "failed" };

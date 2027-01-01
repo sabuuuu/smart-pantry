@@ -4,7 +4,10 @@ import {
 	findPantryItemsWithProduct,
 	getDaysUntilExpiry,
 } from "~/features/pantry/server";
-import { callAnthropicMessages } from "~/shared/lib/anthropic-client";
+import {
+	callAnthropicMessages,
+	stripJsonFences,
+} from "~/shared/lib/anthropic-client";
 import { pantryIdeasRateLimiter } from "~/shared/lib/rate-limiter";
 
 const EDIBLE_KINDS = new Set(["food", "drink"]);
@@ -33,6 +36,54 @@ export const generatedIdeaSchema = z.object({
 const ideasPayloadSchema = z.object({
 	recipes: z.array(generatedIdeaSchema).min(1).max(4),
 });
+
+const PANTRY_IDEAS_JSON_SCHEMA: Record<string, unknown> = {
+	type: "object",
+	additionalProperties: false,
+	required: ["recipes"],
+	properties: {
+		recipes: {
+			type: "array",
+			items: {
+				type: "object",
+				additionalProperties: false,
+				required: [
+					"title",
+					"prepMinutes",
+					"servings",
+					"summary",
+					"usesExpiring",
+					"ingredients",
+					"missingExtras",
+					"instructions",
+				],
+				properties: {
+					title: { type: "string" },
+					prepMinutes: { type: "integer" },
+					servings: { type: "integer" },
+					summary: { type: "string" },
+					usesExpiring: { type: "array", items: { type: "string" } },
+					ingredients: {
+						type: "array",
+						items: {
+							type: "object",
+							additionalProperties: false,
+							required: ["name", "quantity", "unit", "optional"],
+							properties: {
+								name: { type: "string" },
+								quantity: { type: ["string", "null"] },
+								unit: { type: ["string", "null"] },
+								optional: { type: "boolean" },
+							},
+						},
+					},
+					missingExtras: { type: "array", items: { type: "string" } },
+					instructions: { type: "string" },
+				},
+			},
+		},
+	},
+};
 
 export type GeneratedRecipeIdea = z.infer<typeof generatedIdeaSchema>;
 
@@ -108,11 +159,7 @@ export function selectCookableIngredients(
 export function parsePantryIdeasJson(
 	rawContent: string,
 ): GeneratedRecipeIdea[] {
-	const cleaned = rawContent
-		.trim()
-		.replace(/^```(?:json)?\s*/i, "")
-		.replace(/\s*```$/, "");
-	const parsed: unknown = JSON.parse(cleaned);
+	const parsed: unknown = JSON.parse(stripJsonFences(rawContent));
 	return ideasPayloadSchema.parse(parsed).recipes;
 }
 
@@ -208,7 +255,8 @@ export async function suggestPantryRecipes(
 		const content = await callAnthropicMessages({
 			system,
 			user,
-			maxTokens: 2048,
+			maxTokens: 4096,
+			jsonSchema: PANTRY_IDEAS_JSON_SCHEMA,
 			timeoutMs: 25_000,
 		});
 		if (!content) {

@@ -113,7 +113,7 @@ Rules:
 		const raw = await callAnthropicMessages({
 			system,
 			user: promptBlocks.join("\n\n"),
-			maxTokens: 1536,
+			maxTokens: 3072,
 			timeoutMs: 20_000,
 		});
 		if (!raw) return { ok: false, errorCode: "failed" };
